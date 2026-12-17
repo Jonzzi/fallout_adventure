@@ -1,0 +1,6 @@
+ArmorStats:
+  damage_resistance: int
+  energy_resistance: int
+  radiation_resistance: int
+  weight_penalty: int  # сколько веса добавляет
+  slots: [str]         # какие слоты занимает

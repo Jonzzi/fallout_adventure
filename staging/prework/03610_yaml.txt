@@ -1,0 +1,33 @@
+WorldEvent:
+  id: str
+  name: str
+  description: str
+  
+  # Триггеры
+  triggers:
+    - type: time_of_day
+      value: "night"
+    - type: season
+      value: "winter"
+    - type: date
+      value: "2286-01-01"    # Великая зима
+    - type: world_flag
+      value: "flag_name"
+    - type: reputation
+      faction_id: str
+      threshold: int
+    - type: quest_stage
+      quest_id: str
+      stage_id: str
+  
+  # Эффекты
+  effects:
+    add_flags: [str]
+    spawn_npcs: [{npc_id: str, location: str}]
+    trigger_quests: [quest_id]
+    update_weather: str
+    play_music: str
+  
+  # Уникальность
+  is_one_time: bool
+  has_occurred: bool

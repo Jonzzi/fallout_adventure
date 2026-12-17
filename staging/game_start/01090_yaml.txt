@@ -1,0 +1,189 @@
+# id_aliases.yaml
+# Словарь соответствий для нормализации ID в контент-паке base_dc.
+# Формат: СТАРЫЙ_ID (или вариант написания) -> КАНОНИЧЕСКИЙ_ID
+# Применяется рекурсивно ко всем полям ссылок (npc_id, item_id, location_id, destination и т.д.)
+
+meta:
+  version: "1.0.0"
+  description: "Alias map for Fallout Adventure base_dc pack normalization"
+  generated_at: "2026-12-13"
+
+# =============================================================================
+# 1. ПЕРСОНАЖИ (NPC & PC)
+# =============================================================================
+npc:
+  # Игрок
+  piper_wright: base_dc:pc_piper
+  npc_piper: base_dc:pc_piper
+  player_piper: base_dc:pc_piper
+  npc_piper_wright: base_dc:pc_piper
+  
+  # Главные и ключевые NPC
+  nat_wright: base_dc:npc_nat_wright
+  mayor_mcdonough: base_dc:npc_mcdonough
+  npc_mcdonagh: base_dc:npc_mcdonough    # Исправление транслитерации
+  henry_cooke: base_dc:npc_henry_cooke
+  geneva: base_dc:npc_geneva
+  vivien_duval: base_dc:npc_vivien_duval
+  nick_valentine: base_dc:npc_nick_valentine
+  ellie_perkins: base_dc:npc_ellie_perkins
+  
+  # Охрана (унификация прозвищ в имена)
+  slugger_hayes: base_dc:npc_walter_hayes
+  ampire_collins: base_dc:npc_bart_collins
+  ampere_collins: base_dc:npc_bart_collins # Опечатка в оригинале
+  pitcher_velasquez: base_dc:npc_rico_velasquez
+  shortstop_price: base_dc:npc_emmett_price
+  catcher_moss: base_dc:npc_dwayne_moss
+  bullpen_trent: base_dc:npc_gus_trent
+  
+  # Роботы
+  npc_robeye: base_dc:npc_eyebot
+  
+  # Торговцы и жители
+  kathy_salon: base_dc:npc_kathy
+  john_salon: base_dc:npc_john
+  mr_zwicky: base_dc:npc_zwicky
+  miss_edna: base_dc:npc_miss_edna
+  professor_scara: base_dc:npc_scara
+  silas_broom: base_dc:npc_silas_broom
+  arturo_rodriguez: base_dc:npc_arturo_rodriguez
+  marowski: base_dc:npc_marowski
+  hancock: base_dc:npc_hancock           # Mention only in base_dc
+  
+  # Удаление/Замена
+  npc_guard_rotating: REMOVE              # Заменить на конкретных охранников по расписанию
+
+# =============================================================================
+# 2. ЛОКАЦИИ
+# =============================================================================
+location:
+  # Исправление опечаток и неймспейса
+  loc_takashi_noodles: base_dc:loc_takahashi_noodles
+  loc_scienc_center: base_dc:loc_science_center
+  loc_myra_shop: base_dc:loc_diamond_city_goods
+  
+  # Создание отсутствующих, но упомянутых локаций
+  # (Эти ID должны быть созданы в locations.yaml, здесь маппинг для ссылок)
+  loc_upper_stands_hall: base_dc:loc_upper_stands_hall
+  loc_mayor_penthouse: base_dc:loc_mayor_penthouse
+  loc_seventh_inning_reception: base_dc:loc_seventh_inning_reception
+  loc_seventh_inning_vivien_office: base_dc:loc_seventh_inning_vivien_office
+  loc_water_tower: base_dc:loc_water_tower
+
+# =============================================================================
+# 3. ПРЕДМЕТЫ (ITEMS)
+# =============================================================================
+item:
+  # Еда и напитки
+  item_noodles_takashi: base_dc:item_food_noodles_takashi
+  item_noodle_portion: base_dc:item_food_noodles_takashi
+  item_real_coffee: base_dc:item_food_real_coffee
+  item_beer: base_dc:item_drink_beer_dugout
+  item_beer_bottle: base_dc:item_drink_beer_dugout
+  item_beer_mug: base_dc:item_junk_beer_mug       # Кружка - это хлам/посуда, не напиток
+  item_moonshine: base_dc:item_drink_moonshine
+  item_moonshine_jug: base_dc:item_drink_moonshine
+  item_whiskey_old: base_dc:item_drink_whiskey_pre_war
+  item_rum_bottle: base_dc:item_drink_rum
+  item_purified_water: base_dc:item_drink_purified_water
+  item_clean_water: base_dc:item_drink_purified_water
+  item_dirty_water: base_dc:item_drink_dirty_water
+  item_nuka_cola: base_dc:item_drink_nuka_cola
+  item_nuka_cola_cherry: base_dc:item_drink_nuka_cherry
+  
+  # Медикаменты и химия
+  item_stimpak: base_dc:item_med_stimpak
+  item_radaway: base_dc:item_med_radaway
+  item_buffout: base_dc:item_chem_buffout
+  item_mentats: base_dc:item_chem_mentats
+  
+  # Табак и инструменты
+  item_cigarette_pack: base_dc:item_tobacco_cigarettes_hub360
+  item_cigar_box: base_dc:item_tobacco_cigars_box
+  item_pocket_lighter: base_dc:item_tool_lighter_pocket
+  
+  # Хлам и мелочи
+  item_child_drawing: base_dc:item_junk_child_drawing
+  item_baseball_card: base_dc:item_junk_baseball_card
+  item_pre_war_money: base_dc:item_junk_pre_war_money
+  item_pre_war_newspaper: base_dc:item_junk_pre_war_newspaper
+  item_strange_metal_part: base_dc:item_junk_strange_component
+  item_synth_component: base_dc:item_junk_strange_component
+  item_rusty_key: base_dc:item_junk_rusty_key     # Отличать от quest key
+  
+  # Одежда
+  item_baseball_cap: base_dc:item_clothes_hat_baseball
+  item_hat_newsboy: base_dc:item_clothes_hat_newsboy
+  item_piper_coat: base_dc:item_clothes_piper_coat
+  item_clothes_leather_coat: base_dc:item_clothes_piper_coat
+  item_piper_coat_canonical: base_dc:item_clothes_piper_coat
+  piper_unique_coat: base_dc:item_clothes_piper_coat
+  
+  # Оружие (добавление префикса weapon_)
+  item_10mm_pistol: base_dc:item_weapon_10mm_pistol
+  item_baseball_bat: base_dc:item_weapon_baseball_bat
+  item_baseball_bat_nails: base_dc:item_weapon_baseball_bat_nails
+  
+  # Журналы (добавление префикса mag_)
+  mag_grognak: base_dc:item_mag_grognak
+  mag_tumblers_today: base_dc:item_mag_tumblers_today
+  
+  # Квестовые предметы и дубликаты
+  item_photo_marowski: base_dc:item_quest_marowski_photo
+  item_marowski_photo: base_dc:item_quest_marowski_photo
+  item_vivien_note: base_dc:item_quest_darcy_note   # В оригинале была путаница с именем
+  item_note_darcy: base_dc:item_quest_darcy_note
+  item_note_bitter_keg: base_dc:item_quest_bitter_keg_note
+  item_printer_repair_part: base_dc:item_quest_press_repair_kit
+  
+  # Инструменты журналиста
+  item_notepad_half_full: base_dc:item_tool_notepad
+  item_notebook_half_full: base_dc:item_tool_notepad
+  item_pen: base_dc:item_tool_pen
+  item_press_camera: base_dc:item_tool_camera
+  item_father_photo: base_dc:item_memento_father_photo
+  item_father_watch: base_dc:item_memento_father_watch
+  item_press_badge: base_dc:item_tool_press_pass
+  
+  # Стационарные объекты
+  item_printing_press: base_dc:item_stationary_printing_press
+  item_typewriter: base_dc:item_stationary_typewriter
+  
+  # Удаление абстрактных предметов (замена на скаляры или флаги)
+  item_caps: REMOVE                       # Использовать state.caps
+  item_caps_50: REMOVE
+  item_caps_stash_50: REMOVE
+  item_quest_press_final_break: REMOVE    # Заменить на world_flag
+
+# =============================================================================
+# 4. КОНТЕЙНЕРЫ И СПАВН (CONTAINER SPAWN)
+# =============================================================================
+# Формат: "локация:контейнер" или просто "локация"
+container_spawn:
+  "diamond_city.market": base_dc:loc_market_square
+  "diamond_city.market.takashi_stall": base_dc:loc_takahashi_noodles
+  "diamond_city.colonial.cellar": base_dc:loc_colonial_backroom
+  "diamond_city.dugout_inn.bar": base_dc:loc_dugout_inn:bar_counter
+  "diamond_city.upper.city_rare_container": base_dc:loc_upper_stands_hall:rare_container
+  "container:desk_drawer": base_dc:loc_piper_quarters:piper_desk
+  "container:ammo_box": base_dc:loc_commonwealth_weaponry:ammo_box
+  "wasteland.*": REMOVE                   # Внешние локации не спавнят в base_dc
+
+# =============================================================================
+# 5. КВЕСТЫ
+# =============================================================================
+quest:
+  quest_printer_repair: base_dc:quest_press_repair
+  quest_caravan_conspiracy: base_dc:quest_caravan_price_fixing
+  quest_synth_paranoid: base_dc:quest_synth_paranoia
+  quest_confidence_man_seed: base_dc:quest_confidence_man
+
+# =============================================================================
+# 6. ФРАКЦИИ
+# =============================================================================
+faction:
+  upper_stands: base_dc:faction_dc_elite
+  mayor_office: base_dc:faction_dc_mayor_office
+  goodneighbor: base_dc:faction_goodneighbor
+  valentine_agency: base_dc:faction_valentine_agency

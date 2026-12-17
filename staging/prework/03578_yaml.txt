@@ -1,0 +1,25 @@
+Article:
+  id: str
+  title: str
+  content: str
+  
+  # Автор и дата
+  author: str          # всегда "Пайпер"
+  published_at: GameTime
+  
+  # Тема
+  topic: str           # "Институт", "коррупция мэрии", "пропавшие люди"
+  targets: [npc_id]    # кого обвиняет/упоминает
+  
+  # Влияние
+  effects:
+    reputation_changes: [{faction_id: str, delta: int}]
+    core_strength_boost: int  # если статья «зашла»
+    world_flags_added: [str]
+  
+  # Реакция мира
+  reactions:
+    - faction_id: str
+      response: str    # "Игнорирует", "Угрожает", "Поддерживает"
+    - npc_id: str
+      affinity_delta: int

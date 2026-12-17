@@ -1,0 +1,45 @@
+# === СХЕМА ПРЕДМЕТА ===
+item_id: "base_dc:item_10mm_pistol"        # Глобально уникальный ID с неймспейсом
+type: "weapon"                             # weapon | armor | clothing | consumable | junk | quest | ammo | tobacco
+subtype: "pistol"                          # Уточнение внутри типа
+name: "10-мм пистолет"                      # Отображаемое имя
+description: |
+  Довоенный армейский пистолет, стандартное оружие ополчения.
+  Тяжёлый, надёжный, узнаваемый. Патрон 10-мм пробивает лёгкую броню.
+weight: 3.5                                # Фунты, влияет на carry weight (STR × 10 + 50)
+value: 99                                  # Базовая цена в крышках (множится rarity)
+legality: "legal"                          # legal | restricted | illegal | forbidden | contraband
+rarity: "common"                           # common | uncommon | rare | legendary | unique
+tags:
+  - "firearm"
+  - "ranged"
+  - "one_handed"
+  - "pre_war"
+effects:
+  damage: 18
+  range: "medium"                          # short | medium | long | very_long
+  ammo_type: "base_dc:item_ammo_10mm"
+  ammo_capacity: 12
+  ap_cost: 25                              # Action Points для выстрела
+outfit_tag: null                           # Только для одежды Пайпер (casual | press | formal | ...)
+condition_system: false                    # Всегда false — износ не реализован
+stackable: false                           # true для патронов, сигарет, таблеток
+quantity_min: 1                            # Для stackable — мин. в упаковке
+quantity_max: 120                          # Для stackable — макс.
+consumed_on_use: false                     # true для еды, химии, сигарет
+on_consume:                                # Эффект при употреблении (для consumable)
+  hunger: 0
+  thirst: 0
+  spine: 0
+  special_temp: {}                         # Временные бонусы SPECIAL (например, {PER: 1, duration_min: 60})
+  radiation: 0
+craftable_in_quest: false                  # true = предмет имеет смысл только в квестовом крафте
+required_perk: null                        # Например, "gun_nut_2" для модификаций
+owner: null                                # null = общий, "base_dc:npc_piper" = уникальный
+location_spawn:                            # Где может появиться в мире
+  - "diamond_city.market"
+  - "diamond_city.upper"
+  - "container:desk_drawer"
+narrative_hook: |                          # Как предмет может работать в сюжете
+  Стартовое оружие Пайпер. Лежит в тумбочке её квартиры.
+  Символ того, что журналист в ДС вынужден уметь стрелять.

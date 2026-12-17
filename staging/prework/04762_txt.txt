@@ -1,0 +1,4 @@
+id, name, description
+triggers: [{type, value}]  # time_of_day, season, date, world_flag, reputation, quest_stage
+effects: {add_flags, spawn_npcs, trigger_quests, ...}
+is_one_time, cooldown

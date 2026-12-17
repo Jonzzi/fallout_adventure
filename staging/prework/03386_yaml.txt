@@ -1,0 +1,22 @@
+RelationLedger:
+  npc_id: str
+  
+  # Четыре оси
+  affinity: int        # -100 до 100 (симпатия/антипатия)
+  trust: int           # -100 до 100 (доверие)
+  fear: int            # 0 до 100 (страх)
+  respect: int         # -100 до 100 (уважение)
+  
+  # История взаимодействий
+  events: [RelationEvent]
+  
+  # Известные факты о Пайпер
+  known_facts: [str]   # что НПС знает о Пайпер
+  
+  # Общие секреты
+  shared_secrets: [secret_id]
+  
+  # Флаги
+  is_romantic: bool
+  is_ally: bool
+  is_enemy: bool

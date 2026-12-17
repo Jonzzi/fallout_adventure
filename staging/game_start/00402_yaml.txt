@@ -1,0 +1,3 @@
+location_spawn:
+  - "base_dc:loc_colonial_backroom"   # вместо diamond_city.colonial.cellar
+  - "base_dc:loc_upper_stands_rare_container"  # вместо diamond_city.upper.city_rare_container

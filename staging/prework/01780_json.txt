@@ -1,0 +1,6 @@
+{
+  "action": "talk",
+  "target": "npc_henry_cooke",
+  "mood": "neutral",
+  "time_cost_minutes": 5
+}

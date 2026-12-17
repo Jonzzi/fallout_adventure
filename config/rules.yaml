@@ -1,0 +1,122 @@
+# Игровые правила и стартовое состояние.
+# Все числа — тюнинг; код читает их только отсюда.
+start:
+  year: 2285
+  month: 10
+  day: 15
+  hour: 8
+  minute: 0
+  location: "base_dc:loc_publick_occurrences"
+  core_strength: 100
+  needs:
+    hunger: 20
+    thirst: 15
+    fatigue: 10
+    radiation: 0
+    health: 100
+  intro: |
+    Ты — Пайпер Райт, журналистка Даймонд-сити. Пиши, что делаешь, обычными словами.
+    Начни с «осмотреться» или «помощь». Enter — отправить, Esc — пауза.
+  goal: |
+    Проживи день: поговори с Нат, найди Такахаси и Вадима, поешь и к вечеру вернись к Нат.
+
+time:
+  day_start_hour: 6
+  night_start_hour: 20
+  night_alpha: 0.35
+  season_by_month:
+    winter: [12, 1, 2]
+    spring: [3, 4, 5]
+    summer: [6, 7, 8]
+    autumn: [9, 10, 11]
+  action_cost_min:
+    look: 1
+    examine: 2
+    talk: 5
+    buy: 2
+    consume: 5
+    travel: 5
+    inventory: 0
+    status: 0
+    help: 0
+    wait: 0
+  wait:
+    max_minutes: 1440
+  proposed_cost_clamp:
+    min: 0
+    max: 1440
+
+needs:
+  min: 0
+  max: 100
+  rates_per_hour:
+    hunger: 4.0
+    thirst: 6.0
+    fatigue_awake: 3.0
+    fatigue_asleep: -12.0
+    radiation_ambient: 0.0
+    health_regen: 0.5
+  thresholds:
+    mild: 30
+    serious: 60
+    critical: 80
+    lethal: 100
+  effects:
+    mild:
+      check_penalty: 0
+    serious:
+      check_penalty: 1
+    critical:
+      check_penalty: 2
+      core_drain_per_hour: 1.0
+    lethal:
+      check_penalty: 0
+      game_over: true
+  lethal_needs: [hunger, thirst, fatigue, radiation]
+  health:
+    min: 0
+    max: 100
+    death_at: 0
+  season_multipliers:
+    winter:
+      hunger: 1.25
+      fatigue_awake: 1.20
+    spring: {}
+    summer:
+      thirst: 1.30
+    autumn: {}
+
+core_strength:
+  min: 0
+  max: 100
+  game_over_at: 0
+  thresholds:
+    critical: 25
+    low: 50
+    stable: 75
+  drain:
+    isolation_after_hours: 24
+    isolation_per_hour: 0.5
+    winter_cold_per_hour: 0.5
+  recharge:
+    sleep_per_hour: 4.0
+    rest_per_hour: 1.0
+    trusted_talk: 3
+    trusted_talk_cooldown_hours: 12
+
+# Последствия нехватки крышек. Числа — здесь, не в коде.
+shortfall:
+  nat_underfed:
+    core_strength_per_day: -8
+
+inventory:
+  starting_kit:
+    - { item_id: "base_dc:item_clothes_piper_coat", quantity: 1, equipped: true }
+    - { item_id: "base_dc:item_clothes_hat_newsboy", quantity: 1, equipped: true }
+    - { item_id: "base_dc:item_tool_notepad", quantity: 1 }
+    - { item_id: "base_dc:item_tool_pen", quantity: 1 }
+    - { item_id: "base_dc:item_weapon_10mm_pistol", quantity: 1 }
+    - { item_id: "base_dc:item_ammo_10mm", quantity: 12 }
+
+parser:
+  macro_max_intents: 4

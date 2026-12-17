@@ -1,0 +1,12 @@
+id: dc_seventh_inning
+version: 1.0.0
+title: "Седьмой иннинг"
+canon: original          # canon | original | au
+requires:
+  core: ">=0.1,<1"
+  base_dc: ">=1.0"
+provides:
+  locations: [loc_seventh_inning]
+  characters: [npc_vivien, npc_dot, npc_tabby]
+  quests: [quest_missing_girl]
+assets_dir: assets

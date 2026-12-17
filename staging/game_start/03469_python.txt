@@ -1,0 +1,7 @@
+def exits_for(self, location_id: str) -> list[ExitDef]:
+    active = set(self.settings["sprint"]["locations"])
+    return [e for e in self.registry.exits_from(location_id)
+            if e.destination in active]
+
+def available_exits(self) -> list[ExitDef]:
+    return self.exits_for(self.state.piper.location)

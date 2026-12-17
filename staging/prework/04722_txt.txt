@@ -1,0 +1,11 @@
+id, name, display_name, age, gender, role, faction
+attributes: {S, P, E, C, I, A, L}
+skills: {skill: rank}
+schedule: [{time_range, location, activity}]
+ledger_init: {affinity, trust, fear, respect}
+secrets: [secret_id]
+knows: [fact_id]
+doesnt_know: [fact_id]
+depth: 1-4
+persona_card: {identity, personality, speech, knowledge, goals, reaction_rules}
+canon_lock: bool

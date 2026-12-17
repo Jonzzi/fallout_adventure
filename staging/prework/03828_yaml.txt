@@ -1,0 +1,43 @@
+GameConstants:
+  # S.P.E.C.I.A.L.
+  attribute_min: 4
+  attribute_max: 10
+  attribute_points: 12
+  
+  # Навыки
+  skill_min: 0
+  skill_max: 7
+  tag_skill_count: 3
+  tag_skill_bonus: 2
+  skill_points_formula: "INT + 9"
+  
+  # 2d20
+  dice_sides: 20
+  dice_count: 2
+  success_thresholds:
+    critical_success: [2, 2]      # оба кубика успех
+    success: [1, 0]               # хотя бы один успех
+    complication: [1, 1]          # один успех, один провал
+    failure: [0, 2]               # оба провала
+    critical_failure: [0, 0]      # оба крит-провал
+  
+  # Стержень
+  core_strength_max: 100
+  core_strength_critical: 25
+  core_strength_low: 50
+  core_strength_stable: 75
+  
+  # Нужды
+  needs_max: 100
+  hunger_drain_per_hour: 2
+  thirst_drain_per_hour: 3
+  fatigue_drain_per_hour: 1
+  
+  # Диалоги
+  dialogue_history_max_entries: 100
+  dialogue_recent_exchanges: 10
+  summarization_interval: 20
+  
+  # Репутация
+  reputation_min: -100
+  reputation_max: 100

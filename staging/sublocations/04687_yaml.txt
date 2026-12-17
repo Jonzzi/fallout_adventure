@@ -1,0 +1,127 @@
+# content/packs/base_dc/data/locations/locations_lower.yaml
+# ДОПОЛНЕНИЕ: интерьер «Энергичная лапша» (Такахаси)
+# По ревизии: loc_takashi_noodles -> base_dc:loc_takahashi_noodles, type=interior (НЕ прилавок рынка).
+# Рынок (loc_market_square) больше НЕ содержит Такахаси/Шена/их контейнеры — см. ripple-правки рынка.
+# Все ID прогнаны через id_aliases.yaml; крышки = скаляр caps; расписания = только в карточке NPC.
+
+district: lower
+district_display_name: "Низ (бывшее поле стадиона)"
+
+locations:
+  - id: base_dc:loc_takahashi_noodles
+    name: takahashi_noodles
+    display_name: "Энергичная лапша"
+    description: |
+      Тесная лапшичная-интерьер у края рыночной площади, первая дверь
+      направо от входа. Внутри — гофрированные стены, тёплое дерево
+      стойки и красный занавес-норэн с иероглифом 麺 над проёмом.
+      За стойкой протектрон Такахаси в фартуке: два паровых котла,
+      стопка мисок, палочки в стакане, ряд бутылок с приправами.
+      Над стойкой красные фонарики и вывеска «ЭНЕРГИЧНАЯ ЛАПША».
+      Пар поднимается к потолку, пахнет бульоном и соевым соусом.
+      Такахаси говорит только «Nani?!» — с разной интонацией.
+      Три табурета у стойки: здесь едят быстро, молча и сытно.
+    type: interior
+    view: interior
+    district: lower
+    parent_location: base_dc:loc_market_square
+    canon_lock: true
+    is_discoverable: true
+    tags: [food, eatery, interior, lower, canon, hub, takahashi]
+
+    size: small
+    lighting:
+      natural: false
+      artificial: true
+      dark_at_night: false   # фонарики и пар держат тёплый свет
+    access:
+      locked: false
+      guarded: false
+      faction_required: null
+    seasonal_effects:
+      winter: "Пар гуще, у двери наметает; горячая лапша — единственная роскошь зимы"
+      summer: "Духота и пар, занавес-норэн отодвинут, мухи над приправами"
+      autumn: "Дождь по жестяной крыше, пар оседает на стенах конденсатом"
+      spring: "Сквозняк с рынка шевелит норэн, запах зелени перебивает бульон"
+    ambient: "Шипение пара, стук палочек о миску, монотонное «Nani?!», бульканье котлов"
+
+    # Присутствие вычисляется из расписания карточки NPC (единственный источник).
+    npc_residents:
+      - base_dc:npc_takahashi
+
+    containers:
+      - id: takahashi_cart_box
+        name: "Ящик под стойкой Такахаси"
+        is_locked: true
+        lock_difficulty: 12
+        caps: 25
+        contents:
+          - item_id: base_dc:item_food_noodles_takashi
+        max_weight: 20
+
+    items_present:
+      - item_id: base_dc:item_junk_plate_ceramic
+        notes: "Стопка мисок на стойке (посуда, не товар)"
+      - item_id: base_dc:item_junk_teacup
+        notes: "Стакан с палочками и чайные чашки на полке"
+
+    exits:
+      - destination: base_dc:loc_market_square
+        travel_time_min: 1
+        description: "Выйти под норэн на рыночную площадь"
+
+    secrets:
+      - id: takahashi_hidden_menu
+        description: "В памяти протектрона сохранён довоенный особый рецепт; активируется кодовой фразой на японском (её может знать Скара)"
+        discovery: "Произнесение кодовой фразы / разговор со Скарой о Такахаси"
+        importance: 3
+      - id: takahashi_memory_fragment
+        description: "В логах Такахаси — обрывки довоенных разговоров владельцев о Бостоне до бомб"
+        discovery: "Science-диагностика протектрона при высоком trust"
+        importance: 2
+
+    clues: []
+
+    mentions:
+      - base_dc:loc_market_square
+      - base_dc:loc_science_center      # Скара пытается говорить с ним по-японски
+      - base_dc:loc_reservoir           # вода для бульона
+
+    svg_spec:
+      mode: interior
+      style: "нуар, line art, лапшичная: жесть + тёплое дерево + красный норэн/фонарики + пар"
+      palette:
+        wall: "#6b7553"
+        wood: "#6a4a2a"
+        noren_red: "#a83232"
+        paper: "#f0e8c8"
+        steel: "#9a9a92"
+        broth: "#c98a2a"
+        light: "#e8c84a"
+        shadow: "#1a1a1a"
+      composition:
+        viewpoint: "из дверного проёма под норэн, VP=(420,190), правая стена срезана (проём на рынок)"
+        focal_points:
+          - "Стойка с двумя паровыми котлами и стопкой мисок"
+          - "Норэн с иероглифом 麺 и красные фонарики"
+          - "Вывеска «ЭНЕРГИЧНАЯ ЛАПША» над стойкой"
+          - "Три табурета у стойки"
+        details:
+          - "Меню-доска и полка приправ на левой стене (квады к VP)"
+          - "Пар анимирован над котлами"
+          - "Проём справа с норэн и зелёным светом рынка"
+        atmosphere: "тесно, горячо, сытно; машина-повар как сердце места"
+      optional_overlays:
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_takahashi
+          position: "за стойкой, торс выше столешницы"
+          condition: "06:00-22:00"
+        - type: "time_of_day"
+          variants:
+            day: "пар и фонарики, свет из проёма"
+            night: "ночной фильтр + фонарики ярче, пар гуще"
+
+    canon_notes: "Такахаси торгует с 2272; говорит только «Nani?!»; интерьер выделен из рынка по решению ревизии"
+    related_quests: []
+    related_articles:
+      - "О лапше и о машине, которая помнит довоенный Бостон"

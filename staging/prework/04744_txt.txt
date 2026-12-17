@@ -1,0 +1,5 @@
+id, name, ideology, goals
+territory: [location_id]
+relations: [{faction_id, attitude}]
+reputation_thresholds: [{value, event}]
+pressure_rules: [{trigger, action, cooldown}]

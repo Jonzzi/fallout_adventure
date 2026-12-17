@@ -1,0 +1,6 @@
+PlayerAction:
+  timestamp: GameTime
+  action: str          # исходный текст игрока
+  parsed_intent: Intent
+  result: str          # успех | провал | reject
+  diff: {...}          # что изменилось

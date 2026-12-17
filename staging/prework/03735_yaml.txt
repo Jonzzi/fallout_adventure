@@ -1,0 +1,17 @@
+Migration:
+  id: str
+  from_version: str
+  to_version: str
+  description: str
+  
+  # Операции
+  operations:
+    - type: add_field
+      path: "piper.skills.pilot"
+      default: 0
+    - type: rename_field
+      old: "old_name"
+      new: "new_name"
+    - type: add_entity
+      entity_type: "npc"
+      entity_data: {...}

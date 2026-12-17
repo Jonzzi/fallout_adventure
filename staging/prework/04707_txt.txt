@@ -1,0 +1,11 @@
+id, name, display_name, description, type, district
+connections: [location_id]
+lighting: {dark_at_night, indoor, artificial_light}
+seasonal_effects: {winter, summer, autumn, spring}
+npcs_schedule: [npc_id]
+items_present: [item_id]
+containers: [container]
+faction_control: faction_id
+danger_level: int
+map_node: {x, y}
+mentions: [location_id]

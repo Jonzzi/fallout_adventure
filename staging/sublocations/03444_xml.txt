@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <pattern id="corr" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect id="corrBase" width="16" height="16" fill="#7a5a3a"/>
+      <line id="corrL1" x1="4" y1="0" x2="4" y2="16" stroke="#4a5a3a" stroke-width="4"/>
+      <line id="corrL2" x1="11" y1="0" x2="11" y2="16" stroke="#7d8a62" stroke-width="2"/>
+    </pattern>
+    <pattern id="corrL" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect id="corrLBase" width="16" height="16" fill="#64482c"/>
+      <line id="corrLL1" x1="4" y1="0" x2="4" y2="16" stroke="#3c4630" stroke-width="4"/>
+      <line id="corrLL2" x1="11" y1="0" x2="11" y2="16" stroke="#647050" stroke-width="2"/>
+    </pattern>
+    <radialGradient id="warm" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e8c84a" stop-opacity="0.40"/>
+      <stop offset="1" stop-color="#e8c84a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.45" r="0.72">
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+    </radialGradient>
+  </defs>
+
+  <!-- каркас: VP 490,190; стык потолок/стена y=110 -->
+  <polygon id="ceilFill" points="0,64 180,110 800,110 800,0 0,0" fill="#201812"/>
+  <line x1="0" y1="64" x2="180" y2="110" stroke="#3a2a1a" stroke-width="5"/>
+  <line x1="180" y1="86" x2="800" y2="86" stroke="#3a2a1a" stroke-width="6"/>
+  <rect id="backWall" x="180" y="110" width="620" height="220" fill="url(#corr)"/>
+  <rect x="180" y="324" width="620" height="8" fill="#2e2016"/>
+  <polygon id="leftWall" points="0,64 180,110 180,330 0,411" fill="url(#corrL)"/>
+  <polygon points="0,403 180,324 180,330 0,411" fill="#241a10"/>
+  <polygon id="floorFill" points="0,411 180,330 800,330 800,600 0,600" fill="#4a3222"/>
+  <g stroke="#3c2f22" stroke-width="2" opacity="0.55">
+    <line x1="91" y1="370" x2="800" y2="370"/><line x1="0" y1="420" x2="800" y2="420"/>
+    <line x1="0" y1="480" x2="800" y2="480"/><line x1="0" y1="540" x2="800" y2="540"/>
+    <line x1="140" y1="600" x2="371" y2="330"/><line x1="340" y1="600" x2="439" y2="330"/>
+    <line x1="560" y1="600" x2="514" y2="330"/><line x1="760" y1="600" x2="582" y2="330"/>
+  </g>
+
+  <!-- верёвка с вымпелами -->
+  <line x1="300" y1="122" x2="670" y2="122" stroke="#3a2a1a" stroke-width="2"/>
+  <g stroke="#1a1a1a" stroke-width="1.00" class="ol" data-sw="1">
+    <polygon points="300,122 324,122 312,138" fill="#a83232"/>
+    <polygon points="328,122 352,122 340,138" fill="#f0e8c8"/>
+    <polygon points="356,122 380,122 368,138" fill="#a83232"/>
+    <polygon points="384,122 408,122 396,138" fill="#f0e8c8"/>
+    <polygon points="412,122 436,122 424,138" fill="#a83232"/>
+    <polygon points="440,122 464,122 452,138" fill="#f0e8c8"/>
+    <polygon points="468,122 492,122 480,138" fill="#a83232"/>
+    <polygon points="496,122 520,122 508,138" fill="#f0e8c8"/>
+    <polygon points="524,122 548,122 536,138" fill="#a83232"/>
+    <polygon points="552,122 576,122 564,138" fill="#f0e8c8"/>
+    <polygon points="580,122 604,122 592,138" fill="#a83232"/>
+    <polygon points="608,122 632,122 620,138" fill="#f0e8c8"/>
+    <polygon points="636,122 660,122 648,138" fill="#a83232"/>
+  </g>
+
+  <!-- дверь в пивоварню (0.82 м, far) -->
+  <rect x="196" y="155" width="72" height="175" fill="#4a3018" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <rect x="203" y="165" width="58" height="70" fill="none" stroke="#5a3a22" stroke-width="2"/>
+  <rect x="203" y="245" width="58" height="70" fill="none" stroke="#5a3a22" stroke-width="2"/>
+  <circle cx="261" cy="243" r="3" fill="#9a9a92"/>
+  <rect x="204" y="138" width="56" height="14" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1.00" class="ol" data-sw="1"/>
+  <line x1="210" y1="145" x2="254" y2="145" stroke="#5a5a5a" stroke-width="1.5"/>
+
+  <!-- полка за стойкой (далеко: плоская) -->
+  <rect x="300" y="140" width="260" height="122" fill="#3a2a1a" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <rect x="306" y="146" width="248" height="110" fill="#6a6a5a" opacity="0.4"/>
+  <g stroke="#1a1a1a" stroke-width="2">
+    <line x1="306" y1="176" x2="554" y2="176"/><line x1="306" y1="206" x2="554" y2="206"/><line x1="306" y1="236" x2="554" y2="236"/>
+  </g>
+  <g stroke="#1a1a1a" stroke-width="1.00" class="ol" data-sw="1">
+    <g fill="#8a4a2b"><rect x="312" y="156" width="9" height="20"/><rect x="368" y="156" width="9" height="20"/><rect x="452" y="186" width="9" height="20"/><rect x="520" y="216" width="9" height="20"/></g>
+    <g fill="#5a3a1a"><rect x="330" y="156" width="9" height="20"/><rect x="410" y="186" width="9" height="20"/><rect x="492" y="186" width="9" height="20"/><rect x="340" y="216" width="9" height="20"/></g>
+    <g fill="#2a5a3a"><rect x="348" y="156" width="9" height="20"/><rect x="430" y="156" width="9" height="20"/><rect x="380" y="216" width="9" height="20"/><rect x="470" y="216" width="9" height="20"/></g>
+    <g fill="#7a6a3a"><rect x="390" y="156" width="9" height="20"/><rect x="470" y="156" width="9" height="20"/><rect x="330" y="186" width="9" height="20"/><rect x="510" y="156" width="9" height="20"/></g>
+  </g>
+  <g fill="#1a1a1a">
+    <rect x="315" y="150" width="3" height="6"/><rect x="333" y="150" width="3" height="6"/><rect x="351" y="150" width="3" height="6"/><rect x="371" y="150" width="3" height="6"/><rect x="393" y="150" width="3" height="6"/><rect x="433" y="150" width="3" height="6"/><rect x="473" y="150" width="3" height="6"/><rect x="513" y="150" width="3" height="6"/>
+  </g>
+  <line x1="300" y1="262" x2="560" y2="262" stroke="#9a9a92" stroke-width="3"/>
+
+  <!-- скрещённые биты + мяч -->
+  <g transform="rotate(35 620 172)">
+    <rect x="585" y="167" width="70" height="10" rx="5" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+    <circle cx="585" cy="172" r="6" fill="#6a4a2a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  </g>
+  <g transform="rotate(-35 620 172)">
+    <rect x="585" y="167" width="70" height="10" rx="5" fill="#96683a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+    <circle cx="585" cy="172" r="6" fill="#7a5230" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  </g>
+  <circle cx="620" cy="172" r="7" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <path d="M615,167 Q618,172 615,177" fill="none" stroke="#a83232" stroke-width="1.2"/>
+  <path d="M625,167 Q622,172 625,177" fill="none" stroke="#a83232" stroke-width="1.2"/>
+
+  <!-- меловая доска цен -->
+  <rect x="612" y="208" width="64" height="56" fill="#6a4a2a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <rect x="617" y="213" width="54" height="46" fill="#2a2a26"/>
+  <g stroke="#d8d0b0" stroke-width="1.5" opacity="0.8">
+    <line x1="622" y1="224" x2="666" y2="224"/><line x1="622" y1="236" x2="658" y2="236"/><line x1="622" y1="248" x2="662" y2="248"/>
+  </g>
+
+  <!-- бита за стойкой (берётся = кража) -->
+  <g transform="rotate(12 576 226)">
+    <rect x="571" y="192" width="10" height="70" rx="5" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+    <circle cx="576" cy="192" r="6" fill="#6a4a2a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  </g>
+
+  <!-- картина на левой стене: мяч (рёбра к VP) -->
+  <polygon points="40,150 120,157 120,224 40,232" fill="#6a4a2a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <polygon points="46,157 114,163 114,218 46,225" fill="#2a3a2c"/>
+  <circle cx="80" cy="190" r="16" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <path d="M66,182 Q74,190 66,198" fill="none" stroke="#a83232" stroke-width="1.5"/>
+  <path d="M94,182 Q86,190 94,198" fill="none" stroke="#a83232" stroke-width="1.5"/>
+
+  <!-- бра: сталь, сбоку от картин -->
+  <g>
+    <path d="M277,168 a8,8 0 0 0 16,0 Z" fill="#9a9a92" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+    <circle cx="285" cy="166" r="4" fill="#e8c84a"/>
+    <path d="M564,168 a8,8 0 0 0 16,0 Z" fill="#9a9a92" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+    <circle cx="572" cy="166" r="4" fill="#e8c84a"/>
+    <path d="M132,178 a8,8 0 0 0 16,0 Z" fill="#9a9a92" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+    <circle cx="140" cy="176" r="4" fill="#e8c84a"/>
+  </g>
+
+  <!-- лестница наверх в комнаты: полные подступенки, проступи, перила, за кадр -->
+  <polygon points="680,330 932,138 932,152 680,344" fill="#3a2a1a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <polygon fill="#4a3018" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2" points="
+    680,330 680,306 708,306 708,282 736,282 736,258 764,258 764,234 792,234 792,210
+    820,210 820,186 848,186 848,162 876,162 876,138 904,138 904,114 932,114 932,138 680,330"/>
+  <polygon fill="#5a3a22" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2" points="
+    684,336 684,312 712,312 712,288 740,288 740,264 768,264 768,240 796,240 796,216
+    824,216 824,192 852,192 852,168 880,168 880,144 908,144 908,120 936,120 936,144 684,336"/>
+  <g fill="#6a4a2c" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5">
+    <polygon points="708,306 708,282 712,288 712,312"/>
+    <polygon points="736,282 736,258 740,264 740,288"/>
+    <polygon points="764,258 764,234 768,240 768,264"/>
+    <polygon points="792,234 792,210 796,216 796,240"/>
+    <polygon points="820,210 820,186 824,192 824,216"/>
+    <polygon points="848,186 848,162 852,168 852,192"/>
+    <polygon points="876,162 876,138 880,144 880,168"/>
+    <polygon points="904,138 904,114 908,120 908,144"/>
+  </g>
+  <g fill="#8a5a2a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5">
+    <polygon points="680,306 708,306 712,312 684,312"/>
+    <polygon points="708,282 736,282 740,288 712,288"/>
+    <polygon points="736,258 764,258 768,264 740,264"/>
+    <polygon points="764,234 792,234 796,240 768,240"/>
+    <polygon points="792,210 820,210 824,216 796,216"/>
+    <polygon points="820,186 848,186 852,192 824,192"/>
+    <polygon points="848,162 876,162 880,168 852,168"/>
+    <polygon points="876,138 904,138 908,144 880,144"/>
+    <polygon points="904,114 932,114 936,120 908,120"/>
+  </g>
+  <g stroke="#3e2a18" stroke-width="3">
+    <line x1="680" y1="306" x2="680" y2="264"/><line x1="736" y1="258" x2="736" y2="216"/>
+    <line x1="792" y1="210" x2="792" y2="168"/><line x1="848" y1="162" x2="848" y2="120"/>
+    <line x1="904" y1="114" x2="904" y2="72"/>
+  </g>
+  <line x1="680" y1="264" x2="932" y2="48" stroke="#3e2a18" stroke-width="5"/>
+
+  <!-- подвесы ниже стыка y=110 + лужи в их столбах -->
+  <g>
+    <line x1="340" y1="110" x2="340" y2="132" stroke="#1a1a1a" stroke-width="3"/>
+    <polygon points="322,132 358,132 350,150 330,150" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+    <circle cx="340" cy="153" r="5" fill="#e8c84a"/>
+    <line x1="700" y1="110" x2="700" y2="132" stroke="#1a1a1a" stroke-width="3"/>
+    <polygon points="682,132 718,132 710,150 690,150" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+    <circle cx="700" cy="153" r="5" fill="#e8c84a"/>
+  </g>
+  <g id="warmGlow">
+    <ellipse cx="340" cy="268" rx="150" ry="52" fill="url(#warm)" opacity="0.55"/>
+    <ellipse cx="340" cy="470" rx="95" ry="40" fill="url(#warm)" opacity="0.4"/>
+    <ellipse cx="700" cy="470" rx="115" ry="46" fill="url(#warm)" opacity="0.45"/>
+    <circle cx="285" cy="170" r="26" fill="url(#warm)" opacity="0.5"/>
+    <circle cx="572" cy="170" r="26" fill="url(#warm)" opacity="0.5"/>
+    <circle cx="140" cy="183" r="26" fill="url(#warm)" opacity="0.5"/>
+  </g>
+
+  <!-- лавка-дагаут вдоль левой стены: боковина к VP, сиденье и спинка различимы -->
+  <polygon points="0,428 155,353 165,361 0,437" fill="#000" opacity="0.28"/>
+  <polygon points="0,360 155,306 155,353 0,428" fill="#6a4a2a" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <g stroke="#4a3018" stroke-width="1.5">
+    <line x1="0" y1="384" x2="155" y2="322"/><line x1="0" y1="408" x2="155" y2="339"/>
+    <line x1="50" y1="343" x2="50" y2="404"/><line x1="100" y1="325" x2="100" y2="379"/>
+  </g>
+  <polygon points="0,360 155,306 143,293 0,336" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <g stroke="#6a4a2a" stroke-width="1.5">
+    <line x1="0" y1="352" x2="151" y2="301"/><line x1="0" y1="343" x2="147" y2="297"/>
+  </g>
+  <polygon points="0,336 143,293 143,258 0,286" fill="#7a5230" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <line x1="0" y1="311" x2="143" y2="275" stroke="#5a3a22" stroke-width="1.5"/>
+  <polygon points="0,286 143,258 135,252 0,279" fill="#96683a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+
+  <!-- пивная бочка: цилиндр с дугой дна, обручи стальные -->
+  <ellipse cx="637" cy="390" rx="28" ry="7" fill="#000" opacity="0.3"/>
+  <path d="M612,282 Q606,332 612,383 A25,7 0 0 0 662,383 Q668,332 662,282 Z"
+        fill="#7a4a2a" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <g stroke="#5a3a1a" stroke-width="1.2" opacity="0.6" fill="none">
+    <path d="M625,285 Q620,332 625,381"/><path d="M649,285 Q654,332 649,381"/>
+  </g>
+  <path d="M608,306 Q637,314 666,306" fill="none" stroke="#9a9a92" stroke-width="3"/>
+  <path d="M608,358 Q637,366 666,358" fill="none" stroke="#9a9a92" stroke-width="3"/>
+  <ellipse cx="637" cy="282" rx="25" ry="7" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+
+  <!-- барная стойка: досчатый фасад, упор стальной -->
+  <polygon points="290,390 600,390 610,374 300,374" fill="#000" opacity="0.3"/>
+  <rect x="290" y="252" width="310" height="138" fill="#6a4a2a" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <g stroke="#4a3018" stroke-width="1.5">
+    <line x1="330" y1="256" x2="330" y2="386"/><line x1="370" y1="256" x2="370" y2="386"/>
+    <line x1="410" y1="256" x2="410" y2="386"/><line x1="450" y1="256" x2="450" y2="386"/>
+    <line x1="490" y1="256" x2="490" y2="386"/><line x1="530" y1="256" x2="530" y2="386"/>
+    <line x1="570" y1="256" x2="570" y2="386"/>
+  </g>
+  <polygon points="600,252 608,240 608,378 600,390" fill="#4a3018" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <polygon points="290,252 600,252 608,240 298,240" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <line x1="296" y1="372" x2="596" y2="372" stroke="#9a9a92" stroke-width="3"/>
+  <g stroke="#9a9a92" stroke-width="2">
+    <line x1="320" y1="372" x2="320" y2="386"/><line x1="450" y1="372" x2="450" y2="386"/><line x1="570" y1="372" x2="570" y2="386"/>
+  </g>
+  <!-- на столешнице: кружки, бутылка, подставки-параллелограмм -->
+  <ellipse cx="330" cy="247" rx="10" ry="3" fill="#000" opacity="0.25"/>
+  <path d="M322,230 L322,246 A8,3 0 0 0 338,246 L338,230" fill="#c98a2a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <ellipse cx="330" cy="230" rx="8" ry="3" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <path d="M338,234 q7,5 0,10" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+  <polygon points="380,246 412,246 418,240 386,240" fill="#d8d0b0" stroke="#1a1a1a" stroke-width="1.00" class="ol" data-sw="1"/>
+  <ellipse cx="470" cy="246" rx="9" ry="2.5" fill="#000" opacity="0.25"/>
+  <path d="M463,232 L463,245 A7,2.5 0 0 0 477,245 L477,232" fill="#c98a2a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <ellipse cx="470" cy="232" rx="7" ry="2.5" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <ellipse cx="556" cy="246" rx="8" ry="2.5" fill="#000" opacity="0.25"/>
+  <path d="M550,224 L550,243 A6,3 0 0 0 562,243 L562,224 Q562,220 558,219 L558,212 L554,212 L554,219 Q550,220 550,224 Z"
+        fill="#5a3a1a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <line x1="553" y1="228" x2="553" y2="240" stroke="#a08050" stroke-width="1.5" opacity="0.6"/>
+
+  <!-- табурет 1: круглые ножки с интегрированной дугой, сиденье поверх -->
+  <ellipse cx="350" cy="470" rx="30" ry="6" fill="#000" opacity="0.3"/>
+  <path d="M328,420 A22,6 0 0 1 372,420" fill="none" stroke="#9a9a92" stroke-width="2.5"/>
+  <path d="M338,347 L338,451 A3,3 0 0 0 344,451 L344,347 Z" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <path d="M358,347 L358,451 A3,3 0 0 0 364,451 L364,347 Z" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <path d="M328,347 L328,466.5 A3.5,3.5 0 0 0 335,466.5 L335,347 Z" fill="#3e3020" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <line x1="330" y1="352" x2="330" y2="462" stroke="#5a4a32" stroke-width="1.2" opacity="0.7"/>
+  <path d="M365,347 L365,466.5 A3.5,3.5 0 0 0 372,466.5 L372,347 Z" fill="#3e3020" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <line x1="367" y1="352" x2="367" y2="462" stroke="#5a4a32" stroke-width="1.2" opacity="0.7"/>
+  <path d="M328,420 A22,6 0 0 0 372,420" fill="none" stroke="#9a9a92" stroke-width="2.5"/>
+  <path d="M324,339 L324,347 A26,8 0 0 0 376,347 L376,339" fill="#6a3a1a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <ellipse cx="350" cy="339" rx="26" ry="8" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+
+  <!-- табурет 2 -->
+  <ellipse cx="490" cy="470" rx="30" ry="6" fill="#000" opacity="0.3"/>
+  <path d="M468,420 A22,6 0 0 1 512,420" fill="none" stroke="#9a9a92" stroke-width="2.5"/>
+  <path d="M478,347 L478,451 A3,3 0 0 0 484,451 L484,347 Z" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <path d="M498,347 L498,451 A3,3 0 0 0 504,451 L504,347 Z" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <path d="M468,347 L468,466.5 A3.5,3.5 0 0 0 475,466.5 L475,347 Z" fill="#3e3020" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <line x1="470" y1="352" x2="470" y2="462" stroke="#5a4a32" stroke-width="1.2" opacity="0.7"/>
+  <path d="M505,347 L505,466.5 A3.5,3.5 0 0 0 512,466.5 L512,347 Z" fill="#3e3020" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <line x1="507" y1="352" x2="507" y2="462" stroke="#5a4a32" stroke-width="1.2" opacity="0.7"/>
+  <path d="M468,420 A22,6 0 0 0 512,420" fill="none" stroke="#9a9a92" stroke-width="2.5"/>
+  <path d="M464,339 L464,347 A26,8 0 0 0 516,347 L516,339" fill="#6a3a1a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <ellipse cx="490" cy="339" rx="26" ry="8" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+
+  <!-- столик слева: прямоугольные ножки-тела, плоский низ, плита поверх -->
+  <polygon points="60,470 190,470 204,456 74,456" fill="#000" opacity="0.3"/>
+  <rect x="80" y="329" width="6" height="125" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="86,329 90,325 90,450 86,454" fill="#241c10" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <rect x="170" y="329" width="6" height="125" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="176,329 180,325 180,450 176,454" fill="#241c10" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <rect x="70" y="345" width="7" height="125" fill="#3e3020" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="77,345 81,341 81,466 77,470" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <rect x="180" y="345" width="7" height="125" fill="#3e3020" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="187,345 191,341 191,466 187,470" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="60,339 190,339 204,323 74,323" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <polygon points="60,339 190,339 190,345 60,345" fill="#6a4a2c" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <polygon points="190,339 204,323 204,329 190,345" fill="#5a3a22" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <ellipse cx="110" cy="332" rx="10" ry="3" fill="#000" opacity="0.25"/>
+  <path d="M102,318 L102,331 A8,3 0 0 0 118,331 L118,318" fill="#c98a2a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <ellipse cx="110" cy="318" rx="8" ry="3" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <path d="M118,322 q7,5 0,10" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+  <ellipse cx="155" cy="334" rx="14" ry="4.5" fill="#d8d0b0" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <g fill="#8a5a2a"><circle cx="150" cy="333" r="2"/><circle cx="156" cy="334" r="2"/><circle cx="161" cy="332" r="2"/></g>
+
+  <!-- дальний столик справа (Трэвис): плита поверх ножек -->
+  <polygon points="660,470 790,470 776,456 646,456" fill="#000" opacity="0.3"/>
+  <rect x="656" y="329" width="6" height="125" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="656,329 652,325 652,450 656,454" fill="#241c10" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <rect x="766" y="329" width="6" height="125" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="766,329 762,325 762,450 766,454" fill="#241c10" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <rect x="670" y="345" width="7" height="125" fill="#3e3020" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="670,345 666,341 666,466 670,470" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <rect x="780" y="345" width="7" height="125" fill="#3e3020" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="780,345 776,341 776,466 780,470" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <polygon points="660,339 790,339 776,323 646,323" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <polygon points="660,339 790,339 790,345 660,345" fill="#6a4a2c" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <polygon points="660,339 646,323 646,329 660,345" fill="#5a3a22" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <ellipse cx="700" cy="331" rx="8" ry="2.5" fill="#000" opacity="0.25"/>
+  <path d="M694,310 L694,330 A6,3 0 0 0 706,330 L706,310 Q706,306 702,305 L702,298 L698,298 L698,305 Q694,306 694,310 Z"
+        fill="#2a5a3a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <line x1="697" y1="314" x2="697" y2="327" stroke="#7abf8a" stroke-width="1.5" opacity="0.6"/>
+  <ellipse cx="750" cy="334" rx="10" ry="3" fill="#000" opacity="0.25"/>
+  <path d="M742,320 L742,333 A8,3 0 0 0 758,333 L758,320" fill="#c98a2a" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <ellipse cx="750" cy="320" rx="8" ry="3" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
+  <path d="M758,324 q7,5 0,10" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+
+  <!-- ближний framing: спинка деревянного стула за кадром -->
+  <path d="M0,480 Q0,462 18,460 L90,448 L90,600 L0,600 Z" fill="#6a4a2a" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
+  <polygon points="0,462 90,448 90,460 0,474" fill="#8a5a2a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
+  <g stroke="#4a3018" stroke-width="2">
+    <line x1="25" y1="470" x2="25" y2="600"/><line x1="50" y1="466" x2="50" y2="600"/><line x1="70" y1="462" x2="70" y2="600"/>
+  </g>
+
+  <!-- ночь / виньетка / косяки -->
+  <rect id="nightRect" x="0" y="0" width="800" height="600" fill="#0b1626" opacity="0.35" display="none"/>
+  <rect id="vigRect" x="0" y="0" width="800" height="600" fill="url(#vig)" opacity="1"/>
+  <g fill="#0d0d0a" opacity="0.65">
+    <rect x="0" y="0" width="12" height="600"/><rect x="788" y="0" width="12" height="600"/>
+    <rect x="0" y="0" width="800" height="10"/><rect x="0" y="590" width="800" height="10"/>
+  </g>
+</svg>

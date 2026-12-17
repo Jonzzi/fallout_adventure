@@ -1,0 +1,32 @@
+def main():
+    # 1. Загрузка конфигурации
+    config = load_config("config/settings.yaml")
+    
+    # 2. Проверка доступности LLM
+    llm_client = LLMClient(config.llm)
+    if not llm_client.is_available():
+        show_error_screen("LLM недоступен. Проверьте подключение.")
+        return
+    
+    # 3. Загрузка контент-паков
+    content_manager = ContentManager(config.content)
+    base_pack = content_manager.load_pack("base_dc")
+    
+    # 4. Инициализация ядра
+    world_state = WorldState()
+    event_bus = EventBus()
+    engine = GameEngine(world_state, event_bus)
+    
+    # 5. Инициализация агентов
+    agents = {
+        'parser': ParserAgent(llm_client, config.agents.parser),
+        'dialogue': DialogueAgent(llm_client, config.agents.dialogue),
+        'narrator': NarratorAgent(llm_client, config.agents.narrator),
+        'director': DirectorAgent(llm_client, config.agents.director),
+    }
+    
+    # 6. Инициализация UI
+    ui = Application(config, engine, agents, content_manager)
+    
+    # 7. Главный цикл
+    ui.run()

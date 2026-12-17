@@ -1,0 +1,17 @@
+# Псевдокод наложения
+overlay_conditions:
+  - condition: "game_time.is_night"
+    svg_overlay: "assets/svg/overlays/night_light.svg"
+    description: "Фонарь горит ярче, окно светится"
+  
+  - condition: "npc_piper_wright.location == 'loc_publick_occurrences'"
+    svg_overlay: "assets/svg/portraits/piper_silhouette.svg"
+    position: "window_2nd_floor"
+  
+  - condition: "npc_nat_wright.location == 'loc_publick_occurrences'"
+    svg_overlay: "assets/svg/portraits/nat_silhouette.svg"
+    position: "entrance"
+  
+  - condition: "quest_printer_repair.active"
+    svg_overlay: "assets/svg/overlays/broken_printer.svg"
+    description: "Станок разобран"

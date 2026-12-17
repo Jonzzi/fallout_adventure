@@ -1,0 +1,16 @@
+PlayerAction(travel, destination)
+  ↓
+Engine.resolve_travel()
+  ↓
+LocationService.get_description(
+    location_id, 
+    state, 
+    piper_state,
+    recent_events
+)
+  ↓
+{base, overlay, context}
+  ↓
+NarratorAgent.assemble_description(...)
+  ↓
+Текст → UI

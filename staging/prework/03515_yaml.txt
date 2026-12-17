@@ -1,0 +1,22 @@
+DialogueEntry:
+  id: str
+  timestamp: GameTime
+  location: location_id
+  participants: [npc_id]  # кто участвовал
+  
+  # Реплики
+  exchanges: [Exchange]
+  
+  # Контекст
+  context:
+    piper_status: {needs: ..., core_strength: int}
+    active_quests: [quest_id]
+    world_flags: [str]
+  
+  # Результат
+  outcomes:
+    relations_changed: [{npc_id: str, deltas: {...}}]
+    secrets_revealed: [secret_id]
+    quests_affected: [quest_id]
+    items_given: [item_id]
+    items_received: [item_id]

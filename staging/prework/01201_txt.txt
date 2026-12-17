@@ -1,0 +1,38 @@
+# Объекты и контейнеры
+take { item, source }
+put  { item, destination }
+drop { item }
+open { target }
+examine { target }
+
+# Перемещение
+travel { destination }
+
+# Диалог / отношения
+talk { target, topic? }
+ask  { target, question }
+insult  { target, severity }
+flatter { target, severity }
+threaten { target, severity }
+
+# Публикация
+publish { article_draft_id }
+
+# Действия
+investigate { location_or_clue }
+persuade { target, skill, argument }
+stealth { action }
+lockpick { target }
+combat { target, mode }
+use { item, on? }
+rest { quality }
+eat { item }
+drink { item }
+consume_chem { item }
+sleep { bed_quality }
+intimate { target }   # требует порога trust/affinity
+
+# Прогресс
+accept_quest { quest_id }
+advance_quest { quest_id, choice }
+abandon_quest { quest_id }

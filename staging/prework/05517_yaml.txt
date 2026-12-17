@@ -1,0 +1,33 @@
+state_overlay:
+  # NPC в локации (по расписанию)
+  npcs_present:
+    - id: npc_arturo
+      activity: "стоит за прилавком, чистит винтовку"
+    - id: npc_myra
+      activity: "подозрительно косится на прохожих"
+    - id: npc_takahashi
+      activity: "варит лапшу"
+  
+  # Предметы на виду (из containers и location_items)
+  items_visible:
+    - item_id: item_wanted_poster
+      location: "на доске объявлений у входа"
+      state: "свежий, чернила не высохли"
+  
+  # Состояние контейнеров
+  containers_state:
+    - container_id: container_arturo_display
+      is_locked: false
+      is_open: true
+  
+  # Время и атмосфера
+  temporal:
+    time_of_day: "evening"
+    season: "autumn"
+    weather: "overcast"
+    lighting: "искусственное, лампочки"
+  
+  # Следы прошлых событий (world_flags)
+  traces:
+    - "на стене свежая надпись 'СИНТЫ СРЕДИ НАС'"
+    - "у прилавка Полли — лужа крови (после вчерашней драки)"

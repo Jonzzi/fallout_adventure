@@ -1,0 +1,20 @@
+view_perspective:
+  mode: interior | exterior | panorama
+  # interior — вид изнутри помещения
+  # exterior — вид снаружи здания (только если это самостоятельная внешняя локация)
+  # panorama — открытое пространство (рынок, площадь, улица)
+  
+  # Для interior: основные точки обзора
+  focal_points:
+    - "печатный станок"
+    - "стол Пайпер у окна"
+    - "закуток Нат за шлакоблоками"
+  
+  # Для panorama: что видно вокруг (это и есть "двери" в другие локации)
+  visible_facades:
+    - location_id: loc_publick_occurrences
+      label: "Вывеска «Общественные события»"
+      click_action: enter
+    - location_id: loc_dugout_inn
+      label: "Неоновая вывеска «Скамья запасных»"
+      click_action: enter

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <!-- Зелёный подтон от прожекторов стадиона снаружи -->
+    <radialGradient id="exterior_glow" cx="0.5" cy="1" r="0.6">
+      <stop offset="0" stop-color="#9adf6a" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#2a3a20" stop-opacity="0"/>
+    </radialGradient>
+    
+    <!-- Тёплый свет от лампы внутри -->
+    <radialGradient id="lamp_glow" cx="0.5" cy="0.3" r="0.4">
+      <stop offset="0" stop-color="#e8c84a" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#2a2a2a" stop-opacity="0"/>
+    </radialGradient>
+    
+    <!-- Паттерн гофры для стен -->
+    <pattern id="corrugated" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="none"/>
+      <line x1="3" y1="0" x2="3" y2="10" stroke="#000" stroke-opacity="0.2" stroke-width="2"/>
+      <line x1="7" y1="0" x2="7" y2="10" stroke="#fff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    
+    <!-- Паттерн шлакоблоков -->
+    <pattern id="cinderblock" width="40" height="20" patternUnits="userSpaceOnUse">
+      <rect width="40" height="20" fill="#6a6a6a"/>
+      <line x1="0" y1="10" x2="40" y2="10" stroke="#4a4a4a" stroke-width="1"/>
+      <line x1="20" y1="0" x2="20" y2="10" stroke="#4a4a4a" stroke-width="1"/>
+      <line x1="0" y1="10" x2="0" y2="20" stroke="#4a4a4a" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Фон: интерьер -->
+  <rect width="800" height="500" fill="#3a3a3a"/>
+  
+  <!-- Пол -->
+  <polygon points="0,500 800,500 800,380 0,380" fill="#5a4a3a"/>
+  <line x1="0" y1="420" x2="800" y2="420" stroke="#4a3a2a" stroke-width="2"/>
+  <line x1="0" y1="460" x2="800" y2="460" stroke="#4a3a2a" stroke-width="2"/>
+  
+  <!-- Задняя стена с гофрой -->
+  <rect x="0" y="100" width="800" height="280" fill="#6b7553"/>
+  <rect x="0" y="100" width="800" height="280" fill="url(#corrugated)"/>
+  
+  <!-- Лестница на второй этаж (по центру) -->
+  <g stroke="#1a1a1a" stroke-width="3">
+    <!-- Перила -->
+    <line x1="350" y1="180" x2="350" y2="380" stroke="#8a7a5a" stroke-width="4"/>
+    <line x1="450" y1="180" x2="450" y2="380" stroke="#8a7a5a" stroke-width="4"/>
+    <line x1="350" y1="180" x2="450" y2="180" stroke="#8a7a5a" stroke-width="4"/>
+    <!-- Ступени -->
+    <rect x="360" y="340" width="80" height="40" fill="#7a6a4a"/>
+    <rect x="360" y="300" width="80" height="40" fill="#7a6a4a"/>
+    <rect x="360" y="260" width="80" height="40" fill="#7a6a4a"/>
+    <rect x="360" y="220" width="80" height="40" fill="#7a6a4a"/>
+  </g>
+  
+  <!-- Второй этаж виден через проём -->
+  <rect x="340" y="140" width="120" height="100" fill="#4a4a3a"/>
+  
+  <!-- Стол Пайпер на втором этаже -->
+  <g>
+    <!-- Столешница -->
+    <rect x="360" y="180" width="80" height="40" fill="#8a7a5a" stroke="#1a1a1a" stroke-width="2"/>
+    <!-- Пишущая машинка -->
+    <rect x="375" y="190" width="30" height="20" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+    <rect x="380" y="185" width="20" height="8" fill="#4a4a4a" stroke="#1a1a1a" stroke-width="1"/>
+    <!-- Стопка бумаг -->
+    <rect x="410" y="195" width="25" height="15" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1"/>
+  </g>
+  
+  <!-- Печатный станок (слева) -->
+  <g stroke="#1a1a1a" stroke-width="3">
+    <!-- Основание -->
+    <rect x="50" y="280" width="180" height="100" fill="#4a4a4a"/>
+    <!-- Валики -->
+    <circle cx="90" cy="260" r="25" fill="#6a6a6a"/>
+    <circle cx="150" cy="240" r="30" fill="#6a6a6a"/>
+    <circle cx="210" cy="260" r="25" fill="#6a6a6a"/>
+    <!-- Рама -->
+    <line x1="50" y1="280" x2="50" y2="220" stroke="#5a5a5a" stroke-width="4"/>
+    <line x1="230" y1="280" x2="230" y2="220" stroke="#5a5a5a" stroke-width="4"/>
+    <!-- Рычаг -->
+    <line x1="140" y1="240" x2="120" y2="200" stroke="#8a7a5a" stroke-width="6"/>
+    <circle cx="120" cy="200" r="8" fill="#8a7a5a"/>
+  </g>
+  
+  <!-- Бутылки с краской у станка -->
+  <g stroke="#1a1a1a" stroke-width="2">
+    <rect x="60" y="350" width="20" height="30" fill="#2a2a2a"/>
+    <rect x="90" y="350" width="20" height="30" fill="#8a4a2b"/>
+    <rect x="120" y="350" width="20" height="30" fill="#6b7553"/>
+  </g>
+  
+  <!-- Стопка бумаги рядом со станком -->
+  <g fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1.5">
+    <rect x="240" y="340" width="60" height="40" transform="rotate(-3 270 360)"/>
+    <rect x="245" y="335" width="60" height="40"/>
+    <rect x="242" y="330" width="60" height="40" transform="rotate(2 272 350)"/>
+  </g>
+  
+  <!-- Закуток Нат (справа за шлакоблоками) -->
+  <g>
+    <!-- Стена из шлакоблоков -->
+    <rect x="550" y="200" width="200" height="180" fill="url(#cinderblock)" stroke="#1a1a1a" stroke-width="3"/>
+    <!-- Проём в стене -->
+    <rect x="600" y="240" width="80" height="120" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="3"/>
+    
+    <!-- Коробки с газетами в закутке -->
+    <g stroke="#1a1a1a" stroke-width="2">
+      <rect x="610" y="300" width="50" height="40" fill="#8a7a5a"/>
+      <rect x="615" y="280" width="45" height="35" fill="#9a8a6a"/>
+      <rect x="620" y="260" width="40" height="30" fill="#8a7a5a"/>
+    </g>
+    
+    <!-- Надпись на коробке -->
+    <text x="635" y="315" font-family="Arial" font-size="10" text-anchor="middle" fill="#1a1a1a">NEWS</text>
+  </g>
+  
+  <!-- Диван для посетителей (справа впереди) -->
+  <g stroke="#1a1a1a" stroke-width="3">
+    <rect x="680" y="320" width="100" height="60" fill="#7a4a2a"/>
+    <rect x="680" y="310" width="100" height="20" fill="#8a5a3a"/>
+  </g>
+  
+  <!-- Входная дверь (позади, виден проём) -->
+  <rect x="350" y="380" width="100" height="120" fill="url(#exterior_glow)" stroke="#1a1a1a" stroke-width="3"/>
+  
+  <!-- Лампа на втором этаже -->
+  <g>
+    <circle cx="400" cy="150" r="15" fill="url(#lamp_glow)"/>
+    <rect x="395" y="145" width="10" height="10" fill="#e8c84a" stroke="#1a1a1a" stroke-width="2"/>
+  </g>
+  
+  <!-- Вывеска на стене (обратная сторона) -->
+  <g stroke="#1a1a1a" stroke-width="2">
+    <rect x="250" y="120" width="120" height="30" fill="#b9a878"/>
+    <text x="310" y="140" font-family="Courier" font-size="12" text-anchor="middle" fill="#1a1a1a">PUBLICk</text>
+  </g>
+  
+  <!-- Корзина для мусора у стены -->
+  <g stroke="#1a1a1a" stroke-width="2">
+    <rect x="280" y="340" width="40" height="40" fill="#5a5a5a"/>
+    <rect x="285" y="335" width="30" height="10" fill="#4a4a4a"/>
+  </g>
+  
+  <!-- Разбросанные газеты на полу -->
+  <g fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1" opacity="0.7">
+    <rect x="200" y="420" width="40" height="25" transform="rotate(15 220 432)"/>
+    <rect x="500" y="440" width="40" height="25" transform="rotate(-20 520 452)"/>
+  </g>
+</svg>

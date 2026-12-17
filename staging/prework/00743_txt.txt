@@ -1,0 +1,10 @@
+fallout_piper/
+  core/        # engine, state, quest, registry, events, guardrails
+  content/     # base_dc пак
+  packs/       # drop-in
+  llm/         # adapters, router, rag, prompts, schemas
+  gfx/         # svg templates, renderer, style
+  ui/          # telegram / web / cli adapters
+  storage/     # sqlite, saves, migrations
+  admin/       # управление паками, сейвами, моделью
+  tests/       # схемы паков, canon-инварианты, квесты

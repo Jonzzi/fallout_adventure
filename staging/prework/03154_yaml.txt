@@ -1,0 +1,56 @@
+PersonaCard:
+  # Идентичность
+  identity:
+    full_name: str
+    nickname: str | null
+    age: int | null
+    occupation: str
+    faction_affiliation: str | null
+  
+  # Личность
+  personality:
+    traits: [str]      # "циничная", "остроумная", "недоверчивая"
+    temperament: str   # описание темперамента
+    values: [str]      # что важно для персонажа
+    fears: [str]       # чего боится
+    quirks: [str]      # привычки, странности
+    taboos: [str]      # чего никогда не делает/не говорит
+  
+  # Манера речи
+  speech:
+    style: str         # "саркастичная, короткими фразами"
+    vocabulary: str    # сленг, профессиональные термины
+    accent: str | null
+    favorite_phrases: [str]
+  
+  # Знания и секреты
+  knowledge:
+    knows: [str]       # факты, которые знает
+    doesnt_know: [str] # факты, которых НЕ знает (защита от спойлеров)
+    secrets: [str]     # скрытые факты, которые может раскрыть
+  
+  # Цели и мотивации
+  goals: [str]
+  motivations: [str]
+  
+  # Отношения с другими НПС
+  relationships:
+    - npc_id: str
+      relation: str    # "друг", "враг", "начальник"
+      notes: str
+  
+  # Правила реакций (как ledger влияет на поведение)
+  reaction_rules:
+    - condition: "affinity < -20"
+      demeanor: "враждебный, отказывается говорить"
+    - condition: "trust > 30"
+      demeanor: "откровенный, делится слухами"
+    - condition: "fear > 50"
+      demeanor: "напуган, старается угодить"
+  
+  # Начальные значения отношений с Пайпер
+  ledger_init:
+    affinity: int
+    trust: int
+    fear: int
+    respect: int

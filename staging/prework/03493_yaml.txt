@@ -1,0 +1,13 @@
+QuestState:
+  quest_id: str
+  current_stage: str
+  started_at: GameTime
+  completed_at: GameTime | null
+  is_active: bool
+  is_failed: bool
+  
+  # Флаги, накопленные во время квеста
+  flags: [str]
+  
+  # Выборы игрока
+  choices_made: [{stage_id: str, choice_id: str, timestamp: GameTime}]

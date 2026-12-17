@@ -1,0 +1,15 @@
+DialogueSummary:
+  npc_id: str
+  last_updated: GameTime
+  
+  # Краткое содержание всех взаимодействий
+  summary: str
+  
+  # Ключевые факты
+  key_facts: [str]
+  
+  # Эмоциональный след
+  emotional_imprint: str
+  
+  # Последние реплики (последние N реплик целиком)
+  recent_exchanges: [Exchange]

@@ -1,0 +1,29 @@
+# Палитра и толщины линий для SVG-сцен base_dc.
+meta:
+  schema_version: 1
+  district: lower
+  style: "нуар, line art, бывшее поле стадиона"
+
+palette:
+  ink: "#1a1a1a"
+  paper: "#f0e8c8"
+  steel: "#9a9a92"
+  wood: "#6a4a2a"
+  corrugated: "#6b7553"
+  rust: "#8a4a2b"
+  accent_red: "#a83232"
+  accent_green: "#2a5a3a"
+  lamp: "#e8c84a"
+  broth: "#c98a2a"
+  night: "#0b1a2a"
+
+font:
+  ui: "sans-serif"
+  display: "'Arial Black', Impact, sans-serif"
+  min_size: 10
+  max_size: 30
+
+line:
+  widths: [1.0, 1.5, 2.0, 2.5]
+  default: 2.0
+  ink: "#1a1a1a"

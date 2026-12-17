@@ -1,0 +1,23 @@
+Manifest:
+  id: str              # base_dc, goodneighbor, bunker_hill
+  version: str
+  title: str
+  
+  # Зависимости
+  requires:
+    core_version: str
+    packs: [pack_id]
+  
+  # Что предоставляет
+  provides:
+    locations: [location_id]
+    npcs: [npc_id]
+    items: [item_id]
+    quests: [quest_id]
+    factions: [faction_id]
+  
+  # Неймспейс
+  namespace: str
+  
+  # Миграции
+  migrations: [migration_id]

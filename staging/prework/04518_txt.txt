@@ -1,0 +1,6 @@
+/log stats              # статистика по логу
+/log errors             # список ошибок
+/log slow               # медленные действия (>1s)
+/log llm                # статистика вызовов LLM
+/log replay [turn]      # воспроизвести состояние на ходу N
+/log export [format]    # экспорт в JSON/CSV

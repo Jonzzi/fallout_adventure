@@ -1,0 +1,354 @@
+# =============================================================================
+# ЭТАЛОННЫЕ ПРЕДМЕТЫ base_dc (шаблон для генерации)
+# =============================================================================
+
+# --- ЕДА (2 шт.) ---
+
+- item_id: "base_dc:item_food_noodles_takashi"
+  type: consumable
+  subtype: food
+  name: "Лапша Такахаси"
+  description: |
+    Горячая миска лапши с овощами и мясом брамина от Такахаси.
+    Пар поднимается над бульоном, пахнет специями и домашним уютом.
+    Лучшая еда в Даймонд-сити по соотношению цены и вкуса.
+  weight: 0.8
+  value: 25
+  legality: legal
+  rarity: uncommon
+  tags: [food, hot_meal, diamond_city]
+  stackable: true
+  quantity_max: 5
+  consumed_on_use: true
+  on_consume:
+    hunger: 30
+    thirst: 10
+    spine: 5
+    special_temp: {END: 1, duration_min: 60}
+    radiation: 0
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.market.takashi_stall"
+  narrative_hook: |
+    Такахаси готовит эту лапшу каждое утро. Для Пайпер это ритуал:
+    горячая еда перед расследованием = собранность.
+    Если affinity с Такахаси > 30, он может добавить «секретный ингредиент» (+10 Стержень).
+
+- item_id: "base_dc:item_food_real_coffee"
+  type: consumable
+  subtype: food
+  name: "Настоящий кофе"
+  description: |
+    Чашка заварного кофе из настоящих зёрен. Горький аромат,
+    тёмная жидкость, тепло в руках. Роскошь, доступная немногим.
+    Вкус настоящей цивилизации посреди Пустоши.
+  weight: 0.5
+  value: 45
+  legality: legal
+  rarity: rare
+  tags: [food, drink, luxury, stimulant]
+  stackable: true
+  quantity_max: 10
+  consumed_on_use: true
+  on_consume:
+    hunger: 15
+    thirst: 20
+    spine: 15
+    special_temp: {INT: 1, PER: 1, duration_min: 90}
+    radiation: 0
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.dugout_inn.vip_room"
+    - "diamond_city.colonial.restaurant"
+    - "diamond_city.mayor_office.private"
+  narrative_hook: |
+    Мэр Макдоннелл и Малькольм Латимер пьют такой каждое утро.
+    Угостить журналиста чашкой настоящего кофе — жест уважения или подкупа.
+    Пайпер помнит, как отец варил такой же. Воспоминание = +5 Стержень при употреблении.
+
+
+# --- АЛКОГОЛЬ (2 шт.) ---
+
+- item_id: "base_dc:item_drink_beer_dugout"
+  type: consumable
+  subtype: alcohol
+  name: "Пиво «Скамья запасных»"
+  description: |
+    Тёплое пиво местного розлива. Вкус солодовый, с горчинкой.
+    Бутылка запотевшая, этикетка потёртая. Стандартный напиток
+    для тех, кто хочет расслабиться после смены на Стене.
+  weight: 0.7
+  value: 15
+  legality: legal
+  rarity: common
+  tags: [drink, alcohol, social, diamond_city]
+  stackable: true
+  quantity_max: 12
+  consumed_on_use: true
+  on_consume:
+    hunger: 5
+    thirst: 15
+    spine: 8
+    special_temp: {CHR: 1, PER: -1, duration_min: 60}
+    radiation: 0
+  addiction_flag: alcohol_mild
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.dugout_inn.bar"
+    - "diamond_city.market.stall_generic"
+  narrative_hook: |
+    Социальный клей Даймонд-сити. Охранники, торговцы, чернорабочие —
+    все пьют его. Отказаться от предложенного пива = −2 affinity.
+    3+ бутылки за вечер → флаг «tipsy», диалоги становятся развязнее.
+
+- item_id: "base_dc:item_drink_whiskey_pre_war"
+  type: consumable
+  subtype: alcohol
+  name: "Довоенный виски"
+  description: |
+    Бутка янтарной жидкости с выцветшей этикеткой «Old Gator».
+    Пробка целая, содержимое не испарилось. На вкус — дым, дуб, время.
+    Каждая капля стоит больше, чем дневной заработок рабочего.
+  weight: 1.2
+  value: 80
+  legality: legal
+  rarity: rare
+  tags: [drink, alcohol, luxury, pre_war]
+  stackable: true
+  quantity_max: 3
+  consumed_on_use: true
+  on_consume:
+    hunger: 5
+    thirst: 10
+    spine: 15
+    special_temp: {CHR: 2, INT: -2, duration_min: 120}
+    radiation: 0
+  addiction_flag: alcohol_strong
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.colonial.cellar"
+    - "diamond_city.upper.city_rare_container"
+  narrative_hook: |
+    Коллекционная ценность. Малькольм Латимер хранит такой в сейфе.
+    Подарить бутылку Нику Валентайну = +15 affinity (он ценит довоенное).
+    Пайпер пьёт его только в моменты кризиса — когда правда слишком тяжела.
+
+
+# --- БРОНЯ / ОДЕЖДА (2 шт.) ---
+
+- item_id: "base_dc:item_piper_coat_canonical"
+  type: clothing
+  subtype: outfit
+  name: "Красное кожаное пальто «Press»"
+  description: |
+    Знаменитое красное пальто Пайпер Райт с нашивкой «Press» на спине.
+    Потёртое, с царапинами, но узнаваемое каждым жителем Даймонд-сити.
+    Символ независимой журналистики и упрямства.
+  weight: 3.0
+  value: 120
+  legality: legal
+  rarity: unique
+  tags: [clothing, press_gear, leather, iconic, piper_personal]
+  outfit_tag: press
+  on_equip:
+    special_bonus: {CHR: 1}
+    social_reaction: press_recognized
+  owner: "base_dc:npc_piper"
+  location_spawn: []
+  narrative_hook: |
+    Канонический образ из FO4. Уникальный предмет Пайпер, нельзя продать/выбросить.
+    NPC реагируют по матрице outfit_tag=press: узнавание, дружелюбие или раздражение.
+    Охрана следит внимательнее. В сочетании с кепкой = полный пресс-образ.
+
+- item_id: "base_dc:item_armor_leather_chest"
+  type: armor
+  subtype: light_armor
+  name: "Кожаный нагрудник"
+  description: |
+    Грубо сшитый нагрудник из шкур брамина. Пахнет дубильней и потом.
+    Защищает от ножей и мелких калибров, но не от винтовочных пуль.
+    Стандартная защита караванщиков и охранников Низа.
+  weight: 6.0
+  value: 120
+  legality: restricted
+  rarity: common
+  tags: [armor, leather, light_protection]
+  effects:
+    dr: 14
+    er: 8
+  outfit_tag: combat_light
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.market.arturo_weapons"
+    - "diamond_city.guard_locker"
+  narrative_hook: |
+    Когда Пайпер надевает броню, город понимает: она идёт за опасной правдой.
+    Торговцы относятся серьёзнее, охрана настораживается.
+    В сочетании с outfit_tag=press создаёт образ «вооружённого журналиста».
+
+
+# --- ОРУЖИЕ (2 шт.) ---
+
+- item_id: "base_dc:item_10mm_pistol"
+  type: weapon
+  subtype: pistol
+  name: "10-мм пистолет"
+  description: |
+    Довоенный армейский пистолет, стандарт ополчения Содружества.
+    Тяжёлый, надёжный, громкий. Патрон 10-мм пробивает лёгкую броню.
+    Лежит в тумбочке Пайпер с первого дня в Даймонд-сити.
+  weight: 3.5
+  value: 99
+  legality: legal
+  rarity: common
+  tags: [weapon, firearm, ranged, one_handed, pre_war]
+  effects:
+    damage: 18
+    range: medium
+    ammo_type: "base_dc:item_ammo_10mm"
+    ammo_capacity: 12
+    ap_cost: 25
+  condition_system: false
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.market.arturo_weapons"
+    - "diamond_city.guard_post"
+  narrative_hook: |
+    Стартовое оружие Пайпер. Символ того, что журналист в ДС
+    вынужден уметь стрелять. Не делает её бойцом — делает выжившей.
+    При проверке intimidation: +2 к броску CHR, если пистолет виден.
+
+- item_id: "base_dc:item_baseball_bat_nails"
+  type: weapon
+  subtype: melee
+  name: "Бейсбольная бита с гвоздями"
+  description: |
+    Потёртая деревянная бита, утыканная ржавыми гвоздями.
+    Кровавые пятна на рукояти давно засохли. Любимое оружие
+    Мо Кронина и рейдеров Пустоши. Простое, жестокое, личное.
+  weight: 3.5
+  value: 45
+  legality: restricted
+  rarity: uncommon
+  tags: [weapon, melee, blunt, improvised, violent]
+  effects:
+    damage: 22
+    range: short
+    ap_cost: 20
+  condition_system: false
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.market.mo_cronin_stall"
+    - "wasteland.raider_camp"
+  narrative_hook: |
+    Мо Кронин продаёт такие с улыбкой. Для Пайпер это оружие последнего средства.
+    Использование биты в городе = немедленная реакция охраны (legality=restricted).
+    В бою описывается особо жестоко — нуар требует visceral-деталей.
+
+
+# --- БОЕПРИПАСЫ (2 шт.) ---
+
+- item_id: "base_dc:item_ammo_10mm"
+  type: ammo
+  subtype: ammunition
+  name: "Патроны 10-мм"
+  description: |
+    Коробка патронов калибра 10-мм. Латунные гильзы, свинцовые пули.
+    Самый распространённый пистолетный патрон в Содружестве.
+    Артуро всегда держит их в наличии.
+  weight: 0.04
+  value: 2
+  legality: legal
+  rarity: common
+  tags: [ammo, 10mm, firearm_supply]
+  stackable: true
+  quantity_min: 1
+  quantity_max: 120
+  consumed_on_use: true
+  compatible_with: ["base_dc:item_10mm_pistol", "base_dc:item_10mm_pistol_silenced"]
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.market.arturo_weapons"
+    - "container:ammo_box"
+  narrative_hook: |
+    Валюта выживания. Когда патроны кончаются, Пайпер чувствует уязвимость.
+    Артуро даёт скидку 20% при affinity > 40.
+    Покупка большого количества (>60 шт.) вызывает вопрос: «Для чего тебе столько?»
+
+- item_id: "base_dc:item_ammo_shotgun_shell"
+  type: ammo
+  subtype: ammunition
+  name: "Патроны 12 калибра"
+  description: |
+    Красные пластиковые гильзы с дробью. Тяжёлые, громоздкие.
+    Каждый выстрел из дробовика — это стена свинца на близкой дистанции.
+    Эффективны против мутантов и людей.
+  weight: 0.08
+  value: 3
+  legality: legal
+  rarity: common
+  tags: [ammo, shotgun, firearm_supply]
+  stackable: true
+  quantity_min: 1
+  quantity_max: 60
+  consumed_on_use: true
+  compatible_with: ["base_dc:item_double_barrel", "base_dc:item_combat_shotgun", "base_dc:item_pipe_shotgun"]
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.market.arturo_weapons"
+    - "wasteland.hunter_cache"
+  narrative_hook: |
+    Охотники и караванщики скупают их ящиками.
+    Для Пайпер дробовик — оружие отчаяния, не выбора.
+    Звук перезарядки дробовика в тишине = мгновенная эскалация напряжения в сцене.
+
+
+# --- ХЛАМ (2 шт.) ---
+
+- item_id: "base_dc:item_junk_baseball_card"
+  type: junk
+  subtype: collectible
+  name: "Бейсбольная карточка «Мэтт Молния Мёрфи»"
+  description: |
+    Пожелтевшая картонная карточка 2066 года. На ней — улыбающийся
+    питчер в форме «Бостон Ред Сокс». Угол загнут, но лицо целое.
+    Довоенный мир, застывший в картоне.
+  weight: 0.01
+  value: 8
+  legality: legal
+  rarity: uncommon
+  tags: [junk, pre_war, collectible, baseball]
+  stackable: false
+  craftable_in_quest: false
+  location_spawn:
+    - "diamond_city.market.stall_generic"
+    - "container:desk_drawer"
+    - "wasteland.ruins_house"
+  narrative_hook: |
+    Мо Кронин коллекционирует такие. Продать ему = +5 affinity и хорошая цена.
+    Для Пайпер это напоминание о мире, который был до бомб.
+    Найти карточку в руинах = микро-история погибшего фаната.
+
+- item_id: "base_dc:item_junk_strange_component"
+  type: junk
+  subtype: mystery
+  name: "Странный электронный компонент"
+  description: |
+    Небольшая плата с непонятными разъёмами и мерцающим индикатором.
+    Не похожа ни на одну довоенную технологию. Тихо гудит в руках.
+    От неё веет чем-то стерильным и неправильным.
+  weight: 0.3
+  value: 45
+  legality: contraband
+  rarity: rare
+  tags: [junk, synth_tech, institute_trace, mystery]
+  stackable: false
+  craftable_in_quest: true
+  location_spawn:
+    - "diamond_city.trash_bin_rare"
+    - "wasteland.synth_corpse"
+  narrative_hook: |
+    Синт-компонент? След Института? Мэбл нашла такой в мусоре и испугалась.
+    Показать Нику Валентайну = запуск побочного расследования.
+    Обнаружение охраной при досмотре = вопросы, подозрение, возможный арест.
+    Квестовый крафт: 3 компонента + проверка SCIENCE = расшифровка данных.

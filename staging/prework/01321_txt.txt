@@ -1,0 +1,1 @@
+id, stages: { hook: { text_key, choices[] }, investigate: { requires, on_enter, choices[] }, ... }

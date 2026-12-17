@@ -1,0 +1,51 @@
+def handle_many(self, intents: list) -> EngineResponse:
+    if not intents:                                          # D8
+        return self._reject("empty_macro", "Пустой макрос.")
+    limit = self.rules["parser"]["macro_max_intents"]
+    if len(intents) > limit:
+        return self._reject("macro_too_long", f"Максимум действий за раз: {limit}.")
+
+    # Терминал проверяем ДО копирования: после смерти игровых намерений нет вовсе.
+    if self.state.game_over is not None:
+        first = intents[0].action
+        if first not in FREE_ACTIONS:
+            return EngineResponse(
+                ok=False, terminal=True, game_over=self.state.game_over,
+                action=first, narrative="Игра завершена.",
+                error=ErrorInfo(code="session_ended",
+                                message="Сессия окончена. Доступны «статус» и «помощь»."))
+
+    before = _snapshot(self.state)
+    work = self.state.model_copy(deep=True)
+    buf, texts, hints, actions = [], [], [], []
+
+    for intent in intents:
+        ok, text, error, hint = self._execute(intent, work, buf)
+        actions.append(intent.action)
+        if not ok:
+            self.log.append("intent_rejected",
+                            {"actions": actions, "code": error.code},
+                            at=self.state.clock.moment)
+            return EngineResponse(ok=False, action="+".join(actions),
+                                  narrative=error.message, error=error, hints=hint)
+        texts.append(text)
+        hints.extend(hint)
+        if work.game_over is not None:
+            # D1/D3: гибель — терминальный факт. Коммитим немедленно,
+            # макрос обрывается; откат невозможен в принципе.
+            return self._commit(work, before, buf, actions, texts, hints, terminal=True)
+
+    return self._commit(work, before, buf, actions, texts, hints, terminal=False)
+
+
+def _commit(self, work, before, buf, actions, texts, hints, terminal):
+    work.turn += 1
+    self.state = work
+    events = [self.log.append(**r) for r in buf]
+    if terminal:
+        self.log.append("session_ended",
+                        {"reason": work.game_over.reason}, at=work.clock.moment)
+    return EngineResponse(ok=True, action="+".join(actions),
+                          narrative="\n".join(t for t in texts if t),
+                          diff=_diff(before, _snapshot(work)), events=events,
+                          hints=hints, terminal=terminal, game_over=work.game_over)

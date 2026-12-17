@@ -1,0 +1,448 @@
+"""Engine — единственный писатель состояния.
+
+Конвейер намерения:
+    feature-gate -> resolve -> preconditions -> мутация -> тик времени/нужд
+    -> суточные списания -> проверка конца игры -> append-only событие -> diff
+
+Макрос исполняется атомарно: работа идёт на копии состояния, коммит только
+если все намерения прошли. Откат не удаляет записи журнала — в лог уходит
+одно событие отказа (append-only нерушим).
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+from .event_log import EventLog
+from .intents import (
+    BuyIntent, Change, ConsumeIntent, EngineResponse, ErrorInfo, ExamineIntent,
+    HelpIntent, InventoryIntent, LookIntent, StatusIntent, TalkIntent,
+    TravelIntent, WaitIntent,
+)
+from .registry import CharacterDef, ExitDef, ItemDef, LocationDef, Registry
+from .schedules import MINUTES_PER_DAY, activity_of, npcs_at, vendors_at
+from .state import GameClock, GameOverState, GameState, InventoryItem, NpcDynamicState, PiperState
+
+FEATURE_BY_ACTION = {"buy": "inventory", "consume": "inventory", "inventory": "inventory"}
+FREE_ACTIONS = {"status", "help"}
+
+
+def _clamp(v: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, v))
+
+
+def _inv_dict(state: GameState) -> dict[str, int]:
+    return {i.item_id: i.quantity for i in state.piper.inventory}
+
+
+def _snapshot(state: GameState) -> dict:
+    n = state.piper.needs
+    return {
+        "location": state.piper.location,
+        "time": state.clock.iso(),
+        "turn": state.turn,
+        "core_strength": round(state.piper.core_strength, 1),
+        "needs.hunger": round(n.hunger, 1),
+        "needs.thirst": round(n.thirst, 1),
+        "needs.fatigue": round(n.fatigue, 1),
+        "needs.radiation": round(n.radiation, 1),
+        "needs.health": round(n.health, 1),
+        "caps": state.piper.caps,
+        "inventory": _inv_dict(state),
+        "world_flags": dict(state.world_flags),
+        "game_over": state.game_over.reason if state.game_over else None,
+    }
+
+
+def _diff(before: dict, after: dict) -> dict[str, Change]:
+    return {k: Change(before=before[k], after=after[k])
+            for k in before if before[k] != after[k]}
+
+
+class Engine:
+    def __init__(self, registry: Registry, rules: dict, economy: dict,
+                 settings: dict, state: GameState, log: EventLog) -> None:
+        self.registry = registry
+        self.rules = rules
+        self.economy = economy
+        self.settings = settings
+        self.state = state
+        self.log = log
+
+    # ------------------------------------------------------------------ сборка
+    @classmethod
+    def create(cls, registry: Registry, settings: dict, rules: dict,
+               economy: dict, log: EventLog | None = None) -> "Engine":
+        start = settings["game"]["start"]
+        session_id = uuid.uuid4().hex[:12]
+        save_id = uuid.uuid4().hex[:12]
+        clock = GameClock(
+            moment=datetime(start["year"], start["month"], start["day"],
+                            start["hour"], start["minute"]),
+            day_start_hour=rules["time"]["day_start_hour"],
+            night_start_hour=rules["time"]["night_start_hour"],
+        )
+        piper = PiperState(
+            id=settings["game"]["player_id"],
+            location=start["location"],
+            core_strength=float(start["core_strength"]),
+            caps=int(economy["start_caps"]),
+        )
+        for key, value in start["needs"].items():
+            setattr(piper.needs, key, float(value))
+
+        for entry in rules["inventory"]["starting_kit"]:
+            item = registry.items.get(entry["item_id"])
+            if item is None:
+                raise ValueError(f"стартовый предмет не найден: {entry['item_id']}")
+            piper.inventory.append(InventoryItem(item_id=item.id,
+                                                 quantity=entry.get("quantity", 1)))
+            if entry.get("equipped"):
+                slot = ("weapon" if item.type == "weapon"
+                        else "head" if "hat" in item.id
+                        else "outfit")
+                piper.equipped[slot] = item.id
+                if slot == "outfit" and item.outfit_tag:
+                    piper.outfit_tag = item.outfit_tag
+
+        state = GameState(
+            save_id=save_id, session_id=session_id, rng_seed=int(save_id, 16),
+            clock=clock, piper=piper,
+            npcs={cid: NpcDynamicState() for cid in registry.characters},
+            world_flags={
+                "press_working": bool(economy["newspaper"]["press_working_at_start"]),
+                "nat_underfed": False,
+                "home_plate_owned": False,
+            },
+        )
+        log = log or EventLog(session_id, settings["logging"]["session_file"])
+        engine = cls(registry, rules, economy, settings, state, log)
+        log.append("session_started", {"save_id": save_id, "pack": settings["game"]["pack"]
+                                       if "pack" in settings["game"] else "base_dc"},
+                   at=clock.moment)
+        return engine
+
+    # ------------------------------------------------------------- запросы UI
+    def present_npcs(self) -> list[tuple[CharacterDef, object]]:
+        return npcs_at(self.registry, self.state.piper.location,
+                       self.state.clock.minutes_of_day)
+
+    def available_exits(self) -> list[ExitDef]:
+        active = set(self.settings["sprint"]["locations"])
+        return [e for e in self.registry.exits_from(self.state.piper.location)
+                if e.destination in active]
+
+    # -------------------------------------------------------------- исполнение
+    def handle(self, intent) -> EngineResponse:
+        return self.handle_many([intent])
+
+    def handle_many(self, intents: list) -> EngineResponse:
+        limit = self.rules["parser"]["macro_max_intents"]
+        if len(intents) > limit:
+            return self._fail("macro_too_long",
+                              f"Слишком много действий за раз (максимум {limit}).")
+        before = _snapshot(self.state)
+        work = self.state.model_copy(deep=True)
+        buffer: list[dict] = []
+        texts: list[str] = []
+        hints: list[str] = []
+        actions: list[str] = []
+
+        for intent in intents:
+            ok, text, error, hint = self._execute(intent, work, buffer)
+            actions.append(intent.action)
+            if not ok:
+                self.log.append("intent_rejected",
+                                {"actions": actions, "code": error.code,
+                                 "message": error.message},
+                                at=self.state.clock.moment)
+                return EngineResponse(ok=False, action="+".join(actions),
+                                      narrative=error.message, error=error, hints=hint)
+            texts.append(text)
+            hints.extend(hint)
+
+        work.turn += 1
+        self.state = work                                   # единственный коммит
+        events = [self.log.append(**record) for record in buffer]
+        return EngineResponse(ok=True, action="+".join(actions),
+                              narrative="\n\n".join(t for t in texts if t),
+                              diff=_diff(before, _snapshot(work)),
+                              events=events, hints=hints)
+
+    def _fail(self, code: str, message: str, options: list[str] | None = None):
+        return False, "", ErrorInfo(code=code, message=message, options=options or []), []
+
+    # --------------------------------------------------------------- один шаг
+    def _execute(self, intent, work: GameState, buf: list[dict]):
+        action = intent.action
+        features = self.settings["sprint"]["features"]
+        need = FEATURE_BY_ACTION.get(action)
+        if need and not features.get(need, False):
+            return self._fail("feature_disabled", f"Действие «{action}» недоступно в этом спринте.")
+        if work.game_over and action not in FREE_ACTIONS:
+            return self._fail("game_over", "Игра окончена. Доступны только «статус» и «помощь».")
+
+        loc = self.registry.locations[work.piper.location]
+        minute = work.clock.minutes_of_day
+        here = npcs_at(self.registry, loc.id, minute)
+        cost = self.rules["time"]["action_cost_min"].get(action, 0)
+        text, payload = "", {}
+
+        if action == "travel":
+            dest_id = self.registry.resolve(intent.destination)
+            exit_def = next((e for e in loc.exits if e.destination == dest_id), None)
+            if exit_def is None:
+                return self._fail("no_exit", "Отсюда туда не пройти.",
+                                  [e.label or e.destination for e in self.available_exits()])
+            if exit_def.locked:
+                return self._fail("exit_locked", f"{exit_def.label or 'Проход'} заперт.")
+            if dest_id not in set(self.settings["sprint"]["locations"]):
+                return self._fail("location_not_in_pack", "Эта локация не подключена.")
+            target = self.registry.locations[dest_id]
+            work.piper.location = dest_id
+            cost = exit_def.travel_time_min
+            text = self._describe(work, target)
+            payload = {"from": loc.id, "to": dest_id}
+
+        elif action == "look":
+            text = self._describe(work, loc)
+
+        elif action == "examine":
+            target_id = self.registry.resolve(intent.target)
+            char = next((c for c, _ in here if c.id == target_id), None)
+            item = next((self.registry.items[i.item_id] for i in work.piper.inventory
+                         if i.item_id == target_id), None)
+            if char:
+                text = f"{char.display_name}: {char.description}"
+            elif item:
+                text = f"{item.display_name}: {item.description}"
+            elif target_id == loc.id:
+                text = self._describe(work, loc)
+            else:
+                return self._fail("unknown_target", "Здесь такого нет.",
+                                  [c.display_name for c, _ in here])
+            payload = {"target": target_id}
+
+        elif action == "talk":
+            target_id = self.registry.resolve(intent.target)
+            pair = next(((c, e) for c, e in here if c.id == target_id), None)
+            if pair is None:
+                return self._fail("npc_absent", "Его сейчас здесь нет.",
+                                  [c.display_name for c, _ in here])
+            char, entry = pair
+            work.piper.last_social_at = work.clock.moment
+            text = (f"{char.display_name} ({entry.activity}): «{char.greeting}»\n"
+                    f"{char.description}")
+            payload = {"target": char.id}
+
+        elif action == "buy":
+            item_id = self.registry.resolve(intent.item)
+            item = self.registry.items.get(item_id)
+            if item is None:
+                return self._fail("unknown_item", "Такого товара нет.")
+            sellers = [c for c, _ in vendors_at(self.registry, loc.id, minute)
+                       if item_id in c.sells]
+            if not sellers:
+                return self._fail("item_not_sold_here", "Здесь этого не продают.",
+                                  [c.display_name for c, _ in
+                                   vendors_at(self.registry, loc.id, minute)])
+            qty = max(1, intent.quantity)
+            price = int(self.economy["prices"].get(item_id, item.value)) * qty
+            if work.piper.caps < price:
+                return self._fail("not_enough_caps",
+                                  f"Не хватает крышек: нужно {price}, есть {work.piper.caps}.")
+            work.piper.caps -= price
+            self._add_item(work, item_id, qty)
+            text = f"Куплено: {item.display_name} ×{qty} за {price} крышек. Осталось {work.piper.caps}."
+            payload = {"item": item_id, "qty": qty, "price": price, "vendor": sellers[0].id}
+
+        elif action == "consume":
+            item_id = self.registry.resolve(intent.item)
+            stack = next((i for i in work.piper.inventory if i.item_id == item_id), None)
+            item = self.registry.items.get(item_id)
+            if stack is None or item is None:
+                return self._fail("item_not_in_inventory", "У вас этого нет.",
+                                  [self.registry.items[i.item_id].display_name
+                                   for i in work.piper.inventory])
+            if not item.consumed_on_use:
+                return self._fail("not_consumable", f"{item.display_name} нельзя употребить.")
+            for key, delta in item.on_consume.items():
+                if key == "core_strength":
+                    work.piper.core_strength = _clamp(work.piper.core_strength + delta, 0, 100)
+                elif hasattr(work.piper.needs, key):
+                    setattr(work.piper.needs, key,
+                            _clamp(getattr(work.piper.needs, key) + delta, 0, 100))
+            stack.quantity -= 1
+            if stack.quantity <= 0:
+                work.piper.inventory.remove(stack)
+            text = item.consume_text or f"Вы употребили: {item.display_name}."
+            payload = {"item": item_id, "effects": dict(item.on_consume)}
+
+        elif action == "wait":
+            limit = self.rules["time"]["wait"]["max_minutes"]
+            if not 1 <= intent.minutes <= limit:
+                return self._fail("invalid_wait", f"Ждать можно от 1 до {limit} минут.")
+            cost = intent.minutes
+            text = f"Вы ждёте {cost} мин."
+
+        elif action == "inventory":
+            lines = [f"{self.registry.items[i.item_id].display_name} ×{i.quantity}"
+                     for i in work.piper.inventory]
+            text = "Инвентарь:\n" + ("\n".join(lines) or "пусто") + f"\nКрышки: {work.piper.caps}"
+
+        elif action == "status":
+            text = self._status(work)
+
+        elif action == "help":
+            text = ("Команды: осмотреться · осмотреть <цель> · идти <место> · "
+                    "поговорить <кто> · купить <товар> · съесть/выпить <предмет> · "
+                    "ждать N минут · инвентарь · статус · помощь")
+
+        else:
+            return self._fail("unknown_action", f"Неизвестное действие: {action}")
+
+        cost = self._resolve_cost(intent, action, cost)
+        warnings = self._advance(work, cost, buf)
+        buf.append({"kind": action,
+                    "payload": {**payload, "cost_min": cost},
+                    "at": work.clock.moment})
+        return True, "\n".join([text] + warnings), None, self._hints(work)
+
+    # ------------------------------------------------------------- служебное
+    def _resolve_cost(self, intent, action: str, default: int) -> int:
+        if action in ("travel", "wait"):
+            return default                       # данные/намерение важнее提议
+        clamp = self.rules["time"]["proposed_cost_clamp"]
+        proposed = getattr(intent, "proposed_time_min", None)
+        value = default if proposed is None else proposed
+        return int(_clamp(value, clamp["min"], clamp["max"]))
+
+    def _add_item(self, work: GameState, item_id: str, qty: int) -> None:
+        stack = next((i for i in work.piper.inventory if i.item_id == item_id), None)
+        if stack:
+            stack.quantity += qty
+        else:
+            work.piper.inventory.append(InventoryItem(item_id=item_id, quantity=qty))
+
+    def _advance(self, work: GameState, minutes: int, buf: list[dict]) -> list[str]:
+        """Тик времени кусками до полуночи: суточные списания не проскакивают."""
+        if minutes <= 0:
+            return []
+        thresholds = self.rules["needs"]["thresholds"]
+        before_levels = {k: self._need_level(getattr(work.piper.needs, k))
+                         for k in self.rules["needs"]["lethal_needs"]}
+        remaining = minutes
+        while remaining > 0 and work.game_over is None:
+            step = min(remaining, MINUTES_PER_DAY - work.clock.minutes_of_day)
+            self._apply_rates(work, step)
+            work.clock = work.clock.advance(step)
+            remaining -= step
+            if work.clock.minutes_of_day == 0:
+                self._on_new_day(work, buf)
+            self._check_end(work, buf)
+        warnings = []
+        for key, level in before_levels.items():
+            now = self._need_level(getattr(work.piper.needs, key))
+            if now != level and now in ("serious", "critical"):
+                warnings.append(f"[{key}: {now}]")
+        return warnings
+
+    def _apply_rates(self, work: GameState, minutes: int) -> None:
+        hours = minutes / 60.0
+        rules = self.rules["needs"]
+        rates = rules["rates_per_hour"]
+        mult = rules["season_multipliers"].get(work.clock.season, {})
+        needs = work.piper.needs
+        needs.hunger = _clamp(needs.hunger + rates["hunger"] * mult.get("hunger", 1.0) * hours, 0, 100)
+        needs.thirst = _clamp(needs.thirst + rates["thirst"] * mult.get("thirst", 1.0) * hours, 0, 100)
+        needs.fatigue = _clamp(needs.fatigue + rates["fatigue_awake"] * mult.get("fatigue_awake", 1.0) * hours, 0, 100)
+        needs.radiation = _clamp(needs.radiation + rates["radiation_ambient"] * hours, 0, 100)
+        if all(getattr(needs, k) < rules["thresholds"]["serious"]
+               for k in rules["lethal_needs"]):
+            needs.health = _clamp(needs.health + rates["health_regen"] * hours, 0, 100)
+
+        drain = 0.0
+        critical = rules["thresholds"]["critical"]
+        for key in rules["lethal_needs"]:
+            if getattr(needs, key) >= critical:
+                drain += rules["effects"]["critical"]["core_drain_per_hour"] * hours
+        core_cfg = self.rules["core_strength"]
+        last = work.piper.last_social_at
+        if last is None or (work.clock.moment - last).total_seconds() / 3600 >= core_cfg["drain"]["isolation_after_hours"]:
+            drain += core_cfg["drain"]["isolation_per_hour"] * hours
+        loc = self.registry.locations.get(work.piper.location)
+        if work.clock.season == "winter" and loc is not None and loc.type == "exterior":
+            drain += core_cfg["drain"]["winter_cold_per_hour"] * hours
+        if drain:
+            work.piper.core_strength = _clamp(work.piper.core_strength - drain, 0, 100)
+
+    def _on_new_day(self, work: GameState, buf: list[dict]) -> None:
+        charge = sum(self.economy["daily_expenses"]["auto_charge"].values())
+        paid = min(charge, work.piper.caps)
+        work.piper.caps -= paid
+        if paid < charge:
+            work.world_flags["nat_underfed"] = True
+            work.piper.core_strength = _clamp(
+                work.piper.core_strength + self.rules["shortfall"]["nat_underfed"]["core_strength_per_day"], 0, 100)
+            buf.append({"kind": "shortfall",
+                        "payload": {"due": charge, "paid": paid, "flag": "nat_underfed"},
+                        "at": work.clock.moment})
+        else:
+            work.world_flags["nat_underfed"] = False
+        buf.append({"kind": "daily_charge",
+                    "payload": {"due": charge, "paid": paid}, "at": work.clock.moment})
+
+    def _check_end(self, work: GameState, buf: list[dict]) -> None:
+        rules = self.rules["needs"]
+        reason = None
+        if work.piper.needs.health <= rules["health"]["death_at"]:
+            reason = "health_zero"
+        elif any(getattr(work.piper.needs, k) >= rules["thresholds"]["lethal"]
+                 for k in rules["lethal_needs"]):
+            reason = "need_lethal"
+        elif work.piper.core_strength <= self.rules["core_strength"]["game_over_at"]:
+            reason = "core_zero"
+        if reason and work.game_over is None:
+            work.game_over = GameOverState(reason=reason, at=work.clock.moment)
+            buf.append({"kind": "game_over", "payload": {"reason": reason},
+                        "at": work.clock.moment})
+
+    def _need_level(self, value: float) -> str:
+        t = self.rules["needs"]["thresholds"]
+        if value >= t["critical"]:
+            return "critical"
+        if value >= t["serious"]:
+            return "serious"
+        if value >= t["mild"]:
+            return "mild"
+        return "ok"
+
+    def _describe(self, work: GameState, loc: LocationDef) -> str:
+        here = npcs_at(self.registry, loc.id, work.clock.minutes_of_day)
+        people = ", ".join(c.display_name for c, _ in here) or "никого"
+        exits = ", ".join(e.label or self.registry.locations[e.destination].display_name
+                          for e in self.available_exits()) or "нет"
+        return f"{loc.display_name}\n{loc.description.strip()}\nЗдесь: {people}.\nВыходы: {exits}."
+
+    def _status(self, work: GameState) -> str:
+        n = work.piper.needs
+        return (f"{work.clock.iso()} ({work.clock.season}"
+                f"{', ночь' if work.clock.is_night else ''})\n"
+                f"{self.registry.locations[work.piper.location].display_name}\n"
+                f"Стержень {work.piper.core_strength:.0f} · "
+                f"голод {n.hunger:.0f} · жажда {n.thirst:.0f} · усталость {n.fatigue:.0f} · "
+                f"здоровье {n.health:.0f} · радиация {n.radiation:.0f}\n"
+                f"Крышки: {work.piper.caps}")
+
+    def _hints(self, work: GameState) -> list[str]:
+        """Grounding для будущего Нарратора: только факты, никаких выдумок."""
+        here = npcs_at(self.registry, work.piper.location, work.clock.minutes_of_day)
+        return [
+            f"time={work.clock.iso()}",
+            f"season={work.clock.season}",
+            f"location={work.piper.location}",
+            f"core_strength={work.piper.core_strength:.0f}",
+            *[f"need.{k}={getattr(work.piper.needs, k):.0f}({self._need_level(getattr(work.piper.needs, k))})"
+              for k in self.rules["needs"]["lethal_needs"]],
+            *[f"npc_present={c.id}" for c, _ in here],
+        ]

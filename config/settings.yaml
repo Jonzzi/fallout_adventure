@@ -1,0 +1,49 @@
+# Fallout Adventure — главный конфиг.
+# Активный срез задаётся только здесь. Манифест пака лежит в data/packs/<pack>/manifest.yaml.
+meta:
+  project: "Fallout Adventure"
+  config_version: "0.1.0"
+  schema_version: 1
+
+paths:
+  packs_dir: "data/packs"
+  logs_dir: "logs"
+  saves_dir: "saves"
+
+game:
+  pack: "base_dc"
+  player_id: "base_dc:pc_piper"
+  player_name: "Пайпер Райт"
+
+sprint:
+  locations:
+    - "base_dc:loc_publick_occurrences"
+    - "base_dc:loc_market_square"
+    - "base_dc:loc_takahashi_noodles"
+    - "base_dc:loc_dugout_inn"
+
+# Незрелые системы выключены и не влияют на baseline.
+features:
+  llm: true
+  dice: false
+  quests: false
+  ledger: false
+  factions: false
+  combat: false
+  saves: false
+  containers: false
+  encumbrance: false
+  addiction: false
+  special_temp: false
+
+window:
+  title: "Fallout Adventure"
+  default_size: [1600, 900]
+  min_size: [1024, 640]
+  max_size: [1920, 1200]
+  resizable: true
+  fps: 60
+
+logging:
+  jsonl: true
+  session_prefix: "session"

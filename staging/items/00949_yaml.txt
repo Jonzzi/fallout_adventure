@@ -1,0 +1,26 @@
+item_id: "base_dc:item_food_real_coffee"
+type: "consumable"
+subtype: "food"
+name: "Настоящий кофе"
+description: |
+  Чашка настоящего заварного кофе — роскошь в Пустоши.
+  Аромат наполняет комнату, горький вкус будит мысли.
+weight: 0.5
+value: 45
+legality: "legal"
+rarity: "rare"
+stackable: true
+quantity_max: 10
+consumed_on_use: true
+on_consume:
+  hunger: 15
+  thirst: 20
+  spine: 15
+  special_temp: {INT: 1, PER: 1, duration_min: 90}
+  radiation: 0
+location_spawn:
+  - "diamond_city.dugout_inn.vip"
+  - "diamond_city.colonial.restaurant"
+narrative_hook: |
+  Редкий товар. Мэр Макдоннелл и Малькольм Латимер пьют такой каждое утро.
+  Угостить журналиста чашкой — жест уважения.

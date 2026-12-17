@@ -1,0 +1,59 @@
+NPC:
+  id: str              # namespace:npc_id
+  name: str
+  display_name: str
+  
+  # Основное
+  age: int | null
+  gender: str | null
+  role: str            # "торговец", "охранник", "мэр"
+  faction: faction_id | null
+  
+  # Атрибуты (для проверок против них или их действий)
+  attributes:
+    strength: int
+    perception: int
+    endurance: int
+    charisma: int
+    intelligence: int
+    agility: int
+    luck: int
+  
+  # Навыки (если нужны для их действий)
+  skills: {skill_name: int}
+  
+  # Расписание (где находится в какое время)
+  schedule:
+    - time_range: {start: "06:00", end: "12:00"}
+      location: location_id
+      activity: str  # "работает на рынке"
+    - time_range: {start: "12:00", end: "18:00"}
+      location: location_id
+      activity: str
+  
+  # Состояние
+  alive: bool
+  health: int
+  status_effects: [status_effect]
+  
+  # Отношения с Пайпер (начальные значения из карточки)
+  ledger_init:
+    affinity: int      # -100 до 100
+    trust: int
+    fear: int
+    respect: int
+  
+  # Карточка для LLM (persona)
+  persona: PersonaCard
+  
+  # Секреты и знания
+  secrets: [secret]
+  knows: [fact_id]
+  doesnt_know: [fact_id]
+  
+  # Canon
+  canon_lock: bool
+  canon_notes: str | null
+  
+  # Глубина карточки
+  depth: int  # 1-4

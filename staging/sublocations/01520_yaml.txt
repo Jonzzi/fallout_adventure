@@ -1,0 +1,240 @@
+# content/packs/base_dc/data/locations/locations_upper_stands.yaml
+# Район: Верхние трибуны (Upper Stands) — элита и власть
+# Стиль материалов района: дерево, латунь, кожа, стекло (НЕ жесть Низа)
+
+district: upper_stands
+district_display_name: "Верхние трибуны"
+district_description: |
+  Ярус над рынком, где живёт и пьёт «приличный» Даймонд-сити.
+  Довоенное дерево, латунные лампы, ковры и портреты вместо жестяных
+  заплаток Низа. Отсюда смотрят вниз — и на рынок, и на людей.
+  Пахнет виски, сигарным дымом и старой краской.
+
+locations:
+
+  # ============================================================
+  # КОЛОНИАЛЬНЫЙ БАР (COLONIAL TAHOUSE)
+  # ============================================================
+  - id: base_dc:loc_colonial_taphouse
+    name: colonial_taphouse
+    display_name: "Колониальный бар"
+    description: |
+      Двухэтажное заведение на Верхних трибунах, первое, куда ведут
+      ступени от рыночного лифта. Внутри — тёмные дубовые панели,
+      латунные бра и длинная стойка, натёртая до блеска чужими локтями.
+      За стойкой зеркальная полка с довоенными бутылками: виски, ром,
+      ликёры в зелёном и янтарном стекле. Генри Кук протирает стаканы
+      и слушает больше, чем говорит. Столики с белыми скатертями,
+      зарезервированная ложа Латимеров, лестница наверх — в апартаменты
+      Кука. Дверь за стойкой ведёт в заднюю комнату, куда не зовут
+      дважды. Пахнет воском, дымом и деньгами.
+    type: building
+    parent_location: null
+    canon_lock: true
+    is_discoverable: true
+    tags: [bar, elite, upper_stands, canon, hub, investigation, social]
+
+    # Физика и атмосфера
+    size: large
+    lighting:
+      natural: false
+      artificial: true
+      dark_at_night: false   # вечером светлее, чем днём: бар живёт ночью
+    access:
+      locked: false
+      guarded: false
+      faction_required: null  # формально открыт; фактически фильтр — одежда и крышки
+    seasonal_effects:
+      winter: "Печь в углу гудит, окна запотели, пахнет мокрым сукном и дымом"
+      summer: "Вентилятор лениво гоняет дым, сквозняк из двери на трибуны"
+      autumn: "Дождь по крыше, гости сидят дольше, разговоры тише"
+      spring: "Сквозняк приносит запах зелени с рынка, элита морщится"
+    ambient: "Звон стекла, скрип кожаных сидений, негромкий джаз с проигрывателя, кашель курильщика"
+
+    # Игровые объекты
+    npcs_present:
+      - npc_id: base_dc:npc_henry_cooke
+        schedule: "10:00-02:00"
+        notes: "За стойкой; после 02:00 — наверху, в апартаментах"
+      - npc_id: base_dc:npc_malcolm_latimer
+        schedule: "18:00-23:00"
+        notes: "Зарезервированная ложа; с ним иногда Нельсон"
+      - npc_id: base_dc:npc_nelson_latimer
+        schedule: "20:00-01:00"
+        notes: "Играет в гангстера; пьёт дорого, платит не всегда"
+      - npc_id: base_dc:npc_paul_pembroke
+        schedule: "19:00-24:00"
+        notes: "Пьёт один, смотрит в стакан; не любит тему жены"
+      - npc_id: base_dc:npc_clarence_codman
+        schedule: "17:00-21:00"
+        notes: "С Энн или один; сплетничает о мэрии"
+      - npc_id: base_dc:npc_darcy_pembroke
+        schedule: "14:00-16:00"
+        notes: "Тайные визиты, когда зал пуст; входит через чёрный ход"
+      - npc_id: base_dc:npc_hawthorne
+        schedule: "21:00-23:00"
+        notes: "Редко, молча, у края стойки"
+
+    containers:
+      - id: bar_counter
+        name: "Барная стойка"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_beer_mug
+          - item_id: base_dc:item_ashtray
+          - item_id: base_dc:item_bar_rag
+        max_weight: 40
+
+      - id: liquor_shelf
+        name: "Зеркальная полка с бутылками"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_whiskey_old
+          - item_id: base_dc:item_rum_bottle
+          - item_id: base_dc:item_liqueur_green
+        max_weight: 60
+
+      - id: cash_register
+        name: "Касса под стойкой"
+        is_locked: true
+        lock_difficulty: 12
+        contents:
+          - item_id: base_dc:item_caps_120
+          - item_id: base_dc:item_receipt_stack
+        max_weight: 15
+
+      - id: cooke_lockbox
+        name: "Личный сейф Кука"
+        is_locked: true
+        lock_difficulty: 18
+        contents:
+          - item_id: base_dc:item_photo_marowski
+          - item_id: base_dc:item_note_darcy
+          - item_id: base_dc:item_caps_200
+        max_weight: 10
+
+      - id: reserved_table
+        name: "Зарезервированный столик Латимеров"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_reserved_card
+          - item_id: base_dc:item_cigar_box
+        max_weight: 12
+
+    items_present:
+      - item_id: base_dc:item_radio_receiver
+        notes: "Довоенный проигрыватель/радио; джаз по вечерам"
+      - item_id: base_dc:item_painting_boston
+        notes: "Картина довоенного Бостона в латунной раме"
+      - item_id: base_dc:item_backroom_key
+        notes: "Ключ от задней комнаты на крюке под стойкой (скрыт)"
+
+    exits:
+      - destination: base_dc:loc_upper_stands_hall
+        travel_time: instant
+        description: "Выйти на трибуны"
+      - destination: base_dc:loc_colonial_backroom
+        travel_time: instant
+        description: "Дверь за стойкой (нужен ключ или доверие Кука)"
+      - destination: base_dc:loc_cooke_penthouse
+        travel_time: short
+        description: "Лестница наверх, приватная зона Кука"
+      - destination: base_dc:loc_market_square
+        travel_time: short
+        description: "Спуск с трибун на рынок"
+      - destination: base_dc:loc_mayor_office
+        travel_time: short
+        description: "По галерее Верхних трибун к мэрии"
+
+    # Секреты и зацепки
+    secrets:
+      - id: cooke_informant
+        description: "Кук — тайный информатор Института; по вторникам приходит курьер без имени"
+        discovery: "Наблюдение 2+ вторника или DC 18 Perception у чёрного хода"
+        importance: 5
+      - id: cooke_darcy
+        description: "Роман Кука с Дарси Пемброук; записки и встречи в дневные часы"
+        discovery: "DC 14 Investigation у сейфа / столик Дарси"
+        importance: 4
+      - id: marowski_photo
+        description: "Фото 2267 года: молодые Кук, Пол Пемброук и Малькольм Латимер у склада Маровски"
+        discovery: "Взлом сейфа DC 18 или шантаж Кука"
+        importance: 5
+      - id: backroom_deals
+        description: "Задняя комната — площадка приватных сделок (Нельсон, Триш, химия)"
+        discovery: "Ключ под стойкой или доверие Кука > 40"
+        importance: 4
+      - id: double_ledger
+        description: "Двойная касса: часть выручки уходит «наверх» конвертами"
+        discovery: "DC 16 Investigation кассы + сопоставление с Мэбл"
+        importance: 3
+
+    clues:
+      - id: clue_darcy_note
+        description: "Записка с духами и инициалом «Д.»: время и чёрный ход"
+        leads_to: "quest_diamond_city_blues"
+      - id: clue_marowski_photo
+        description: "Старое фото с тремя лицами и датой 2267 на обороте"
+        leads_to: "quest_marowski_heist"
+      - id: clue_tuesday_courier
+        description: "Курьер приходит по вторникам, не пьёт, не ест, платит ровно"
+        leads_to: "quest_synth_paranoid"
+      - id: clue_double_ledger
+        description: "Расхождение кассы и накладных на сумму «конверта»"
+        leads_to: "quest_rotten_scrap"
+
+    mentions:
+      - base_dc:loc_colonial_backroom
+      - base_dc:loc_cooke_penthouse
+      - base_dc:loc_market_square
+      - base_dc:loc_goodneighbor      # упоминание без перемещения
+      - base_dc:loc_bunker_hill       # упоминание без перемещения
+
+    # SVG-спецификация (вид изнутри, по своду правил A–E)
+    svg_spec:
+      style: "нуар, line art, элита: дуб/латунь/кожа (не жесть)"
+      palette:
+        primary: "#5a3a22"      # дубовые панели
+        secondary: "#3a2414"    # тёмное дерево задней стойки
+        accent: "#c9a227"       # латунь
+        leather: "#6a2a2a"      # бордо-кожа лож и табуретов
+        bottle: "#2a5a3a"       # зелёное стекло
+        paper: "#f0e8c8"        # скатерти, карточки
+        light: "#e8c84a"        # лампы
+        shadow: "#1a1a1a"
+      composition:
+        viewpoint: "из дверного проёма, VP=(490,190), правая стена срезана"
+        focal_points:
+          - "Длинная стойка с латунным рельсом и зеркальной полкой бутылок"
+          - "Дверь в заднюю комнату слева от полки"
+          - "Лестница наверх справа, уходит за кадр"
+          - "Зарезервированный столик и ложа из бордо-кожи"
+        details:
+          - "Картина довоенного Бостона в латунной раме"
+          - "Бра и подвесные лампы, световые лужи под ними"
+          - "Табуреты у стойки, кружка и бутылка на столешнице"
+        atmosphere: "приглушённый свет, дым, деньги и недоговорённость"
+      optional_overlays:
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_henry_cooke
+          position: "за стойкой, торс выше столешницы"
+          condition: "10:00-02:00"
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_malcolm_latimer
+          position: "зарезервированная ложа"
+          condition: "18:00-23:00"
+        - type: "time_of_day"
+          variants:
+            day: "лампы приглушены, свет из двери на трибуны"
+            night: "ночной фильтр + тёплые лужи ламп ярче"
+
+    canon_notes: "Кук жив и держит бар до 2287; роман с Дарси и информаторство — скрытые слои до квестов"
+    related_quests:
+      - base_dc:quest_diamond_city_blues
+      - base_dc:quest_marowski_heist
+      - base_dc:quest_synth_paranoid
+    related_articles:
+      - "Статьи о нравах Верхних трибун и «конвертах наверх»"

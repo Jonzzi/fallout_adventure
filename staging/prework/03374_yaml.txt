@@ -1,0 +1,5 @@
+ReputationChange:
+  timestamp: GameTime
+  delta: int
+  reason: str          # "опубликовала статью о Институте"
+  source: str          # action_id или event_id

@@ -1,0 +1,83 @@
+"""Append-only журнал событий. Только INSERT: ни update, ни delete.
+
+Пишет сквозь себя в JSONL (режим 'a'), плюс явный дамп при выходе.
+Журнал — источник для реплея, отладки и grounding Нарратора на этапе 3.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from pathlib import Path
+from typing import Iterator
+
+from .intents import GameEvent
+
+
+class EventLog:
+    def __init__(
+        self,
+        session_id: str,
+        path: Path | str | None = None,
+        write_through: bool = True,
+    ) -> None:
+        self.session_id = session_id
+        self._events: list[GameEvent] = []
+        self._seq = 0
+        self._fh = None
+        if path is not None and write_through:
+            p = Path(path)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            self._fh = p.open("a", encoding="utf-8")
+
+    # --- единственная операция записи ---
+    def append(
+        self,
+        kind: str,
+        payload: dict | None = None,
+        at: datetime | None = None,
+        source: str = "engine",
+    ) -> GameEvent:
+        self._seq += 1
+        event = GameEvent(
+            seq=self._seq,
+            at=at or datetime.now(),
+            kind=kind,
+            payload=payload or {},
+            source=source,
+        )
+        self._events.append(event)
+        if self._fh is not None:
+            record = event.model_dump(mode="json")
+            record["session_id"] = self.session_id
+            self._fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+            self._fh.flush()
+        return event
+
+    # --- только чтение ---
+    @property
+    def events(self) -> tuple[GameEvent, ...]:
+        return tuple(self._events)
+
+    def tail(self, n: int) -> tuple[GameEvent, ...]:
+        return tuple(self._events[-n:])
+
+    def __len__(self) -> int:
+        return len(self._events)
+
+    def __iter__(self) -> Iterator[GameEvent]:
+        return iter(self._events)
+
+    def dump(self, path: Path | str) -> int:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("w", encoding="utf-8") as fh:
+            for event in self._events:
+                record = event.model_dump(mode="json")
+                record["session_id"] = self.session_id
+                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+        return len(self._events)
+
+    def close(self) -> None:
+        if self._fh is not None:
+            self._fh.close()
+            self._fh = None

@@ -1,0 +1,82 @@
+# =============================================================================
+# base_dc — базовый пак «Даймонд-сити». Спринт 1: урезанный срез из 4 локаций.
+# Полный пак (все сублокации и NPC) наращивается на этапе 6 без смены схемы.
+# =============================================================================
+id: base_dc
+version: "0.1.0"
+schema_version: 1
+namespace: base_dc
+title: "Даймонд-сити, 2285"
+canon: canon                     # canon | original | au
+description: >
+  Базовый контент-пак: Даймонд-сити за два года до событий Fallout 4.
+  Спринт 1 активирует четыре локации и персонажей приёмочного прогона.
+
+requires:
+  core: ">=0.1,<1"
+  packs: []
+
+data:
+  locations: "data/locations.yaml"
+  characters: "data/characters.yaml"
+  items: "data/items.yaml"
+
+assets:
+  svg_dir: "assets/svg/locations"
+  style: "assets/style.yaml"     # стиль SVG — свой у каждого пака
+
+provides:
+  locations:
+    - base_dc:loc_publick_occurrences
+    - base_dc:loc_market_square
+    - base_dc:loc_takahashi_noodles
+    - base_dc:loc_dugout_inn
+  characters:
+    - base_dc:npc_nat_wright
+    - base_dc:npc_takahashi
+    - base_dc:npc_vadim_bobrov
+    - base_dc:npc_yefim_bobrov
+    - base_dc:npc_scarlett
+    - base_dc:npc_travis_miles
+  items:
+    - base_dc:item_food_noodles_takashi
+    - base_dc:item_drink_beer_dugout
+    - base_dc:item_drink_purified_water
+    - base_dc:item_food_stale_bread
+    - base_dc:item_clothes_piper_coat
+    - base_dc:item_clothes_hat_newsboy
+    - base_dc:item_tool_notepad
+    - base_dc:item_tool_pen
+    - base_dc:item_weapon_10mm_pistol
+    - base_dc:item_ammo_10mm
+  quests: []
+  factions: []
+
+# Активный срез спринта. Загрузчик грузит только это; остальное — ошибка ссылки.
+sprint_scope:
+  sprint_id: 1
+  active_locations:
+    - base_dc:loc_publick_occurrences
+    - base_dc:loc_market_square
+    - base_dc:loc_takahashi_noodles
+    - base_dc:loc_dugout_inn
+
+# Известные долги контента — не ошибки, а очередь авторинга.
+todo:
+  - id: base_dc:loc_takahashi_noodles
+    issue: "SVG интерьера ещё не создан; renderer использует заглушку"
+  - id: base_dc:loc_market_square
+    issue: "панорама требует перерисовки под референс: кластер лачуг + труба"
+  - id: base_dc:loc_dugout_inn
+    issue: "описание и svg_spec переписать под вестибюль ночлежки"
+
+aliases_note: >
+  «Бобровски» — просторечие из приёмочного прогона; каноническое имя Вадим Бобров.
+  Алиас живёт в characters.yaml, не в ID.
+
+migrations: []
+
+counts:
+  locations: 4
+  characters: 6
+  items: 10

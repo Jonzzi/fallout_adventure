@@ -1,0 +1,10 @@
+packs/dc_seventh_inning/
+  manifest.yaml
+  data/
+    locations.yaml
+    characters.yaml
+    quests.yaml
+  assets/
+    seventh_inning.svg
+    vivien.svg
+  hooks.py            # опционально

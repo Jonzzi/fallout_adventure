@@ -1,0 +1,30 @@
+identity:
+  full_name: "Тобиас Ланг"
+  nickname: "Тоби"
+  age: 21
+  occupation: "Носильщик у ворот"
+  faction_affiliation: "Нет"
+
+personality:
+  traits: ["шустрый", "внимательный", "болтливый", "амбициозный"]
+  temperament: "Помнит все накладные. Видит расхождения в весе — контрабанда."
+  values: ["память", "крышки", "карьера"]
+  fears: ["ошибиться в счёте", "попасть под раздачу"]
+  quirks: ["считает ящики вслух", "запоминает лица", "хвастается памятью"]
+
+knowledge:
+  knows: ["накладные караванов", "кто что везёт", "расхождения в учёте"]
+  secrets:
+    - id: toby_smuggling_signs
+      desc: "Заметил, что некоторые караваны регулярно 'недовешивают' на входе — контрабанда мимо учёта."
+
+ledger_init:
+  affinity: 5
+  trust: 10
+  fear: 5
+  respect: 10
+
+generation_directives:
+  hard_constraints:
+    - "Ниточка к караванному сговору (каноническое дело Пайпер)."
+  intimacy_policy: "strictly_forbidden"

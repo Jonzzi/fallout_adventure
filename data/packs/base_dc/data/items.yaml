@@ -1,0 +1,161 @@
+# 8 предметов активного среза. Цена хранится здесь, не в карточках NPC.
+- id: base_dc:item_clothes_piper_coat
+  name: piper_coat
+  display_name: "Красное кожаное пальто «Press»"
+  type: clothing
+  subtype: outfit
+  description: |
+    Знаменитое красное кожаное пальто с нашивкой «Press» на спине.
+    Потёртое, с царапинами, но узнаваемое каждым жителем Даймонд-сити.
+  consume_text: null
+  weight: 3.0
+  value: 120
+  legality: legal
+  rarity: unique
+  stackable: false
+  consumed_on_use: false
+  tradable: false
+  outfit_tag: press
+  aliases: ["пальто", "красное пальто", "пальто Пайпер", "coat", "piper coat"]
+
+- id: base_dc:item_clothes_hat_newsboy
+  name: newsboy_hat
+  display_name: "Кепка разносчика газет"
+  type: clothing
+  subtype: headwear
+  description: |
+    Плотная клетчатая кепка с потёртым козырьком. Держит пыль рынка
+    и дождь, а в тени трибун помогает не выделяться из толпы.
+  consume_text: null
+  weight: 0.2
+  value: 6
+  legality: legal
+  rarity: common
+  stackable: false
+  consumed_on_use: false
+  tradable: true
+  outfit_tag: press
+  aliases: ["кепка", "шляпа", "кепка разносчика", "hat", "newsboy cap"]
+
+- id: base_dc:item_tool_notepad
+  name: notepad
+  display_name: "Наполовину заполненный блокнот"
+  type: tool
+  subtype: journalism
+  description: |
+    Потрёпанный блокнот с записями, именами, вопросами и нарисованной
+    на обложке спиралью. Половина страниц уже исписана.
+  consume_text: null
+  weight: 0.3
+  value: 0
+  legality: legal
+  rarity: unique
+  stackable: false
+  consumed_on_use: false
+  tradable: false
+  outfit_tag: null
+  aliases: ["блокнот", "записная книжка", "notepad"]
+
+- id: base_dc:item_tool_pen
+  name: pen
+  display_name: "Ручка"
+  type: tool
+  subtype: writing
+  description: |
+    Простая металлическая ручка с подсохшей пастой. Пора менять стержень,
+    но пока ею ещё можно писать.
+  consume_text: null
+  weight: 0.05
+  value: 2
+  legality: legal
+  rarity: common
+  stackable: false
+  consumed_on_use: false
+  tradable: true
+  outfit_tag: null
+  aliases: ["ручка", "pen"]
+
+- id: base_dc:item_weapon_10mm_pistol
+  name: pistol_10mm
+  display_name: "10-мм пистолет"
+  type: weapon
+  subtype: pistol
+  description: |
+    Довоенный армейский пистолет, тяжёлый и надёжный. Патрон 10-мм
+    пробивает лёгкую броню, но в городе его чаще видят на поясе охраны.
+  consume_text: null
+  weight: 3.5
+  value: 99
+  legality: legal
+  rarity: common
+  stackable: false
+  consumed_on_use: false
+  tradable: true
+  outfit_tag: null
+  aliases: ["пистолет", "10мм", "10-мм", "10mm", "pistol"]
+
+- id: base_dc:item_ammo_10mm
+  name: ammo_10mm
+  display_name: "Патроны 10-мм"
+  type: ammo
+  subtype: ammunition
+  description: |
+    Коробка патронов калибра 10-мм. Латунные гильзы, свинцовые пули,
+    запах оружейного масла. Самый ходовой пистолетный патрон в Содружестве.
+  consume_text: null
+  weight: 0.04
+  value: 2
+  legality: legal
+  rarity: common
+  stackable: true
+  consumed_on_use: false
+  tradable: true
+  outfit_tag: null
+  aliases: ["патроны", "патроны 10мм", "10мм патроны", "ammo", "10mm ammo"]
+
+- id: base_dc:item_food_noodles_takashi
+  name: noodles_takashi
+  display_name: "Лапша Такахаси"
+  type: consumable
+  subtype: food
+  description: |
+    Горячая миска лапши с овощами и мясом брамина. Пар поднимается над
+    бульоном, пахнет специями и домашним уютом. Лучшая горячая еда
+    в Даймонд-сити по соотношению цены и вкуса.
+  consume_text: "Пар ударяет в лицо. Горячий бульон согревает, соль оседает на губах."
+  weight: 0.8
+  value: 25
+  legality: legal
+  rarity: uncommon
+  stackable: true
+  consumed_on_use: true
+  tradable: true
+  outfit_tag: null
+  on_consume:
+    hunger: -30
+    thirst: -5
+    core_strength: 5
+  aliases: ["лапша", "лапша Такахаси", "noodles", "ramen"]
+
+- id: base_dc:item_drink_beer_dugout
+  name: beer_dugout
+  display_name: "Пиво «Скамья запасных»"
+  type: consumable
+  subtype: alcohol
+  description: |
+    Тёплое пиво местного розлива. Вкус солодовый, с горчинкой, этикетка
+    потёртая. Стандартный напиток для тех, кто хочет расслабиться после
+    смены на Стене.
+  consume_text: "Тёплая горечь, солод и металл. На секунду становится легче."
+  weight: 0.7
+  value: 15
+  legality: legal
+  rarity: common
+  stackable: true
+  consumed_on_use: true
+  tradable: true
+  outfit_tag: null
+  on_consume:
+    thirst: -15
+    core_strength: 8
+  aliases: ["пиво", "пиво Скамьи", "beer", "dugout beer"]

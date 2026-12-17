@@ -1,0 +1,54 @@
+{
+  "timestamp": "2026-01-15T14:23:45.123Z",
+  "session_id": "sess_abc123",
+  "turn": 47,
+  "event_type": "action",
+  "category": "player_action",
+  "data": {
+    "action": "talk",
+    "target": "npc_vivien",
+    "location": "loc_seventh_inning",
+    "time_cost_minutes": 15
+  },
+  "context": {
+    "piper_location": "loc_seventh_inning",
+    "piper_needs": {"hunger": 35, "thirst": 42, "fatigue": 28},
+    "piper_core_strength": 68,
+    "active_quests": ["quest_missing_girl"],
+    "world_time": {"year": 2285, "month": 10, "day": 15, "hour": 14, "minute": 30}
+  },
+  "result": {
+    "success": true,
+    "effects": [
+      {"type": "relation_change", "npc": "npc_vivien", "delta": {"trust": 5, "affinity": 3}},
+      {"type": "time_advance", "minutes": 15}
+    ],
+    "new_state": {
+      "piper_needs": {"hunger": 38, "thirst": 45, "fatigue": 30},
+      "relations": {"npc_vivien": {"trust": 15, "affinity": 8}}
+    }
+  },
+  "llm_calls": [
+    {
+      "agent": "parser",
+      "prompt_tokens": 234,
+      "completion_tokens": 45,
+      "latency_ms": 120,
+      "input": "поговорить с Вивьен",
+      "output": {"action": "talk", "target": "npc_vivien"}
+    },
+    {
+      "agent": "dialogue",
+      "prompt_tokens": 1890,
+      "completion_tokens": 156,
+      "latency_ms": 340,
+      "input": {"npc": "npc_vivien", "context": "..."},
+      "output": {"text": "Привет, Пайпер. Что привело тебя в мой бар?", "mood": "neutral"}
+    }
+  ],
+  "performance": {
+    "total_latency_ms": 460,
+    "db_queries": 3,
+    "cache_hits": 2
+  }
+}

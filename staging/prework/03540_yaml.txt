@@ -1,0 +1,5 @@
+Exchange:
+  speaker: str         # "piper" | npc_id
+  text: str
+  timestamp: GameTime
+  tone: str            # "нейтральный", "агрессивный", "дружелюбный"

@@ -1,0 +1,23 @@
+item_id: "base_dc:item_piper_coat_canonical"
+type: "clothing"
+subtype: "outfit"
+name: "Красное кожаное пальто Пайпер"
+description: |
+  Знаменитое красное пальто с нашивкой "Press".
+  Символ независимой журналистики в Даймонд-сити.
+weight: 3.0
+value: 120
+legality: "legal"
+rarity: "unique"
+tags:
+  - "press_gear"
+  - "leather"
+  - "iconic"
+outfit_tag: "press"
+on_equip:
+  special_bonus: {CHR: 1}
+  social_reaction: "press_recognized"
+narrative_hook: |
+  Канонический образ из FO4. Узнаваем всеми в городе.
+  Охрана относится настороженно, NPC либо любят, либо ненавидят
+  в зависимости от её последней статьи.

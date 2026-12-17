@@ -1,0 +1,12 @@
+id: base_dc
+version: 1.0.0
+title: "Даймонд-Сити (база)"
+canon: canon            # canon | original | au
+requires:
+  core: ">=0.1,<1"
+provides:
+  locations: [...]
+  characters: [...]
+  quests: [...]
+assets_dir: assets
+schema_version: 1

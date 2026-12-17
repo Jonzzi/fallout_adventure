@@ -1,0 +1,55 @@
+# base_dc — первый контент-пак. Активный срез задаётся settings.sprint.locations.
+id: base_dc
+version: "0.1.0"
+schema_version: 1
+namespace: base_dc
+title: "Даймонд-сити, 2285"
+canon: canon
+description: >
+  Базовый контент-пак: Даймонд-сити за два года до событий Fallout 4.
+  Первый срез активирует четыре локации, шесть персонажей и восемь предметов.
+
+requires:
+  core: ">=0.1,<1"
+  packs: []
+
+data:
+  locations: data/locations.yaml
+  characters: data/characters.yaml
+  items: data/items.yaml
+
+assets:
+  svg_dir: assets/svg/locations
+  style: assets/style.yaml
+
+provides:
+  locations:
+    - base_dc:loc_publick_occurrences
+    - base_dc:loc_market_square
+    - base_dc:loc_takahashi_noodles
+    - base_dc:loc_dugout_inn
+  characters:
+    - base_dc:npc_nat_wright
+    - base_dc:npc_takahashi
+    - base_dc:npc_vadim_bobrov
+    - base_dc:npc_yefim_bobrov
+    - base_dc:npc_scarlett
+    - base_dc:npc_travis_miles
+  items:
+    - base_dc:item_clothes_piper_coat
+    - base_dc:item_clothes_hat_newsboy
+    - base_dc:item_tool_notepad
+    - base_dc:item_tool_pen
+    - base_dc:item_weapon_10mm_pistol
+    - base_dc:item_ammo_10mm
+    - base_dc:item_food_noodles_takashi
+    - base_dc:item_drink_beer_dugout
+  quests: []
+  factions: []
+
+migrations: []
+
+counts:
+  locations: 4
+  characters: 6
+  items: 8

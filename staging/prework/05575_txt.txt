@@ -1,0 +1,7 @@
+{
+  "base_description": {long, sensory, permanent_features},
+  "state_overlay": {npcs, items, containers, temporal, traces},
+  "event_context": {active_events, recent_changes, quest_hints},
+  "piper_state": {core_strength, needs, mood},
+  "previous_visit": "была здесь 2 дня назад"
+}

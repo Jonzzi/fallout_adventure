@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""
+tools/normalize_pack.py — ОФФЛАЙН-нормализатор и валидатор YAML контент-пака.
+
+НЕ является частью игрового рантайма. Игра загружает только канонические
+данные и строго валидирует их; эта утилита один раз приводит старые
+справочники к канону (авторинг-тайм).
+
+Зависимости: PyYAML (+ stdlib).
+Команды:
+  extract  — вытащить ```yaml блоки из chat-*.txt в рабочий каталог
+  check    — только валидация + отчёт (ничего не пишет)
+  fix      — применить алиасы/механические правки; --write чтобы записать
+"""
+import argparse
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import yaml
+
+NS = "base_dc:"
+ID_RE = re.compile(r"^(base_dc:)?(npc_|loc_|item_|quest_|faction_|pc_|container_|mag_|piper_unique_)")
+REF_FIELDS = {
+    "npc_id", "item_id", "destination", "location", "location_id", "parent_location",
+    "leads_to", "owner", "target", "id", "quest_id", "faction_id", "compatible_with",
+    "location_spawn", "mentions", "related_quests", "npc_residents",
+}
+SPECIAL_MAP = {"STR": "strength", "PER": "perception", "END": "endurance", "CHR": "charisma",
+               "INT": "intelligence", "AGI": "agility", "LCK": "luck"}
+TRAVEL_MAP = {"instant": 1, "short": 5, "medium": 15, "long": 30}
+TYPE_MAP = {"building": "interior", "market": "exterior", "street": "exterior",
+            "landmark": "exterior", "settlement": "exterior"}
+VIEW_BY_TYPE = {"interior": "interior", "room": "interior", "exterior": "panorama", "stall": "interior"}
+# Точечные контент-решения (зафиксированы пользователем), не общие правила:
+AGE_OVERRIDES = {"nat_wright": 12}
+MAYOR_SLUG = "mcdonough"
+ALLOWED_EXTERNAL = {"base_dc:loc_goodneighbor", "base_dc:loc_bunker_hill"}
+NEED_KEYS = {"hunger", "thirst", "fatigue"}          # старая шкала «+ = восстанавливает» → инвертируем
+DROP_KEYS = {"condition", "condition_system"}
+
+
+def load_aliases(path: Path) -> dict:
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    flat = {}
+    for section in ("npc", "location", "item", "container_spawn", "quest", "faction"):
+        for old, new in (data.get(section) or {}).items():
+            flat[old] = new
+            flat[NS + old] = new
+    return flat
+
+
+def norm_ref(value: str, aliases: dict):
+    if not isinstance(value, str):
+        return value, False
+    if value in aliases:
+        return aliases[value], True
+    if value.startswith(NS) and value[len(NS):] in aliases:
+        return aliases[value[len(NS):]], True
+    return value, False
+
+
+def is_ref_field(key: str, value) -> bool:
+    if key in REF_FIELDS:
+        return True
+    if isinstance(value, str) and ID_RE.match(value):
+        return True
+    return False
+
+
+class Ctx:
+    def __init__(self, aliases):
+        self.aliases = aliases
+        self.changes = []
+        self.schedules = {}      # npc_id -> [ {time, location} ]
+        self.cur_loc = None
+
+    def log(self, where, msg):
+        self.changes.append(f"{where}: {msg}")
+
+
+def fix_scalar(value, ctx, where):
+    if not isinstance(value, str):
+        return value
+    out = value
+    if "player." in out:
+        out = out.replace("player.", "piper.")
+        ctx.log(where, "player.* -> piper.*")
+    new, changed = norm_ref(out, ctx.aliases)
+    if changed:
+        ctx.log(where, f"alias {out} -> {new}")
+        out = new
+    return out
+
+
+def fix_on_consume(d, ctx, where):
+    out = {}
+    for k, v in d.items():
+        if k == "spine":
+            k = "core_strength"
+            ctx.log(where, "spine -> core_strength")
+        if k in NEED_KEYS and isinstance(v, (int, float)) and v > 0:
+            ctx.log(where, f"on_consume.{k}: +{v} -> -{v} (инверсия шкалы)")
+            v = -v
+        out[k] = v
+    return out
+
+
+def fix_special_temp(d, ctx, where):
+    effects, dur = {}, None
+    for k, v in d.items():
+        if k == "duration_min":
+            dur = v
+        elif k in SPECIAL_MAP:
+            effects[SPECIAL_MAP[k]] = v
+        else:
+            effects[k] = v
+    ctx.log(where, "special_temp -> {effects, duration_min}")
+    return {"effects": effects, "duration_min": dur}
+
+
+def fix_contents(lst, ctx, where):
+    """крышки-предметы -> скаляр caps на контейнере; остальное рекурсивно."""
+    caps, out = 0, []
+    for entry in lst:
+        iid = entry.get("item_id") if isinstance(entry, dict) else entry
+        new, _ = norm_ref(iid, ctx.aliases) if isinstance(iid, str) else (iid, False)
+        if isinstance(new, str) and re.match(r"^(base_dc:)?item_caps(_\d+)?$", new):
+            m = re.search(r"_(\d+)$", new)
+            caps += int(m.group(1)) if m else 0
+            ctx.log(where, f"caps-предмет {new} -> скаляр caps")
+            continue
+        if new == "REMOVE":
+            ctx.log(where, f"REMOVE {iid}")
+            continue
+        out.append(fix_node(entry, ctx, where))
+    return out, caps
+
+
+def fix_node(node, ctx, where):
+    if isinstance(node, dict):
+        if str(node.get("id", "")).startswith(NS + "loc_"):
+            ctx.cur_loc = node["id"]
+        out = {}
+        for k, v in node.items():
+            w = f"{where}.{k}"
+            if k in DROP_KEYS:
+                ctx.log(w, "удалено (износ отменён)")
+                continue
+            if k == "spine":
+                k = "core_strength"
+                ctx.log(w, "spine -> core_strength")
+            if k == "on_consume" and isinstance(v, dict):
+                out[k] = fix_on_consume(v, ctx, w)
+                continue
+            if k == "special_temp" and isinstance(v, dict):
+                out[k] = fix_special_temp(v, ctx, w)
+                continue
+            if k == "travel_time":
+                out["travel_time_min"] = TRAVEL_MAP.get(v, v)
+                ctx.log(w, f"travel_time {v} -> travel_time_min")
+                continue
+            if k == "type" and v in TYPE_MAP:
+                ctx.log(w, f"type {v} -> {TYPE_MAP[v]}")
+                v = TYPE_MAP[v]
+            if k == "age":
+                slug = str(node.get("id", "")).split(":")[-1].replace("npc_", "")
+                if slug in AGE_OVERRIDES:
+                    ctx.log(w, f"age {v} -> {AGE_OVERRIDES[slug]}")
+                    v = AGE_OVERRIDES[slug]
+                elif slug == MAYOR_SLUG:
+                    out["age_apparent"], out["age_actual"] = 55, 10
+                    out["age_note"] = "синт M7-62; видимый возраст 55"
+                    ctx.log(w, "age -> age_apparent/age_actual")
+                    continue
+                elif isinstance(v, str):
+                    out["age_note"] = v
+                    v = None
+                    ctx.log(w, "age(str) -> null + age_note")
+            if k == "npcs_present" and isinstance(v, list):
+                residents = []
+                for e in v:
+                    nid = e.get("npc_id") if isinstance(e, dict) else e
+                    nid, _ = norm_ref(nid, ctx.aliases)
+                    if nid == "REMOVE":
+                        continue
+                    if isinstance(e, dict) and e.get("schedule"):
+                        ctx.schedules.setdefault(nid, []).append(
+                            {"time": e["schedule"], "location": ctx.cur_loc})
+                    residents.append(nid)
+                out["npc_residents"] = residents
+                ctx.log(w, "npcs_present(+schedule) -> npc_residents; расписания вынесены")
+                continue
+            if k == "contents" and isinstance(v, list):
+                fixed, caps = fix_contents(v, ctx, w)
+                out[k] = fixed
+                if caps:
+                    out["caps"] = out.get("caps", 0) + caps
+                continue
+            if is_ref_field(k, v):
+                if isinstance(v, list):
+                    newl = []
+                    for e in v:
+                        nv = fix_scalar(e, ctx, w) if isinstance(e, str) else fix_node(e, ctx, w)
+                        if nv != "REMOVE":
+                            newl.append(nv)
+                    out[k] = newl
+                elif isinstance(v, str):
+                    nv = fix_scalar(v, ctx, w)
+                    if nv != "REMOVE":
+                        out[k] = nv
+                else:
+                    out[k] = fix_node(v, ctx, w)
+                continue
+            out[k] = fix_node(v, ctx, w)
+        if "type" in out and "view" not in out:
+            out["view"] = VIEW_BY_TYPE.get(out["type"], "interior")
+        # инъекция расписаний в карточку NPC
+        nid = out.get("id", "")
+        if isinstance(nid, str) and nid.startswith(NS + "npc_") and "schedule" not in out:
+            if nid in ctx.schedules:
+                out["schedule"] = ctx.schedules[nid]
+                ctx.log(where, "schedule注入 из локаций")
+        return out
+    if isinstance(node, list):
+        res = []
+        for e in node:
+            fe = fix_node(e, ctx, where)
+            if fe != "REMOVE":
+                res.append(fe)
+        return res
+    if isinstance(node, str):
+        return fix_scalar(node, ctx, where)
+    return node
+
+
+def collect_ids(node, acc):
+    if isinstance(node, dict):
+        for key in ("id", "item_id"):
+            v = node.get(key)
+            if isinstance(v, str) and ID_RE.match(v):
+                acc.add(v if v.startswith(NS) else NS + v)
+        for v in node.values():
+            collect_ids(v, acc)
+    elif isinstance(node, list):
+        for v in node:
+            collect_ids(v, acc)
+
+
+def collect_refs(node, acc):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if is_ref_field(k, v):
+                if isinstance(v, str):
+                    acc.add(v)
+                elif isinstance(v, list):
+                    acc.update(e for e in v if isinstance(e, str))
+            else:
+                collect_refs(v, acc)
+    elif isinstance(node, list):
+        for v in node:
+            collect_refs(v, acc)
+
+
+def parse_range(s):
+    m = re.match(r"(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})", str(s))
+    if not m:
+        return None
+    a = int(m.group(1)) * 60 + int(m.group(2))
+    b = int(m.group(3)) * 60 + int(m.group(4))
+    return a, b
+
+
+def validate(docs, aliases):
+    errors, warnings = [], []
+    defined = set()
+    for d in docs:
+        collect_ids(d, defined)
+    defined |= {v for v in aliases.values() if v != "REMOVE"}
+    defined |= ALLOWED_EXTERNAL
+    refs = set()
+    for d in docs:
+        collect_refs(d, refs)
+    for r in sorted(refs):
+        canon = r if r.startswith(NS) else NS + r
+        if canon not in defined and r not in defined:
+            errors.append(f"нерезолвящаяся ссылка: {r}")
+    # коллизии расписаний и persona без id
+    for d in docs:
+        walk = [d]
+        while walk:
+            n = walk.pop()
+            if isinstance(n, dict):
+                if "identity" in n and "id" not in n:
+                    errors.append("persona без id: " + str(n.get("identity", {}).get("full_name")))
+                sched = n.get("schedule") or []
+                nid = n.get("id", "?")
+                ranges = [parse_range(e.get("time")) for e in sched if isinstance(e, dict)]
+                ranges = [r for r in ranges if r]
+                for i in range(len(ranges)):
+                    for j in range(i + 1, len(ranges)):
+                        a1, b1 = ranges[i]
+                        a2, b2 = ranges[j]
+                        if b1 < a1:
+                            b1 += 1440
+                        if b2 < a2:
+                            b2 += 1440
+                        if a1 < b2 and a2 < b1:
+                            errors.append(f"коллизия расписания {nid}: {sched[i]['time']} vs {sched[j]['time']}")
+                oc = n.get("on_consume") or {}
+                for k in NEED_KEYS:
+                    if isinstance(oc.get(k), (int, float)) and oc[k] > 0:
+                        errors.append(f"знак нужды не инвертирован: {nid}.{k}=+{oc[k]}")
+                if "condition" in n or "condition_system" in n:
+                    errors.append(f"остаток condition: {nid}")
+                walk.extend(n.values())
+            elif isinstance(n, list):
+                walk.extend(n)
+    return errors, warnings
+
+
+def cmd_extract(args):
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for src in args.sources:
+        text = Path(src).read_text(encoding="utf-8")
+        for block in re.findall(r"```yaml\n(.*?)```", text, re.S):
+            try:
+                doc = yaml.safe_load(block)
+            except yaml.YAMLError:
+                continue
+            if doc is None:
+                continue
+            ids = set()
+            collect_ids(doc, ids)
+            name = sorted(ids)[0].split(":")[-1] if ids else f"block_{n:03d}"
+            (out / f"{name}.yaml").write_text(block, encoding="utf-8")
+            n += 1
+    print(f"extracted {n} yaml blocks -> {out}")
+
+
+def load_docs(paths):
+    docs, files = [], []
+    for p in paths:
+        p = Path(p)
+        if p.is_dir():
+            files += sorted(p.rglob("*.yaml"))
+        else:
+            files.append(p)
+    for f in files:
+        docs.append((f, yaml.safe_load(f.read_text(encoding="utf-8"))))
+    return docs
+
+
+def cmd_run(args, do_fix):
+    aliases = load_aliases(Path(args.aliases))
+    docs = load_docs(args.paths)
+    ctx = ctx = Ctx(aliases)
+    fixed = []
+    for f, doc in docs:
+        fixed.append((f, fix_node(doc, ctx, f.name) if do_fix else doc))
+    errors, warnings = validate([d for _, d in fixed], aliases)
+    report = {"changes": ctx.changes, "errors": errors, "warnings": warnings}
+    Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"changes={len(ctx.changes)} errors={len(errors)} warnings={len(warnings)}")
+    for e in errors:
+        print("  ERROR:", e)
+    if do_fix and args.write:
+        for f, doc in fixed:
+            bak = f.with_suffix(f.suffix + ".bak")
+            shutil.copy2(f, bak)
+            f.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        print("written with .bak backups")
+    elif do_fix:
+        print("dry-run (use --write to apply)")
+    return 1 if errors else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("extract")
+    e.add_argument("sources", nargs="+")
+    e.add_argument("--out", default="work/pack")
+    for name in ("check", "fix"):
+        p = sub.add_parser(name)
+        p.add_argument("paths", nargs="+")
+        p.add_argument("--aliases", default="id_aliases.yaml")
+        p.add_argument("--report", default=f"{name}_report.json")
+        p.add_argument("--write", action="store_true")
+    args = ap.parse_args()
+    if args.cmd == "extract":
+        cmd_extract(args)
+        return 0
+    return cmd_run(args, do_fix=(args.cmd == "fix"))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

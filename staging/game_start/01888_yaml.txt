@@ -1,0 +1,110 @@
+# =============================================================================
+# Экономика Даймонд-сити, 2285. Все числа — предмет тюнинга, не концепции.
+#
+# Модель: три корзины расходов.
+#   1. Обязательные  — физиология Пайпер + Нат. Не закрыл → нужды → смерть.
+#   2. Операционные  — типография. Не заплатил → нет номера → нет дохода.
+#   3. Дискреционные — мораль (кофе/пиво/радости). Не тратил → течёт Стержень.
+#
+# Инвариант выживаемости (проверяется валидатором конфига):
+#   net_issue_income / issue_period_days >= mandatory_daily + operational_daily
+#Pressure создаёт ПОЛОМКА станка (доход = 0), а не структурный минус.
+# =============================================================================
+meta:
+  schema_version: 1
+
+currency:
+  id: "caps"
+  name: "Крышки"
+  is_item: false                     # скаляр в state, НЕ предмет инвентаря
+
+start_caps: 200
+
+# --- Расходы -----------------------------------------------------------------
+daily_expenses:
+  # Списывается автоматически раз в сутки: Нат ест дома, Пайпер обеспечивает.
+  auto_charge:
+    nat_physiology: 14
+    nat_upkeep: 6                    # одежда/школа/быт, амортизировано
+  # Бюджетные ориентиры, НЕ автосписание. Пайпер закрывает нужды покупками.
+  budget_targets:
+    piper_physiology: 18
+    morale: 9
+
+shortfall:
+  # крышек не хватило на авто-списание Нат
+  flag: "nat_underfed"
+  # штрафы (Стержень, ledger Нат) живут в rules.yaml — один источник на факт
+
+# --- Доход газеты ------------------------------------------------------------
+newspaper:
+  issue_period_days: 7
+  press_working_at_start: false      # стартовый кризис: станок сломан
+  income:
+    circulation: 260
+    retail_price: 2                  # с прилавка
+    net_per_copy: 1                  # доля Пайпер после распространения
+    subscribers: 50
+    sub_price: 5
+    ad_slots: 4
+    ad_price: 30
+  costs_per_issue:
+    consumables: 120                 # краска, бумага, литеры
+    maintenance: 30                  # амортизация ремонта
+
+# --- Ремонт станка (пилотный квест этапа 5) ----------------------------------
+press_repair:
+  base_cost: 400
+  masters:
+    - id: "arturo"
+      cost: 500
+      quality: "high"
+    - id: "market_master"
+      cost: 300
+      quality: "medium"
+    - id: "underground"
+      cost: 100
+      quality: "low"
+      risk: true
+  # Жёсткого таймера НЕТ: пока станок стоит — дохода нет, расходы идут.
+  # «Таймер» = исчерпание крышек и рост нужд.
+
+# --- Цены (крышки) -----------------------------------------------------------
+prices:
+  # еда
+  "base_dc:item_food_stale_bread": 5
+  "base_dc:item_food_cram": 12
+  "base_dc:item_food_noodles_takashi": 25
+  "base_dc:item_food_real_coffee": 45
+  # напитки
+  "base_dc:item_drink_dirty_water": 3
+  "base_dc:item_drink_purified_water": 10
+  "base_dc:item_drink_nuka_cola": 20
+  "base_dc:item_drink_beer_dugout": 15
+  "base_dc:item_drink_moonshine": 20
+  "base_dc:item_drink_whiskey_pre_war": 80
+  # ночлег
+  "base_dc:service_room_shared": 25
+  "base_dc:service_room_dugout": 150
+  # табак
+  "base_dc:item_tobacco_cigarettes_hub360": 8
+
+# Модификаторы цен от отношений — со спринта с ledger
+vendor_modifiers:
+  enabled: false
+  affinity_discount_threshold: 40
+  affinity_discount: 0.20
+  affinity_hostile_markup: 0.50
+
+# --- Проверка баланса (валидатор конфига) ------------------------------------
+invariants:
+  require_solvent_baseline: true
+  # справочный расчёт на дефолтах:
+  #   gross/номер   = 260*1 + 50*5 + 4*30 = 630
+  #   costs/номер   = 120 + 30            = 150
+  #   net/номер     = 480  → 68.57/день
+  #   mandatory/день= 14 + 6 + 18         = 38.00
+  #   operational/день = 150 / 7          = 21.43
+  #   итого расходов                      = 59.43
+  #   запас                               =  9.14/день ≈ morale 9  ✓
+  #   окно кризиса: 200 / 38 ≈ 5.3 дня

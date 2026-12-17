@@ -1,0 +1,248 @@
+# content/packs/base_dc/data/locations/locations_lower.yaml
+# Район: Низ (Lower / Field) — рынок и простой народ
+# Стиль материалов района: гофрированная жесть (олива/ржавчина/крем), тёплое дерево, сталь
+# ДОПОЛНЕНИЕ к файлу: запись локации «Скамья запасных»
+
+district: lower
+district_display_name: "Низ (бывшее поле стадиона)"
+
+locations:
+
+  # ============================================================
+  # СКАМЬЯ ЗАПАСНЫХ (THE DUGOUT INN)
+  # ============================================================
+  - id: base_dc:loc_dugout_inn
+    name: dugout_inn
+    display_name: "Скамья запасных"
+    description: |
+      Народный бар с комнатами наверху, на месте бывшей скамейки запасных.
+      Внутри — жесть стен, крашеная когда-то в зелёный, и тёплое дерево
+      стоек и лавок, стёртое локтями до блеска. Над полкой бутылок тянется
+      верёвка с вымпелами, на стене — скрещённые биты и мяч, у кассы мелом
+      написаны цены на пиво и самогон. Вадим Бобров орёт шутки громче,
+      чем нужно, Ефим считает крышки и молчит, Скарлетт носит кружки
+      между столиками. Пахнет кислым пивом, жареным мясом и мокрой
+      древесиной. Лестница справа ведёт наверх, в сдаваемые комнаты;
+      дверь за стойкой — вниз, в пивоварню. Здесь пьют те, кого не пускают
+      в «Колониальный», и здесь же однажды отравили пиво Пайпер.
+    type: building
+    parent_location: null
+    canon_lock: true
+    is_discoverable: true
+    tags: [bar, inn, lower, canon, hub, social, cheap_rooms, investigation]
+
+    # Физика и атмосфера
+    size: large
+    lighting:
+      natural: false
+      artificial: true
+      dark_at_night: false   # вечером светлее: бар живёт ночью
+    access:
+      locked: false
+      guarded: false
+      faction_required: null
+    seasonal_effects:
+      winter: "Печь гудит, у двери наметает, пьют больше и злее; комнаты наверху — единственное тёплое место для многих"
+      summer: "Двери нараспашку, мухи над кружками, сквозняк с рынка не спасает"
+      autumn: "Дождь по жестяной крыше, зал полон, разговоры о ценах на караваны"
+      spring: "Пахнет грязью с рынка, вымпелы выцветают, Вадим открывает окна"
+    ambient: "Хохот Вадима, стук кружек о дерево, скрип лавок, спор о бейсболе, шипение печи"
+
+    # Игровые объекты
+    npcs_present:
+      - npc_id: base_dc:npc_vadim_bobrov
+        schedule: "10:00-02:00"
+        notes: "За стойкой; шутит, наливает, помнит всех в лицо"
+      - npc_id: base_dc:npc_yefim_bobrov
+        schedule: "08:00-24:00"
+        notes: "То за стойкой, то в пивоварне; считает деньги, не любит赊 в долг"
+      - npc_id: base_dc:npc_scarlett
+        schedule: "16:00-02:00"
+        notes: "Носит кружки между столиками; устала от чужих надежд"
+      - npc_id: base_dc:npc_travis_miles
+        schedule: "19:00-23:00"
+        notes: "У дальнего столика, один; смотрит на Скарлетт и не решается"
+      - npc_id: base_dc:npc_walter_hayes
+        schedule: "20:00-24:00"
+        notes: "Охранник после смены; знает, кто из торговцев недоплачивает «за защиту»"
+      - npc_id: base_dc:npc_bram_koster
+        schedule: "18:00-22:00"
+        notes: "Старший носильщик; караванные цены и слухи о сговоре"
+      - npc_id: base_dc:npc_el_prett
+        schedule: "17:00-21:00"
+        notes: "Продаёт слухи по мелочи, пьёт дешёвое"
+
+    containers:
+      - id: bar_counter
+        name: "Барная стойка"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_beer_mug
+          - item_id: base_dc:item_ashtray
+          - item_id: base_dc:item_bar_rag
+        max_weight: 40
+
+      - id: liquor_shelf
+        name: "Полка за стойкой"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_moonshine_jug
+          - item_id: base_dc:item_beer_bottle
+          - item_id: base_dc:item_whiskey_cheap
+        max_weight: 60
+
+      - id: cash_tin
+        name: "Жестяная касса под стойкой"
+        is_locked: true
+        lock_difficulty: 10
+        contents:
+          - item_id: base_dc:item_caps_90
+          - item_id: base_dc:item_debt_slips
+        max_weight: 12
+
+      - id: vadim_lockbox
+        name: "Сейф Вадима"
+        is_locked: true
+        lock_difficulty: 16
+        contents:
+          - item_id: base_dc:item_rooms_ledger
+          - item_id: base_dc:item_note_bitter_keg
+          - item_id: base_dc:item_caps_150
+        max_weight: 10
+
+      - id: lost_and_found
+        name: "Коробка находок у входа"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_worn_glove
+          - item_id: base_dc:item_baseball_cap
+          - item_id: base_dc:item_rusty_key
+        max_weight: 15
+
+    items_present:
+      - item_id: base_dc:item_baseball_bat
+        notes: "Бита прислонена за стойкой — взять без спроса = кража"
+      - item_id: base_dc:item_radio_receiver
+        notes: "Приёмник над полкой; вечерний эфир Трэвиса"
+      - item_id: base_dc:item_chalkboard_prices
+        notes: "Меловая доска: пиво, самогон, комната на ночь"
+      - item_id: base_dc:item_brewery_key
+        notes: "Ключ от пивоварни на крюке под стойкой (скрыт)"
+
+    exits:
+      - destination: base_dc:loc_market_square
+        travel_time: instant
+        description: "Выйти на рыночную площадь"
+      - destination: base_dc:loc_dugout_brewery
+        travel_time: instant
+        description: "Дверь за стойкой, вниз в пивоварню (ключ или доверие Ефима)"
+      - destination: base_dc:loc_publick_occurrences
+        travel_time: short
+        description: "Через рынок к редакции Пайпер"
+      - destination: base_dc:loc_seventh_inning
+        travel_time: short
+        description: "Тупиком под трибунами к «Седьмому иннингу»"
+      - destination: base_dc:loc_main_gate
+        travel_time: short
+        description: "Через рынок к главным воротам"
+
+    # Секреты и зацепки
+    secrets:
+      - id: poisoned_beer
+        description: "Бармен подкуплен караванщиками: в кружку Пайпер подсыпали отраву"
+        discovery: "DC 15 Investigation у стойки / разговор с Дот Кинкейд / осадок в кружке"
+        importance: 5
+      - id: rooms_ledger
+        description: "Книга постояльцев: кто и с кем снимал комнаты — компромат на элиту и охрану"
+        discovery: "Взлом сейфа DC 16 или доверие Вадима > 40"
+        importance: 4
+      - id: travis_crush
+        description: "Трэвис Майлз влюблён в Скарлетт и пишет ей письма, которые не отправляет"
+        discovery: "Наблюдение 2+ вечера или DC 13 Perception у дальнего столика"
+        importance: 3
+      - id: cellar_stash
+        description: "В пивоварне прячут неучтённый самогон и чужие ящики"
+        discovery: "Ключ под стойкой или доверие Ефима > 30"
+        importance: 3
+      - id: vadim_showman
+        description: "Вадим вслух мечтает «устроить спектакль», чтобы расшевелить Трэвиса"
+        discovery: "Разговор с Вадимом при affinity > 20"
+        importance: 2
+
+    clues:
+      - id: clue_bitter_keg
+        description: "Записка о «горьком бочонке», который разлили только в один вечер"
+        leads_to: "quest_caravan_conspiracy"
+      - id: clue_caravan_prices
+        description: "Брам жалуется на одинаковые цены у всех караванщиков разом"
+        leads_to: "quest_caravan_price_fixing"
+      - id: clue_travis_letter
+        description: "Неотправленное письмо Скарлетт, оброненное у дальнего столика"
+        leads_to: "quest_confidence_man_seed"
+      - id: clue_rooms_names
+        description: "Фамилии постояльцев, которых не должно быть в этом районе"
+        leads_to: "quest_rotten_scrap"
+
+    mentions:
+      - base_dc:loc_dugout_brewery
+      - base_dc:loc_colonial_taphouse   # «не наш бар», противопоставление
+      - base_dc:loc_market_square
+      - base_dc:loc_bunker_hill         # упоминание без перемещения
+      - base_dc:loc_goodneighbor        # упоминание без перемещения
+
+    # SVG-спецификация (вид изнутри, по своду правил, ред. 3)
+    svg_spec:
+      style: "нуар, line art, Низ: гофрированная жесть + тёплое дерево + бейсбол"
+      palette:
+        primary: "#6b7553"      # оливковая жесть стен
+        secondary: "#6a4a2a"    # дерево стоек и лавок
+        accent: "#a83232"       # вымпелы, прошивка мяча
+        steel: "#9a9a92"        # упоры, обручи, кронштейны
+        beer: "#c98a2a"         # пиво в кружках
+        paper: "#f0e8c8"        # вымпелы, мяч, пена
+        light: "#e8c84a"
+        shadow: "#1a1a1a"
+      composition:
+        viewpoint: "из дверного проёма, VP=(490,190), правая стена срезана"
+        focal_points:
+          - "Длинная стойка с досчатым фасадом и стальным упором для ног"
+          - "Полка бутылок и верёвка с вымпелами над ней"
+          - "Скрещённые биты с мячом и меловая доска цен"
+          - "Лестница наверх в комнаты, уходит за кадр"
+        details:
+          - "Дощатая лавка-дагаут вдоль левой стены, спинка и сиденье различимы"
+          - "Пивная бочка с обручами у правого края стойки"
+          - "Дверь в пивоварню слева от полки, ключ под стойкой"
+          - "Кружки с пеной, бутылка, стопка подставок на столешницах"
+        atmosphere: "шумно, тепло, по-свойски; здесь не задают вопросов о происхождении"
+      optional_overlays:
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_vadim_bobrov
+          position: "за стойкой, торс выше столешницы"
+          condition: "10:00-02:00"
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_scarlett
+          position: "между столиками, у правого стола"
+          condition: "16:00-02:00"
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_travis_miles
+          position: "правый столик, сидит один"
+          condition: "19:00-23:00"
+        - type: "time_of_day"
+          variants:
+            day: "лампы приглушены, свет из двери с рынка"
+            night: "ночной фильтр + тёплые лужи ламп ярче"
+
+    canon_notes: >
+      Вадим и Ефим живы и держат бар до 2287; «Аферист» не разыгран до 2287;
+      Трэвис остаётся неуверенным; Скарлетт работает официанткой.
+      Отравление Пайпер — каноническое прошлое дело, может быть свежей раной 2285.
+    related_quests:
+      - base_dc:quest_caravan_conspiracy
+      - base_dc:quest_caravan_price_fixing
+      - base_dc:quest_confidence_man_seed
+    related_articles:
+      - "О ценах на караваны и о том, кто платит за молчание барменов"

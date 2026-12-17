@@ -1,0 +1,13 @@
+class LLMClient:
+    """OpenAI-совместимый клиент."""
+    
+    def __init__(self, base_url, api_key, model_name):
+        self.base_url = base_url
+        self.model = model_name
+    
+    async def call(self, messages, schema=None) -> str:
+        """Вызов модели. Возвращает текст ответа."""
+        # Если задана схема, ожидаем структурированный вывод
+    
+    def is_available(self) -> bool:
+        """Проверка доступности модели."""

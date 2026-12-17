@@ -1,0 +1,43 @@
+Faction:
+  id: str
+  name: str
+  display_name: str
+  description: str
+  
+  # Идеология
+  ideology: str
+  goals: [str]
+  
+  # Территория
+  territory: [location_id]
+  
+  # Отношение к другим фракциям
+  relations:
+    - faction_id: str
+      attitude: int    # -100 до 100
+  
+  # НПС-члены
+  members: [npc_id]
+  leader: npc_id | null
+  
+  # Пороги репутации и события
+  reputation_thresholds:
+    - value: -75
+      event: "faction_hostile"      # нападения, охота
+    - value: -50
+      event: "faction_distrustful"  # отказ в помощи
+    - value: 0
+      event: "faction_neutral"
+    - value: 50
+      event: "faction_friendly"     # скидки, информация
+    - value: 75
+      event: "faction_allied"       # активная помощь
+  
+  # Правила давления
+  pressure_rules:
+    - trigger: "rep_below -50"
+      action: "send_assassin"
+      cooldown_days: 3
+    - trigger: "rep_above 50"
+      action: "offer_quest"
+      cooldown_days: 7

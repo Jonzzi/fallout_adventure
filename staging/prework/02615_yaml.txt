@@ -1,0 +1,45 @@
+# Окно
+window:
+  min_size: [1280, 720]
+  max_size: [1920, 1200]
+  default_size: [1600, 900]
+
+# LLM
+llm:
+  base_url: "http://localhost:11434/v1"  # Ollama по умолчанию
+  api_key: ""  # Может быть пустым для локальных моделей
+  model: "llama3.1:8b"
+  timeout: 120
+  max_retries: 3
+
+# Настройки агентов
+agents:
+  summarization:
+    max_context_tokens: 2000
+    summarize_every_n_turns: 20
+  
+  parser:
+    temperature: 0.1
+    max_tokens: 500
+  
+  dialogue:
+    temperature: 0.7
+    max_tokens: 800
+  
+  narrator:
+    temperature: 0.8
+    max_tokens: 1000
+  
+  director:
+    temperature: 0.5
+    max_tokens: 300
+
+# Графика
+graphics:
+  svg_cache_size: 100  # Кэш растеризованных SVG
+  animation_speed: 1.0
+
+# Сейвы
+saves:
+  directory: "data/saves"
+  autosave_interval: 0  # 0 = только ручные сейвы

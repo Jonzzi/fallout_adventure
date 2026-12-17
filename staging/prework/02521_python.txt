@@ -1,0 +1,11 @@
+class Intent(BaseModel):
+    """Базовый класс для всех намерений."""
+    action: str
+    target: Optional[str] = None
+    params: Dict[str, Any] = {}
+
+# Примеры
+class TakeIntent(Intent): action = "take"
+class TalkIntent(Intent): action = "talk"
+class AttackIntent(Intent): action = "attack"
+# ... и так далее для всех действий из whitelist

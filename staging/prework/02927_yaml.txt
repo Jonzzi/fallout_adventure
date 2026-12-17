@@ -1,0 +1,19 @@
+Needs:
+  hunger: float      # 0-100, 0 = сыт, 100 = голод
+  thirst: float      # 0-100, 0 = напоен, 100 = жажда
+  fatigue: float     # 0-100, 0 = бодр, 100 = истощён
+  radiation: float   # 0-100, 0 = чист, 100 = смертельное облучение
+  health: float      # 0-100, 0 = мёртв, 100 = полон здоровья
+  
+  # Пороги (константы, настраиваемые)
+  hunger_threshold: 70      # выше — штрафы к действиям
+  thirst_threshold: 70
+  fatigue_threshold: 80     # выше — нужен сон
+  radiation_threshold: 50   # выше — болезнь
+  health_death_threshold: 0 # смерть
+  
+  # Модификаторы от окружения
+  modifiers:
+    cold_exposure: float   # зимой растёт быстрее
+    heat_exposure: float   # летом жажда растёт
+    recent_sleep_hours: int

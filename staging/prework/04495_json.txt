@@ -1,0 +1,14 @@
+{
+  "event_type": "auto_decision",
+  "data": {
+    "strategy": "explorer",
+    "reasoning": "Пайпер голодна (hunger: 78), но рядом есть еда. Приоритет: выживание.",
+    "options_considered": [
+      {"action": "eat", "item": "food_stale_bread", "score": 85},
+      {"action": "talk", "target": "npc_vivien", "score": 40},
+      {"action": "travel", "destination": "loc_market", "score": 60}
+    ],
+    "chosen_action": "eat",
+    "chosen_item": "food_stale_bread"
+  }
+}

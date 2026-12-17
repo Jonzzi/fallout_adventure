@@ -1,0 +1,7 @@
+FactionReputation:
+  faction_id: str
+  value: int           # -100 до 100
+  last_updated: GameTime
+  
+  # История изменений
+  history: [ReputationChange]

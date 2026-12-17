@@ -1,0 +1,16 @@
+id: nat
+name: "Нат Райт"
+role: "младшая сестра Пайпер"
+description: >
+  Из карточки...
+greeting: "С добрым утром, соня. Кофе стынет."
+schedule:
+  - time: "00:00-09:00"
+    location: editorial_office
+    activity: "дома, возится с завтраком"
+  - time: "09:00-18:00"
+    location: market
+    activity: "помогает на рынке"
+  - time: "18:00-24:00"
+    location: editorial_office
+    activity: "дома, читает подшивки"

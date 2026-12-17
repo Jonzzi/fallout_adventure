@@ -1,0 +1,1 @@
+"""pygame-оболочка Fallout Adventure."""

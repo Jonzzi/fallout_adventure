@@ -1,0 +1,52 @@
+Quest:
+  id: str              # namespace:quest_id
+  title: str
+  description: str
+  
+  # Тип
+  type: enum           # main | side | radiant
+  is_repeatable: bool
+  
+  # Стадии
+  stages:
+    - id: str
+      name: str
+      description: str
+      
+      # Условия входа в стадию
+      requires:
+        flags: [str]
+        items: [item_id]
+        reputation: {faction_id: int}
+        relations: {npc_id: {affinity: int}}
+      
+      # Действия при входе
+      on_enter:
+        add_flags: [str]
+        give_items: [item_id]
+        update_relations: [{npc_id: str, deltas: {...}}]
+        update_reputation: [{faction_id: str, delta: int}]
+        trigger_events: [event_id]
+      
+      # Варианты продолжения
+      choices:
+        - id: str
+          text: str
+          next_stage: str
+          requires: {...}  # условия для выбора
+      
+      # Финальная стадия?
+      is_final: bool
+  
+  # Стартовая стадия
+  start_stage: str
+  
+  # Награды
+  rewards:
+    xp: int
+    caps: int
+    items: [item_id]
+    reputation: {faction_id: int}
+  
+  # Canon
+  canon_lock: bool

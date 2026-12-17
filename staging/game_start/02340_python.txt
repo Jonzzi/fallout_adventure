@@ -1,0 +1,112 @@
+"""Контракт границы: намерение на входе, ответ движка на выходе.
+Парсер (правила сейчас, LLM позже) выдаёт ТОЛЬКО эти структуры.
+Движок исполняет ТОЛЬКО их и возвращает ТОЛЬКО EngineResponse."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Annotated, Any, Literal, Union
+
+from pydantic import BaseModel, Field, TypeAdapter
+
+
+class _IntentBase(BaseModel):
+    source: Literal["player", "rules", "llm", "auto"] = "player"
+    proposed_time_min: int | None = None   # LLM предлагает; движок клампит
+
+
+class TravelIntent(_IntentBase):
+    action: Literal["travel"] = "travel"
+    destination: str
+
+
+class LookIntent(_IntentBase):
+    action: Literal["look"] = "look"
+
+
+class ExamineIntent(_IntentBase):
+    action: Literal["examine"] = "examine"
+    target: str
+
+
+class TalkIntent(_IntentBase):
+    action: Literal["talk"] = "talk"
+    target: str
+    topic: str | None = None
+
+
+class BuyIntent(_IntentBase):
+    action: Literal["buy"] = "buy"
+    item: str
+    vendor: str | None = None
+    quantity: int = 1
+
+
+class ConsumeIntent(_IntentBase):
+    action: Literal["consume"] = "consume"
+    item: str
+
+
+class WaitIntent(_IntentBase):
+    action: Literal["wait"] = "wait"
+    minutes: int = Field(ge=1)
+
+
+class InventoryIntent(_IntentBase):
+    action: Literal["inventory"] = "inventory"
+
+
+class StatusIntent(_IntentBase):
+    action: Literal["status"] = "status"
+
+
+class HelpIntent(_IntentBase):
+    action: Literal["help"] = "help"
+
+
+Intent = Annotated[
+    Union[
+        TravelIntent, LookIntent, ExamineIntent, TalkIntent, BuyIntent,
+        ConsumeIntent, WaitIntent, InventoryIntent, StatusIntent, HelpIntent,
+    ],
+    Field(discriminator="action"),
+]
+
+_ADAPTER = TypeAdapter(Intent)
+
+
+def parse_intent(payload: dict[str, Any]) -> _IntentBase:
+    """Валидация постфактум. ValidationError несёт читаемые замечания —
+    их же будем скармливать LLM в retry-loop на этапе 3."""
+    return _ADAPTER.validate_python(payload)
+
+
+# --- Ответ движка ------------------------------------------------------------
+
+class Change(BaseModel):
+    before: Any = None
+    after: Any = None
+
+
+class GameEvent(BaseModel):
+    """Запись append-only журнала."""
+    seq: int
+    at: datetime                 # игровое время
+    kind: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+    source: str = "engine"
+
+
+class ErrorInfo(BaseModel):
+    code: str                    # unknown_destination | npc_absent | not_enough_caps | ...
+    message: str
+    options: list[str] = Field(default_factory=list)   # заземлённые варианты
+
+
+class EngineResponse(BaseModel):
+    ok: bool
+    action: str
+    narrative: str                             # пока шаблон, потом от Narrator
+    diff: dict[str, Change] = Field(default_factory=dict)
+    events: list[GameEvent] = Field(default_factory=list)
+    hints: list[str] = Field(default_factory=list)      # grounding для Narrator
+    error: ErrorInfo | None = None

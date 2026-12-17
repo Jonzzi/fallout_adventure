@@ -1,0 +1,15 @@
+GameTime:
+  year: int              # 2285-2287
+  month: int             # 1-12
+  day: int               # 1-31
+  hour: int              # 0-23
+  minute: int            # 0-59
+  
+  # Вычисляемые поля
+  season: enum           # winter | spring | summer | autumn
+  is_night: bool         # true если час >= 20 или < 6
+  darkness_level: float  # 0.0 (полный день) - 1.0 (полная ночь)
+  
+  # Методы (в движке)
+  advance(minutes: int) -> GameTime
+  days_until(target: GameTime) -> int

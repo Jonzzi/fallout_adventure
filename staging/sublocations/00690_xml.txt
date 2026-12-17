@@ -1,0 +1,50 @@
+<!-- content/packs/base_dc/assets/svg/locations/publick_occurrences.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <!-- Фон: небо/соседние здания -->
+  <rect width="600" height="400" fill="#2a2a2a"/>
+  
+  <!-- Здание редакции -->
+  <g id="building">
+    <!-- Стены -->
+    <rect x="100" y="100" width="400" height="280" fill="#2d5016" stroke="#1a1a1a" stroke-width="2"/>
+    <!-- Крыша -->
+    <polygon points="80,100 520,100 500,80 100,80" fill="#8b4513" stroke="#1a1a1a" stroke-width="2"/>
+    <!-- Дверь -->
+    <rect x="250" y="250" width="80" height="130" fill="#4a3728" stroke="#1a1a1a" stroke-width="2"/>
+    <circle cx="320" cy="315" r="3" fill="#d4af37"/> <!-- ручка -->
+    <!-- Вывеска -->
+    <rect x="200" y="220" width="180" height="25" fill="#f5f5dc" stroke="#1a1a1a" stroke-width="1"/>
+    <text x="290" y="237" font-family="Courier" font-size="10" text-anchor="middle" fill="#1a1a1a">PUBLICk OCCURRENCES</text>
+    <!-- Окна первый этаж -->
+    <rect x="150" y="260" width="60" height="80" fill="#3a5a1f" stroke="#1a1a1a" stroke-width="2"/>
+    <line x1="180" y1="260" x2="180" y2="340" stroke="#1a1a1a" stroke-width="1"/>
+    <line x1="150" y1="300" x2="210" y2="300" stroke="#1a1a1a" stroke-width="1"/>
+    <!-- Окна второй этаж -->
+    <rect x="150" y="130" width="60" height="70" fill="#f5f5dc" opacity="0.8" stroke="#1a1a1a" stroke-width="2"/>
+    <rect x="370" y="130" width="60" height="70" fill="#f5f5dc" opacity="0.8" stroke="#1a1a1a" stroke-width="2"/>
+    <!-- Силуэт Пайпер в окне -->
+    <ellipse cx="180" cy="155" rx="8" ry="10" fill="#1a1a1a"/> <!-- голова -->
+    <path d="M 172,165 Q 180,175 188,165" fill="#1a1a1a"/> <!-- плечи -->
+  </g>
+  
+  <!-- Стопка газет у входа -->
+  <g id="newspapers">
+    <rect x="340" y="350" width="50" height="30" fill="#f5f5dc" stroke="#1a1a1a" stroke-width="1" transform="rotate(-5 365 365)"/>
+    <rect x="345" y="345" width="50" height="30" fill="#e8e8d8" stroke="#1a1a1a" stroke-width="1"/>
+    <rect x="350" y="340" width="50" height="30" fill="#f5f5dc" stroke="#1a1a1a" stroke-width="1" transform="rotate(3 375 355)"/>
+  </g>
+  
+  <!-- Фонарь у двери -->
+  <g id="lantern">
+    <line x1="240" y1="180" x2="240" y2="240" stroke="#1a1a1a" stroke-width="2"/>
+    <circle cx="240" cy="245" r="10" fill="#d4af37" opacity="0.6"/>
+    <circle cx="240" cy="245" r="5" fill="#ffff00" opacity="0.8"/>
+  </g>
+  
+  <!-- Провода на крыше -->
+  <path d="M 120,80 Q 300,60 480,80" fill="none" stroke="#1a1a1a" stroke-width="1"/>
+  
+  <!-- Коробки у стены -->
+  <rect x="450" y="330" width="40" height="50" fill="#8b4513" stroke="#1a1a1a" stroke-width="1"/>
+  <rect x="460" y="310" width="35" height="40" fill="#a0522d" stroke="#1a1a1a" stroke-width="1"/>
+</svg>

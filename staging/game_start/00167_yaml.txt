@@ -1,0 +1,10 @@
+id: bullpen
+name: "Скамья запасных"
+type: interior
+description: >
+  Нуарное описание из твоей карточки...
+svg: assets/images/locations/bullpen.svg
+exits:
+  - destination: market
+    label: "Проход обратно на рынок"
+vendors: [bobrovski]          # кто здесь продаёт

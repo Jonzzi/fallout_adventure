@@ -1,0 +1,70 @@
+PiperState:
+  # Идентификация
+  id: "player_piper"
+  name: "Пайпер Райт"
+  
+  # Атрибуты S.P.E.C.I.A.L. (4-10, распределение 12 очков)
+  attributes:
+    strength: int        # Сила
+    perception: int      # Восприятие
+    endurance: int       # Выносливость
+    charisma: int        # Обаяние
+    intelligence: int    # Интеллект
+    agility: int         # Ловкость
+    luck: int            # Удача
+  
+  # Навыки (ранги 0-7, очков = INT + 9)
+  skills:
+    athletics: int
+    small_guns: int
+    heavy_guns: int
+    energy_weapons: int
+    melee: int
+    unarmed: int
+    throwing: int
+    medicine: int
+    sneak: int
+    lockpick: int
+    pilot: int
+    barter: int
+    explosives: int
+    survival: int
+    repair: int
+    science: int
+    speech: int
+  
+  # Избранные навыки (3 штуки, +2 ранга на старте)
+  tag_skills: [skill_name, skill_name, skill_name]
+  
+  # Трейты (2 на старте, плюс/минус)
+  traits: [trait_id, trait_id]
+  
+  # Перки (разблокируются по уровням)
+  perks: [perk_id]
+  
+  # Уровни и опыт
+  level: int
+  xp: int
+  xp_to_next: int
+  
+  # Производные характеристики (вычисляются)
+  derived:
+    max_hp: int          # от Endurance и Strength
+    current_hp: int
+    max_ap: int          # Action Points, от Agility
+    current_ap: int
+    carry_weight: int    # от Strength (фунты)
+    initiative: int      # очередь хода, от Agility + Perception
+    damage_resistance: int
+    poison_resistance: int
+    radiation_resistance: int
+  
+  # Состояния здоровья
+  status_effects: [status_effect]
+  
+  # Инвентарь
+  inventory: [InventoryItem]
+  equipped:
+    weapon: item_id | null
+    armor: item_id | null
+    clothing: item_id | null

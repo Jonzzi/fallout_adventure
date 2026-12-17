@@ -1,0 +1,128 @@
+fallout_piper/
+│
+├── main.py                     # Точка входа, инициализация
+├── requirements.txt
+├── README.md
+│
+├── config/
+│   ├── settings.yaml           # Глобальные настройки (окно, модель, скорость)
+│   ├── packs.yaml              # Список подключённых паков
+│   └── logging.yaml            # Логирование
+│
+├── core/                       # Детерминированное ядро (Этап 1)
+│   ├── __init__.py
+│   │
+│   ├── engine/                 # Движок состояний и событий
+│   │   ├── __init__.py
+│   │   ├── state.py            # Класс состояния мира (единый объект)
+│   │   ├── event_bus.py        # Публикация/подписка на события
+│   │   ├── events.py           # Типы событий (take, put, open, talk...)
+│   │   ├── resolver.py         # Разрешение intent'ов против состояния
+│   │   ├── intents.py          # Whitelist + Pydantic-схемы intent'ов
+│   │   └── transaction.py      # Атомарные мутации состояния
+│   │
+│   ├── systems/                # Игровые системы
+│   │   ├── __init__.py
+│   │   ├── special.py          # S.P.E.C.I.A.L. атрибуты
+│   │   ├── dice2d20.py         # Броски 2d20, степени успеха
+│   │   ├── needs.py            # Нужды (голод, жажда, сон, радиация)
+│   │   ├── core_strength.py    # Стержень (внутренние силы)
+│   │   ├── skills.py           # Навыки 0-7, формулы
+│   │   ├── relations.py        # Ledger отношений с НПС
+│   │   ├── reputation.py       # Фракционная репутация + давление
+│   │   ├── quests.py           # State-machine квестов
+│   │   ├── combat.py           # Пошаговый бой
+│   │   ├── time_system.py      # Игровое время, сезоны, тьма
+│   │   ├── world_sim.py        # Фоновые симуляции (расписания НПС)
+│   │   └── death.py            # Смерть/выгорание, конец игры
+│   │
+│   └── world/
+│       ├── __init__.py
+│       ├── registry.py         # Реестр всех сущностей (НПС, локации, предметы)
+│       └── save_load.py        # Сейвы/загрузка, версионирование
+│
+├── content/                    # Контент-пайплайн (Этап 2)
+│   ├── __init__.py
+│   ├── loader.py               # Загрузка паков
+│   ├── validator.py            # Валидация схем + зависимостей
+│   ├── migration.py            # Миграции сейвов при смене паков
+│   ├── namespace.py            # Неймспейсы, разрешение коллизий
+│   └── packs/                  # Сами паки
+│       ├── __init__.py
+│       └── base_dc/
+│           ├── manifest.yaml
+│           ├── data/
+│           │   ├── locations.yaml
+│           │   ├── characters.yaml
+│           │   ├── quests.yaml
+│           │   ├── items.yaml
+│           │   ├── factions.yaml
+│           │   ├── events.yaml
+│           │   └── articles.yaml
+│           ├── personas/       # Карточки НПС для LLM
+│           │   ├── piper.yaml
+│           │   ├── nat.yaml
+│           │   └── ...
+│           └── assets/
+│               ├── svg/
+│               ├── style.yaml
+│               └── fonts/
+│
+├── agents/                     # LLM-агенты (Этап 3)
+│   ├── __init__.py
+│   ├── base_agent.py           # Базовый класс агента
+│   ├── llm_client.py           # OpenAI-совместимый клиент
+│   ├── parser_agent.py         # Парсинг ввода → структурированный intent
+│   ├── dialogue_agent.py       # Генерация реплик НПС
+│   ├── narrator_agent.py       # Описание мира, исходов действий
+│   ├── director_agent.py       # Темп, триггеры квестов/событий
+│   ├── summarizer.py           # Инкрементальная суммаризация диалогов
+│   └── retry_handler.py        # Retry-loop с обратной связью
+│
+├── ui/                         # Интерфейс (Этап 4)
+│   ├── __init__.py
+│   ├── app.py                  # Главный класс приложения (окно)
+│   ├── theme.py                # Цветовая схема, шрифты, стиль
+│   │
+│   ├── screens/
+│   │   ├── __init__.py
+│   │   ├── main_screen.py      # Основной экран игры
+│   │   ├── inventory_screen.py # Инвентарь (модальный)
+│   │   ├── journal_screen.py   # Журнал квестов (модальный)
+│   │   ├── relations_screen.py # Отношения с НПС (модальный)
+│   │   ├── map_screen.py       # Карта мира (если найдена)
+│   │   ├── settings_screen.py  # Настройки
+│   │   ├── pause_overlay.py    # Меню паузы (оверлей)
+│   │   └── error_screen.py     # Ошибки (LLM недоступен и т.д.)
+│   │
+│   ├── widgets/
+│   │   ├── __init__.py
+│   │   ├── text_area.py        # Скроллируемый текст (нарратив)
+│   │   ├── input_field.py      # Поле ввода команд
+│   │   ├── svg_view.py         # Отображение SVG-картинок
+│   │   ├── portrait_view.py    # Портреты НПС (наложение на локацию)
+│   │   ├── status_bar.py       # Статусы (Стержень, нужды, репутация)
+│   │   ├── dialogue_panel.py   # Диалоговое поле (нижняя правая часть)
+│   │   ├── progress_bar.py     # Прогресс-бары
+│   │   └── spinner.py          # Индикатор загрузки
+│   │
+│   └── svg/
+│       ├── __init__.py
+│       ├── renderer.py         # SVG → растеризация для отображения
+│       └── style_manager.py    # Применение стиль-гайда пака
+│
+├── data/
+│   ├── saves/                  # Сейвы (по папкам)
+│   └── logs/                   # Логи сессий
+│
+├── assets/                     # Глобальные ассеты (не из паков)
+│   ├── fonts/
+│   ├── sounds/
+│   └── icons/
+│
+└── tests/
+    ├── __init__.py
+    ├── test_engine/            # Тесты движка
+    ├── test_systems/           # Тесты систем
+    ├── test_agents/            # Анти-галлюцинационные тесты
+    └── test_content/           # Валидация паков

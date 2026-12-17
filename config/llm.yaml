@@ -1,0 +1,42 @@
+# LLM-слой Stage 3. Все адреса, таймауты и лимиты — здесь, не в коде.
+# Нормальный запуск требует провайдера; --no-llm — только dev/test-режим.
+meta:
+  schema_version: 1
+
+provider:
+  base_url: "http://10.22.219.41:9931/v1"
+  model: "llama_cpp_local"
+  api_key_env: null
+  startup_timeout_s: 5
+  max_attempts: 2
+  temperature: 0.0
+  seed: 2285
+  structured_output: "json_schema"
+  health_check: true
+
+parser:
+  max_input_chars: 2000
+  free_actions: true
+  max_tokens: 1024
+  timeout_s: 45
+
+dialogue:
+  enabled: true
+  temperature: 0.8
+  max_chars: 400
+  max_persona_chars: 4000
+  max_tokens: 1024
+  timeout_s: 30
+
+narrator:
+  enabled: false
+  actions: ["look", "travel", "wait"]
+  temperature: 0.8
+  max_chars: 600
+  max_tokens: 1024
+  timeout_s: 30
+
+logging:
+  enabled: true
+  prompts: true
+  max_field_chars: 20000

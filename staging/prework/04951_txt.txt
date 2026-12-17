@@ -1,0 +1,5 @@
+save_id, save_name
+created_at, last_saved
+schema_version
+packs: [{pack_id, version}]
+world_state: полный снапшот SQLite (или diff от base)

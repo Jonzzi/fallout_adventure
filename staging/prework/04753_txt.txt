@@ -1,0 +1,5 @@
+id, title, description, type, is_repeatable
+stages: [{id, text_key, requires, on_enter, choices, is_final}]
+start_stage
+rewards: {xp, caps, items, reputation}
+canon_lock: bool

@@ -1,0 +1,106 @@
+"""Состояние игры. Единственный писатель — Engine. Модели только описывают форму."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+
+SCHEMA_VERSION = 1
+
+
+class GameClock(BaseModel):
+    """Игровое время. Арифметика — на datetime, сезон/ночь вычисляются."""
+    model_config = ConfigDict(frozen=True)
+
+    moment: datetime
+    day_start_hour: int = 6
+    night_start_hour: int = 20
+
+    @computed_field
+    @property
+    def season(self) -> str:
+        m = self.moment.month
+        if m in (12, 1, 2):
+            return "winter"
+        if m in (3, 4, 5):
+            return "spring"
+        if m in (6, 7, 8):
+            return "summer"
+        return "autumn"
+
+    @computed_field
+    @property
+    def is_night(self) -> bool:
+        h = self.moment.hour
+        return h >= self.night_start_hour or h < self.day_start_hour
+
+    @property
+    def minutes_of_day(self) -> int:
+        return self.moment.hour * 60 + self.moment.minute
+
+    def advance(self, minutes: int) -> "GameClock":
+        return self.model_copy(update={"moment": self.moment + timedelta(minutes=minutes)})
+
+    def iso(self) -> str:
+        return self.moment.isoformat(timespec="minutes")
+
+
+class Needs(BaseModel):
+    """0 = хорошо, 100 = смерть. health инвертирована: 0 = мёртв."""
+    hunger: float = 20.0
+    thirst: float = 15.0
+    fatigue: float = 10.0
+    radiation: float = 0.0
+    health: float = 100.0
+
+
+class InventoryItem(BaseModel):
+    item_id: str
+    quantity: int = 1
+
+
+class PiperState(BaseModel):
+    id: str = "base_dc:pc_piper"
+    name: str = "Пайпер Райт"
+    location: str
+    core_strength: float = 100.0
+    needs: Needs = Field(default_factory=Needs)
+    caps: int = 0
+    inventory: list[InventoryItem] = Field(default_factory=list)
+    equipped: dict[str, str | None] = Field(default_factory=dict)
+    outfit_tag: str = "press"
+    last_social_at: datetime | None = None
+
+
+class NpcDynamicState(BaseModel):
+    """Минимум динамики NPC. Расписание — в реестре, не здесь."""
+    alive: bool = True
+    flags: dict[str, bool] = Field(default_factory=dict)
+
+
+class GameOverState(BaseModel):
+    reason: str
+    at: datetime
+    epilogue: str | None = None
+
+
+class GameState(BaseModel):
+    """Полный снапшот. Поля relations/factions/quests — задел, спринт 1 их не пишет."""
+    schema_version: int = SCHEMA_VERSION
+    save_id: str
+    session_id: str
+    rng_seed: int
+    turn: int = 0
+    clock: GameClock
+    piper: PiperState
+    world_flags: dict[str, bool] = Field(default_factory=dict)
+    npcs: dict[str, NpcDynamicState] = Field(default_factory=dict)
+
+    # --- задел на следующие спринты (feature-gated в settings.sprint.features) ---
+    relations: dict[str, dict[str, float]] = Field(default_factory=dict)
+    faction_rep: dict[str, float] = Field(default_factory=dict)
+    quests: dict[str, str] = Field(default_factory=dict)
+
+    def snapshot(self) -> dict[str, Any]:
+        return self.model_dump(mode="json")

@@ -1,0 +1,23 @@
+SaveFile:
+  # Мета
+  save_id: str
+  save_name: str
+  created_at: str      # реальное время
+  game_version: str
+  schema_version: str
+  
+  # Список подключённых паков (для миграций)
+  packs:
+    - pack_id: str
+      version: str
+  
+  # Состояние мира
+  world_state: WorldState
+  
+  # История действий (для реплея/отладки)
+  action_history: [PlayerAction]
+  
+  # Настройки этой сессии
+  settings:
+    difficulty: str
+    autosave: bool

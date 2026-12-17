@@ -1,0 +1,4 @@
+InventoryItem:
+  item_id: str
+  quantity: int
+  condition: float  # 0.0-1.0, для оружия/брони

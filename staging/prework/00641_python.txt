@@ -1,0 +1,22 @@
+class Entity(BaseModel):
+    id: str
+    type: Literal["location","character","quest","item","faction","clue","article"]
+    name: str
+    pack: str
+    canon_lock: bool = False
+    tags: list[str] = []
+
+class Character(Entity):
+    type: Literal["character"] = "character"
+    age: int | None = None
+    alive: bool = True
+    location: str | None = None
+    secrets: list[str] = []
+    schedule: dict[str, str] = {}   # "03:00": "loc_mayor_lift"
+
+class Location(Entity):
+    type: Literal["location"] = "location"
+    parent: str | None = None
+    district: str | None = None
+    map_node: tuple[float, float] | None = None
+    svg: str | None = None

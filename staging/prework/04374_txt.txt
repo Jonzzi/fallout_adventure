@@ -1,0 +1,6 @@
+/auto start              # запустить авто-режим
+/auto stop               # остановить
+/auto speed 10x          # ускорить время (1x, 2x, 5x, 10x, max)
+/auto pause              # пауза
+/auto resume             # продолжить
+/auto strategy [explorer|completionist|chaotic]  # стиль игры

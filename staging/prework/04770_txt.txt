@@ -1,0 +1,5 @@
+id, version, title, namespace
+requires: {core_version, packs: []}
+provides: {locations, npcs, items, quests, factions, events}
+migrations: []
+schema_version

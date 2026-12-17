@@ -1,0 +1,16 @@
+id, name, age, role, location, faction
+personality:
+  traits: [...]          # характер
+  speech: "..."          # манера речи
+  quirks: [...]          # привычки
+  taboos: [...]          # чего не делает/не говорит
+knowledge:
+  knows: [...]           # что знает
+  doesnt_know: [...]     # чего не знает (защита от спойлеров)
+  secrets: [...]         # скрытые факты
+goals: [...]             # мотивации
+ledger_init: {affinity, trust, fear, respect}   # старт отношений с Пайпер
+reaction_rules:          # как ledger → поведение
+  - if: affinity < -20 -> demeanor: враждебный/отказывается говорить
+  - if: trust > 30 -> demeanor: откровенный, делится слухами
+canon_lock: bool

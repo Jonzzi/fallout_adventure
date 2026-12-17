@@ -1,0 +1,178 @@
+# =============================================================================
+# Fallout Adventure — игровые правила и константы
+# Всё, что тюнится прогонами, живёт здесь. Ни одно число не хардкодится в коде.
+# =============================================================================
+meta:
+  schema_version: 1
+  config_version: "0.1.0"
+
+# --- Время -------------------------------------------------------------------
+time:
+  day_start_hour: 6            # рассвет
+  night_start_hour: 20         # ночь: штрафы Восприятия/Скрытности (задел)
+  # Стоимость действий в минутах. Для travel перекрывается exit.travel_time_min
+  action_cost_min:
+    look: 1
+    examine: 2
+    talk: 5
+    buy: 2
+    consume: 5
+    travel: 5
+    inventory: 0
+    status: 0
+    help: 0
+    wait: 0                    # = сколько запрошено
+  # LLM предлагает time_cost_minutes, движок клампит (задел на этап 3)
+  proposed_cost_clamp:
+    min: 0
+    max: 1440
+  wait:
+    max_minutes: 1440          # сутки за раз
+  season_by_month:
+    winter: [12, 1, 2]
+    spring: [3, 4, 5]
+    summer: [6, 7, 8]
+    autumn: [9, 10, 11]
+
+# --- Нужды -------------------------------------------------------------------
+# Шкала едина: 0 = хорошо, 100 = смерть. Эффекты предметов — дельты со знаком.
+needs:
+  min: 0
+  max: 100
+  rates_per_hour:
+    hunger: 4.0
+    thirst: 6.0
+    fatigue_awake: 3.0
+    fatigue_asleep: -12.0
+    radiation_ambient: 0.0     # радиация только от источников/предметов
+    health_regen: 0.5          # при всех нуждах ниже serious
+  thresholds:
+    mild: 30
+    serious: 60
+    critical: 80
+    lethal: 100
+  effects:
+    mild:     { check_penalty: 0 }
+    serious:  { check_penalty: 1 }
+    critical: { check_penalty: 2, core_drain_per_hour: 1.0 }
+    lethal:   { game_over: true }
+  lethal_needs: [hunger, thirst, fatigue, radiation]
+  health:
+    min: 0
+    max: 100
+    death_at: 0
+  season_multipliers:
+    winter: { hunger: 1.25, fatigue_awake: 1.20 }
+    spring: {}
+    summer: { thirst: 1.30 }
+    autumn: {}
+
+# --- Стержень ----------------------------------------------------------------
+core_strength:
+  min: 0
+  max: 100
+  game_over_at: 0
+  thresholds:
+    critical: 25
+    low: 50
+    stable: 75
+  effects:
+    below_critical: { check_penalty: 2, blocked_actions: [publish] }
+    below_low:      { check_penalty: 1 }
+    above_stable:   { check_bonus: 1 }
+  # Не-предметные источники. Эффекты еды/питья — в карточках предметов.
+  drain:
+    isolation_after_hours: 24      # без разговора с NPC
+    isolation_per_hour: 0.5
+    winter_cold_per_hour: 0.5      # вне отапливаемого интерьера
+  recharge:
+    sleep_per_hour: 4.0
+    bed_quality_multiplier:
+      floor: 0.5
+      cot: 1.0
+      bed: 1.5
+      own_home: 2.0
+    rest_per_hour: 1.0
+    victory: { small: 5, medium: 12, major: 25 }
+    publication_base: 10
+    trusted_talk: 3
+    trusted_talk_cooldown_hours: 12
+  addiction:
+    alcohol_daily_drain: 6
+    nicotine_daily_drain: 5
+    chem_daily_drain: 10
+
+# --- Последствия нехватки денег (числа денег — в economy.yaml) ---------------
+shortfall:
+  nat_underfed:
+    core_strength_per_day: -8
+    nat_ledger_delta: { trust: -5, affinity: -3 }   # ledger включится позже
+
+# --- Инвентарь ---------------------------------------------------------------
+inventory:
+  carry_weight_formula: "strength * 10 + 50"        # фунты
+  containers_enabled: false                          # спринт 1
+  starting_kit:
+    - { item_id: "base_dc:item_clothes_piper_coat", quantity: 1, equipped: true }
+    - { item_id: "base_dc:item_clothes_hat_newsboy", quantity: 1, equipped: true }
+    - { item_id: "base_dc:item_tool_notepad", quantity: 1 }
+    - { item_id: "base_dc:item_tool_pen", quantity: 1 }
+    - { item_id: "base_dc:item_weapon_10mm_pistol", quantity: 1 }
+    - { item_id: "base_dc:item_ammo_10mm", quantity: 12 }
+
+# --- S.P.E.C.I.A.L. (задел, в спринте 1 не используется) ---------------------
+special:
+  attribute_min: 4
+  attribute_max: 10
+  distribution_points: 12
+  skill_min: 0
+  skill_max: 7
+  skill_max_at_level_1: 3
+  tag_skill_count: 3
+  tag_skill_bonus: 2
+  skill_points_formula: "intelligence + 9"
+  piper_start:
+    strength: 5
+    perception: 7
+    endurance: 4
+    charisma: 7
+    intelligence: 7
+    agility: 5
+    luck: 5
+  piper_tag_skills: [speech, sneak, science]
+
+# --- 2d20 roll-under (задел, dice включатся позже) ---------------------------
+dice:
+  enabled: false
+  system: "2d20_roll_under"
+  dice_count: 2
+  dice_sides: 20
+  target_formula: "attribute + skill_rank + modifiers"
+  crit_success_on: 1           # натуральная 1 = автоуспех
+  crit_failure_on: 20          # натуральная 20 = автопровал
+  complication_on: 20          # ОСЛОЖНЕНИЕ — отдельный флаг, не степень успеха.
+                               # На двух кубах «1 успех + 1 провал» = просто успех,
+                               # поэтому осложнение вынесено в независимый флаг.
+  degrees:
+    critical_success: { successes: 2 }
+    success:          { successes: 1 }
+    failure:          { successes: 0 }
+    critical_failure: { all_dice_crit_fail: true }
+  difficulty_levels: { D0: 0, D1: 1, D2: 2, D3: 3, D4: 4, D5: 5 }
+  rng:
+    seed_source: "save_id"
+    reproducible: true
+
+# --- Конец игры --------------------------------------------------------------
+game_over:
+  reasons: [health_zero, need_lethal, core_zero]
+  epilogue_source: "llm"       # с этапа 3; в спринте 1 — шаблонная заглушка
+
+# --- Поведение парсера и валидации ------------------------------------------
+parser:
+  on_unknown: "reject_with_hint"
+  macro_max_intents: 4
+validation:
+  unresolved_id: "error"
+  schedule_overlap: "error"
+  offscreen_location_null: "allowed"

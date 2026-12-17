@@ -1,0 +1,6 @@
+id: noodles
+name: "Лапша от робота"
+type: consumable
+price: 8
+consume_text: "Горячая, солёная, с привкусом консервов. Лучше, чем звучит."
+effects: { hunger: -30, thirst: +5 }

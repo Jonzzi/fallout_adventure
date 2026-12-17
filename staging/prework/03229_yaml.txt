@@ -1,0 +1,32 @@
+Item:
+  id: str              # namespace:item_id
+  name: str
+  display_name: str
+  description: str
+  
+  # Тип
+  type: enum           # weapon | food | drink | chem | clothing | armor | misc | key | map
+  
+  # Физические свойства
+  weight: float        # фунты
+  value: int           # стоимость в крышках
+  
+  # Для оружия
+  weapon_stats: WeaponStats | null
+  
+  # Для еды/воды/химии
+  consumable_effects: ConsumableEffects | null
+  
+  # Для одежды/брони
+  armor_stats: ArmorStats | null
+  
+  # Состояние
+  condition: float     # 0.0-1.0
+  
+  # Флаги
+  is_quest_item: bool
+  is_stolen: bool
+  can_be_dropped: bool
+  
+  # Упоминания в диалогах
+  mentions: [str]

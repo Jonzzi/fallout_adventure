@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <defs>
+    <!-- фон: ночной рынок, зелёный подтон от прожекторов стадиона -->
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.9">
+      <stop offset="0" stop-color="#3a4a30"/>
+      <stop offset="1" stop-color="#222222"/>
+    </radialGradient>
+    <!-- вертикальные «волны» гофры поверх любой панели -->
+    <pattern id="corr" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="none"/>
+      <line x1="2" y1="0" x2="2" y2="8" stroke="#000" stroke-opacity="0.28" stroke-width="1.5"/>
+      <line x1="6" y1="0" x2="6" y2="8" stroke="#fff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="600" height="400" fill="url(#glow)"/>
+
+  <!-- фасад: патчворк листов жести -->
+  <g stroke="#1a1a1a" stroke-width="2">
+    <rect x="150" y="120" width="300" height="240" fill="#6b7553"/>
+    <rect x="150" y="120" width="42"  height="240" fill="#8a4a2b"/>
+    <rect x="192" y="120" width="38"  height="240" fill="#cfc9a8"/>
+    <rect x="372" y="120" width="40"  height="240" fill="#8a4a2b"/>
+    <rect x="412" y="120" width="38"  height="240" fill="#6b7553"/>
+    <!-- ржавые потёки -->
+    <rect x="230" y="120" width="30" height="90" fill="#7a5a38" opacity="0.5" stroke="none"/>
+  </g>
+  <!-- гофра поверх всего фасада -->
+  <rect x="150" y="120" width="300" height="240" fill="url(#corr)"/>
+
+  <!-- верх здания: тёмный скат + антенны -->
+  <polygon points="140,120 460,120 445,104 155,104" fill="#2e2a24" stroke="#1a1a1a" stroke-width="2"/>
+  <line x1="170" y1="104" x2="150" y2="70" stroke="#1a1a1a" stroke-width="2"/>
+  <line x1="430" y1="104" x2="450" y2="72" stroke="#1a1a1a" stroke-width="2"/>
+
+  <!-- окна 2-го этажа -->
+  <g stroke="#1a1a1a" stroke-width="2">
+    <rect x="196" y="150" width="52" height="60" fill="#f0e8c8"/>
+    <rect x="356" y="150" width="52" height="60" fill="#3a4030"/>
+  </g>
+  <!-- силуэт Пайпер (нарративный оверлей — оставить) -->
+  <ellipse cx="222" cy="176" rx="9" ry="11" fill="#1a1a1a"/>
+  <path d="M 210,196 Q 222,184 234,196 L 234,210 L 210,210 Z" fill="#1a1a1a"/>
+
+  <!-- навес из ткани над крыльцом -->
+  <path d="M 200,250 Q 300,238 400,250 L 392,268 Q 300,258 208,268 Z" fill="#241f18" stroke="#1a1a1a" stroke-width="2"/>
+
+  <!-- дощечка NEWSPAPER -->
+  <rect x="250" y="228" width="120" height="20" fill="#b9a878" stroke="#1a1a1a" stroke-width="2"/>
+  <text x="310" y="242" font-family="Courier" font-size="12" text-anchor="middle" fill="#1a1a1a">NEWSPAPER ➔</text>
+
+  <!-- дверь: металл с вентиляционной решёткой -->
+  <g stroke="#1a1a1a" stroke-width="2">
+    <rect x="272" y="268" width="60" height="92" fill="#5a5148"/>
+    <rect x="280" y="336" width="44" height="18" fill="#3c3630"/>
+  </g>
+  <g stroke="#1a1a1a" stroke-width="1">
+    <line x1="282" y1="340" x2="322" y2="340"/>
+    <line x1="282" y1="344" x2="322" y2="344"/>
+    <line x1="282" y1="348" x2="322" y2="348"/>
+  </g>
+  <circle cx="326" cy="312" r="2.5" fill="#9adf6a"/> <!-- зелёный индикатор двери -->
+
+  <!-- крыльцо из поддонов + ступени -->
+  <g fill="#8a7a5a" stroke="#1a1a1a" stroke-width="2">
+    <rect x="252" y="360" width="100" height="14"/>
+    <rect x="262" y="374" width="80" height="12"/>
+    <rect x="272" y="386" width="60" height="12"/>
+  </g>
+
+  <!-- бочки и ящики -->
+  <g stroke="#1a1a1a" stroke-width="2">
+    <rect x="100" y="320" width="34" height="52" rx="4" fill="#7a4a2a"/>
+    <rect x="100" y="334" width="34" height="4" fill="#1a1a1a" stroke="none"/>
+    <rect x="100" y="352" width="34" height="4" fill="#1a1a1a" stroke="none"/>
+    <rect x="462" y="330" width="40" height="42" fill="#9a5a30"/>
+  </g>
+
+  <!-- стопка газет -->
+  <g fill="#f0e8c8" stroke="#1a1a1a" stroke-width="1.5">
+    <rect x="392" y="366" width="52" height="10" transform="rotate(-4 418 371)"/>
+    <rect x="396" y="358" width="52" height="10"/>
+    <rect x="394" y="350" width="52" height="10" transform="rotate(3 420 355)"/>
+  </g>
+
+  <!-- фонарь на стойке -->
+  <line x1="420" y1="260" x2="420" y2="330" stroke="#1a1a1a" stroke-width="3"/>
+  <circle cx="420" cy="256" r="9" fill="#e8c84a" opacity="0.85"/>
+</svg>

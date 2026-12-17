@@ -1,0 +1,88 @@
+"""Присутствие NPC вычисляется из расписаний карточек и нигде не хранится.
+
+Правила:
+  * location: None  -> персонаж «за кадром» (недоступная локация), невидим всегда;
+  * end <= start    -> интервал переходит через полночь (20:00-02:00);
+  * start == end    -> полные сутки;
+  * границы         -> [start, end), чтобы соседние интервалы не пересекались.
+"""
+from __future__ import annotations
+
+from .registry import CharacterDef, Registry, ScheduleEntry
+
+MINUTES_PER_DAY = 1440
+
+
+def parse_hhmm(value: str) -> int:
+    """'HH:MM' -> минуты от полуночи. '24:00' допустимо как конец суток."""
+    hh, mm = value.strip().split(":")
+    total = int(hh) * 60 + int(mm)
+    if not 0 <= total <= MINUTES_PER_DAY:
+        raise ValueError(f"время вне диапазона: {value}")
+    return total
+
+
+def covers(entry: ScheduleEntry, minute_of_day: int) -> bool:
+    start, end = parse_hhmm(entry.start), parse_hhmm(entry.end)
+    if start == end:
+        return True                                   # полные сутки
+    if end > start:
+        return start <= minute_of_day < end           # обычный интервал
+    return minute_of_day >= start or minute_of_day < end   # через полночь
+
+
+def entry_at(character: CharacterDef, minute_of_day: int) -> ScheduleEntry | None:
+    """Первый подходящий интервал. Коллизии ловит валидатор пака, не рантайм."""
+    for entry in character.schedule:
+        if covers(entry, minute_of_day):
+            return entry
+    return None
+
+
+def location_of(character: CharacterDef, minute_of_day: int) -> str | None:
+    entry = entry_at(character, minute_of_day)
+    return entry.location if entry else None
+
+
+def activity_of(character: CharacterDef, minute_of_day: int) -> str:
+    entry = entry_at(character, minute_of_day)
+    return entry.activity if entry else ""
+
+
+def npcs_at(
+    registry: Registry, location_id: str, minute_of_day: int
+) -> list[tuple[CharacterDef, ScheduleEntry]]:
+    """Кто физически здесь сейчас. Порядок стабилен (по id) — для детерминизма UI."""
+    found = []
+    for char_id in sorted(registry.characters):
+        character = registry.characters[char_id]
+        entry = entry_at(character, minute_of_day)
+        if entry is not None and entry.location == location_id:
+            found.append((character, entry))
+    return found
+
+
+def vendors_at(
+    registry: Registry, location_id: str, minute_of_day: int
+) -> list[tuple[CharacterDef, ScheduleEntry]]:
+    return [(c, e) for c, e in npcs_at(registry, location_id, minute_of_day) if c.sells]
+
+
+def find_overlaps(character: CharacterDef) -> list[tuple[ScheduleEntry, ScheduleEntry]]:
+    """Для валидатора пака: пересекающиеся интервалы одного персонажа."""
+    def segments(e: ScheduleEntry) -> list[tuple[int, int]]:
+        s, t = parse_hhmm(e.start), parse_hhmm(e.end)
+        if s == t:
+            return [(0, MINUTES_PER_DAY)]
+        return [(s, t)] if t > s else [(s, MINUTES_PER_DAY), (0, t)]
+
+    bad = []
+    entries = character.schedule
+    for i in range(len(entries)):
+        for j in range(i + 1, len(entries)):
+            for a1, b1 in segments(entries[i]):
+                for a2, b2 in segments(entries[j]):
+                    if a1 < b2 and a2 < b1:
+                        bad.append((entries[i], entries[j]))
+                        break
+    return bad

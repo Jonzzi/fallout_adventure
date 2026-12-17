@@ -1,0 +1,92 @@
+# content/packs/base_dc/data/locations/loc_publick_occurrences.yaml
+
+id: base_dc:loc_publick_occurrences
+name: publick_occurrences
+display_name: "Редакция «Общественные события»"
+description: |
+  Двухэтажное здание справа от входа на рынок. Первый этаж — печатный станок, 
+  диван для посетителей, закуток Нат за шлакоблочной стенкой. Второй этаж — 
+  жилая комната Пайпер: кровать, стол с пишущей машинкой, терминал для статей.
+  Запах типографской краски и бумаги. Шум станка, когда работает.
+type: interior
+district: lower
+parent_location: base_dc:loc_market_square
+
+size: medium
+lighting:
+  natural: true
+  artificial: true
+  dark_at_night: false
+access:
+  locked: false
+  guarded: false
+  faction_required: null
+seasonal_effects:
+  winter: "Холодно на втором этаже, печка-буржуйка в углу"
+  summer: "Духота, окна открыты, шум рынка"
+  autumn: "Дождь барабанит по крыше, уютно"
+  spring: "Свежий воздух, запах зелени"
+ambient: "Стук печатного станка, шорох бумаги, голоса с рынка"
+
+npcs_present:
+  - base_dc:npc_piper_wright  # днём и ночью (живёт здесь)
+  - base_dc:npc_nat_wright     # днём (помогает с газетой)
+
+containers:
+  - id: base_dc:container_piper_desk
+    name: "Письменный стол Пайпер"
+    is_locked: false
+    lock_difficulty: null
+    contents:
+      - base_dc:item_typewriter
+      - base_dc:item_notebook_half_full
+      - base_dc:item_pen
+    max_weight: 20
+  
+  - id: base_dc:container_piper_bed
+    name: "Тумбочка у кровати"
+    is_locked: false
+    lock_difficulty: null
+    contents:
+      - base_dc:item_10mm_pistol  # пистолет Пайпер
+      - base_dc:item_caps_50      # 50 крышек (стартовый капитал)
+    max_weight: 10
+  
+  - id: base_dc:container_printing_supplies
+    name: "Ящик с типографскими принадлежностями"
+    is_locked: false
+    lock_difficulty: null
+    contents:
+      - base_dc:item_ink_bottle
+      - base_dc:item_paper_stack
+    max_weight: 50
+
+items_present:
+  - base_dc:item_printing_press  # станок (не переносимый)
+  - base_dc:item_newspaper_stack # стопка газет для продажи
+
+exits:
+  - destination: base_dc:loc_market_square
+    travel_time_minutes: 1
+  - destination: base_dc:loc_main_gate
+    travel_time_minutes: 3
+
+secrets:
+  - "Пайпер хранит компромат на мэра в скрытом ящике стола (DC 15 Perception)"
+  - "Нат видела, как кто-то подбрасывал записку под дверь ночью"
+
+clues:
+  - "На столе — черновик статьи о сговоре караванщиков"
+  - "В мусорной корзине — разорванное письмо с логотипом Института"
+
+mentions:
+  - base_dc:loc_colonial_taphouse  # виден из окна второго этажа
+  - base_dc:loc_mayor_office        # упоминается в статьях
+
+canon_lock: true
+is_discoverable: true
+tags: [piper_home, newspaper, investigation, canon, interior]
+
+map_node:
+  x: 0.45
+  y: 0.55

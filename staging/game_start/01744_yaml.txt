@@ -1,0 +1,137 @@
+# =============================================================================
+# Fallout Adventure — главный конфиг
+# Спринт 1: детерминированное ядро + pygame-окно, без LLM
+# =============================================================================
+meta:
+  project: "Fallout Adventure"
+  config_version: "0.1.0"
+  schema_version: 1
+
+paths:
+  packs_dir: "data/packs"
+  assets_dir: "assets"
+  fonts_dir: "assets/fonts"
+  saves_dir: "data/saves"
+  logs_dir: "logs"
+
+# Подключение паков — через конфиг + перезапуск (зафиксировано на этапе 2)
+packs:
+  enabled:
+    - id: "base_dc"
+      path: "data/packs/base_dc"
+      version: "0.1.0"
+
+# --- Окно: адаптивное, min 1280x720, max 1920x1200 ---------------------------
+window:
+  title: "Fallout Adventure — Даймонд-сити, 2285"
+  default_size: [1600, 900]
+  min_size: [1280, 720]
+  max_size: [1920, 1200]
+  resizable: true
+  fps: 60
+
+layout:
+  padding: 8
+  top_bar_height: 40
+  right_column:
+    preferred_width_ratio: 0.26
+    min_width: 250
+    max_width_ratio: 0.30
+    dialogue_height_ratio: 0.50      # нижняя половина правой колонки — диалоги
+  left_column:
+    scene_height_ratio: 0.45         # SVG-сцена сверху
+    scene_min_height: 260
+    narrative_min_height: 150
+    input_height: 50
+
+font:
+  file: "DejaVuSansMono.ttf"         # кладём в assets/fonts, кириллица есть
+  base_size: 16
+  min_size: 13
+  max_size: 22
+  scale_reference_height: 900        # от этой высоты окна масштабируем шрифт
+
+# --- Нуарная палитра (выведена из палитры SVG-пака) --------------------------
+theme:
+  bg: "#14120f"
+  panel: "#1e1b16"
+  border: "#3a3226"
+  text: "#e8e0cc"
+  muted: "#9a9a92"
+  paper: "#f0e8c8"
+  accent_green: "#9adf6a"
+  accent_amber: "#e8c84a"
+  accent_red: "#a83232"
+  npc_text: "#c9b06a"
+  system_text: "#7a8a82"
+  bar_good: "#6b7553"
+  bar_warn: "#e8c84a"
+  bar_bad: "#a83232"
+
+renderer:
+  svg_backend: "cairosvg"            # cairosvg | resvg
+  preserve_aspect_ratio: true
+  placeholder_on_error: true         # нет SVG / не поднялся cairo → заглушка, не краш
+  cache_entries: 128
+
+# --- Стартовое состояние -----------------------------------------------------
+game:
+  player_id: "base_dc:pc_piper"
+  canon_mode: "strict"               # strict | au (мягкие якоря)
+  start:
+    year: 2285
+    month: 10
+    day: 15
+    hour: 8
+    minute: 0
+    location: "base_dc:loc_publick_occurrences"
+    core_strength: 100
+    needs:
+      hunger: 20
+      thirst: 15
+      fatigue: 10
+      radiation: 0
+      health: 100
+    # крышки НЕ здесь: единственный источник — economy.yaml:start_caps
+
+# --- Границы спринта (движок гейтит фичи по этим флагам) ---------------------
+sprint:
+  id: 1
+  locations:
+    - "base_dc:loc_publick_occurrences"
+    - "base_dc:loc_market_square"
+    - "base_dc:loc_takahashi_noodles"
+    - "base_dc:loc_dugout_inn"
+  features:
+    llm: false
+    dice_checks: false
+    quests: false
+    relations_ledger: false
+    factions: false
+    combat: false
+    saves: false
+    inventory: true                  # нужен для «купить / съесть / выпить»
+    containers: false
+
+parser:
+  mode: "rules"                      # rules | llm (со спринта 2)
+
+# Задел под этап 3. ВНИМАНИЕ: начиная с этапа 3 при enabled=false игра НЕ стартует
+# (зафиксировано: без модели игры нет). В спринте 1 false — легальный режим.
+llm:
+  enabled: false
+  base_url: "http://localhost:1234/v1"
+  api_key: ""
+  model: ""
+  timeout_s: 120
+  max_retries: 3
+
+logging:
+  level: "INFO"                      # DEBUG | INFO | WARNING | ERROR
+  jsonl: true
+  session_file: "logs/session.jsonl"
+  dump_event_log_on_exit: true
+  log_llm_calls: true                # заработает со спринта 2
+
+autosave:
+  enabled: false                     # в спринте 1 сейвов нет

@@ -1,0 +1,3 @@
+python tools/normalize_pack.py extract chat-*.txt --out work/pack
+python tools/normalize_pack.py check work/pack --aliases id_aliases.yaml
+python tools/normalize_pack.py fix  work/pack --aliases id_aliases.yaml --write

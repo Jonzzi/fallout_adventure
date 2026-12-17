@@ -1,0 +1,34 @@
+class WorldState:
+    """Единый объект состояния мира."""
+    
+    # Время
+    game_time: GameTime
+    season: Season
+    
+    # Локации
+    current_location: str
+    locations: Dict[str, LocationState]
+    
+    # Персонажи
+    characters: Dict[str, CharacterState]
+    piper: PiperState
+    
+    # Нужды и Стержень
+    needs: NeedsState
+    core_strength: int  # 0-100
+    
+    # Отношения
+    relations: Dict[str, RelationLedger]
+    
+    # Репутация фракций
+    reputation: Dict[str, FactionRep]
+    
+    # Квесты
+    quests: Dict[str, QuestState]
+    
+    # Флаги мира
+    world_flags: Set[str]
+    
+    # Диалоги
+    dialogue_history: List[DialogueEntry]
+    dialogue_summary: str

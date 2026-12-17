@@ -1,0 +1,8 @@
+ledger {
+  character_id,
+  affinity: float,     # симпатия/антипатия
+  trust: float,        # доверие (порог для intimate)
+  fear: float,         # страх
+  respect: float,      # уважение
+  events: [ { ts, kind, cause, deltas } ... ]
+}

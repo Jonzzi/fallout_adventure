@@ -1,0 +1,2 @@
+location_spawn:
+  - "diamond_city.colonial.cellar"

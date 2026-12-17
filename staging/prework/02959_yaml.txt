@@ -1,0 +1,50 @@
+CoreStrength:
+  value: int           # 0-100
+  last_updated: GameTime
+  
+  # Пороги состояний
+  thresholds:
+    critical: 25       # ниже — штрафы к броскам
+    low: 50            # ниже — лёгкие штрафы
+    stable: 75         # выше — бонусы
+  
+  # Слив (пассивный, за тик)
+  passive_drain:
+    hunger_penalty: int      # если голод > порога
+    thirst_penalty: int
+    fatigue_penalty: int
+    cold_penalty: int        # зимой без укрытия
+    isolation_penalty: int   # если давно не общалась
+  
+  # Подзарядка
+  recharge_sources:
+    - type: food
+      quality: normal | good | excellent
+      amount: int
+    - type: sleep
+      location: street | bed | safe_house
+      hours: int
+      amount: int
+    - type: victory
+      scale: small | medium | major
+      amount: int
+    - type: coffee
+      quality: instant | real
+      amount: int
+    - type: intimacy
+      partner_id: str
+      trust_threshold: int   # нужен порог доверия в отношениях
+      amount: int
+    - type: music
+      source: str
+      amount: int
+    - type: purpose
+      description: str  # раскрытая тайна, спасённый человек
+      amount: int
+  
+  # Ловушка зависимости
+  addiction:
+    active: bool
+    substance: str
+    daily_need: int    # сколько Стержня сливается без дозы
+    days_addicted: int

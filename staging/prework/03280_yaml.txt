@@ -1,0 +1,18 @@
+ConsumableEffects:
+  # Нужды
+  restores:
+    hunger: int
+    thirst: int
+    fatigue: int
+    health: int
+    radiation: int     # отрицательное значение = выводит радиацию
+  
+  # Стержень
+  core_strength_boost: int
+  
+  # Зависимость
+  addiction_risk: float    # 0.0-1.0
+  addiction_substance: str | null
+  
+  # Временные эффекты
+  temporary_effects: [status_effect]

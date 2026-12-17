@@ -1,0 +1,6 @@
+{
+  "text": "...",
+  "mood": "hostile",
+  "offers_quest": null,
+  "reveals_secret": null
+}

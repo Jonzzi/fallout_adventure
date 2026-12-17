@@ -1,0 +1,10 @@
+RelationEvent:
+  timestamp: GameTime
+  type: enum           # insult | compliment | favor | betrayal | gift | threat | intimate | quest_complete
+  description: str
+  deltas:
+    affinity: int
+    trust: int
+    fear: int
+    respect: int
+  source: str          # что вызвало (действие игрока, квест, событие)

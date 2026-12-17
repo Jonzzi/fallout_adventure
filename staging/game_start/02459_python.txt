@@ -1,0 +1,119 @@
+"""Реестр контента: определения из YAML + резолв алиасов.
+Загрузчик паков — следующий шаг; здесь только формы и индексы."""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+LocationType = Literal["interior", "exterior", "room", "stall"]
+ViewType = Literal["interior", "panorama"]
+
+
+class ExitDef(BaseModel):
+    destination: str
+    travel_time_min: int = 5
+    label: str = ""
+    locked: bool = False
+
+
+class ScheduleEntry(BaseModel):
+    start: str                       # "HH:MM"
+    end: str                         # "HH:MM"; end < start = переход через полночь
+    location: str | None = None      # None = за кадром (недоступная локация)
+    activity: str = ""
+
+
+class LocationDef(BaseModel):
+    id: str
+    name: str
+    display_name: str
+    description: str
+    type: LocationType = "interior"
+    view: ViewType = "interior"
+    district: str = "lower"
+    parent_location: str | None = None
+    svg: str | None = None
+    exits: list[ExitDef] = Field(default_factory=list)
+    npc_residents: list[str] = Field(default_factory=list)   # кто вообще может быть
+    vendors: list[str] = Field(default_factory=list)
+    aliases: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
+    canon_lock: bool = False
+
+
+class CharacterDef(BaseModel):
+    id: str
+    name: str
+    display_name: str
+    role: str = ""
+    age: int | None = None
+    description: str = ""
+    greeting: str = ""
+    schedule: list[ScheduleEntry] = Field(default_factory=list)
+    sells: list[str] = Field(default_factory=list)
+    aliases: list[str] = Field(default_factory=list)
+    depth: int = 3
+    canon_lock: bool = False
+
+
+class ItemDef(BaseModel):
+    id: str
+    name: str
+    display_name: str
+    type: str = "junk"
+    subtype: str = ""
+    description: str = ""
+    consume_text: str = ""
+    weight: float = 0.0
+    value: int = 0
+    legality: str = "legal"
+    rarity: str = "common"
+    stackable: bool = False
+    consumed_on_use: bool = False
+    tradable: bool = True
+    outfit_tag: str | None = None
+    on_consume: dict[str, float] = Field(default_factory=dict)   # дельты со знаком
+    aliases: list[str] = Field(default_factory=list)
+
+
+class Registry:
+    """ Closed world: существует только то, что здесь лежит. """
+
+    def __init__(
+        self,
+        locations: dict[str, LocationDef],
+        characters: dict[str, CharacterDef],
+        items: dict[str, ItemDef],
+    ) -> None:
+        self.locations = locations
+        self.characters = characters
+        self.items = items
+        self._aliases: dict[str, str] = {}
+        for group in (locations, characters, items):
+            for entity_id, entity in group.items():
+                self._aliases[entity_id.lower()] = entity_id
+                self._aliases[entity.name.lower()] = entity_id
+                self._aliases[entity.display_name.lower()] = entity_id
+                for alias in entity.aliases:
+                    self._aliases[alias.lower()] = entity_id
+
+    def resolve(self, ref: str) -> str | None:
+        """Строка игрока/парсера → канонический ID или None."""
+        return self._aliases.get(ref.strip().lower())
+
+    def location(self, ref: str) -> LocationDef | None:
+        rid = self.resolve(ref)
+        return self.locations.get(rid) if rid else None
+
+    def character(self, ref: str) -> CharacterDef | None:
+        rid = self.resolve(ref)
+        return self.characters.get(rid) if rid else None
+
+    def item(self, ref: str) -> ItemDef | None:
+        rid = self.resolve(ref)
+        return self.items.get(rid) if rid else None
+
+    def exits_from(self, location_id: str) -> list[ExitDef]:
+        loc = self.locations.get(location_id)
+        return list(loc.exits) if loc else []

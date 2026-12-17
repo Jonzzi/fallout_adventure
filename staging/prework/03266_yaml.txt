@@ -1,0 +1,9 @@
+WeaponStats:
+  damage: int
+  damage_type: enum    # ballistic | energy | melee | explosive
+  range: int           # дальность в метрах
+  accuracy: int        # бонус к проверкам
+  ammo_type: str       # "10mm", ".38", "fusion_cell"
+  ammo_capacity: int
+  fire_rate: int       # выстрелов за действие
+  is_two_handed: bool

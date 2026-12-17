@@ -1,0 +1,10 @@
+{
+  dice: [d1, d2],
+  attribute: int,
+  skill_rank: int,
+  modifiers: [str],
+  total: int,
+  DC: int,
+  degree: "critical_success" | "success" | "complication" | "failure" | "critical_failure",
+  successes: int
+}

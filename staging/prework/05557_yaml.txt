@@ -1,0 +1,12 @@
+event_context:
+  active_events:
+    - event_id: event_crowd_gathering
+      description: "у главных ворот собирается толпа, слышны крики"
+  
+  recent_changes:  # последние N событий из event_log
+    - "10 минут назад: охранник прогнал бродягу"
+    - "час назад: Артуро продал кому-то дробовик"
+  
+  quest_relevant:  # если есть активные квесты в этой локации
+    - quest_id: quest_missing_girl
+      hint: "Тэбби должна быть у стойки бара, но её не видно"

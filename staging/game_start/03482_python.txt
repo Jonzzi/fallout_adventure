@@ -1,0 +1,5 @@
+piper.last_social_at = clock.moment            # просыпается рядом с Нат
+...
+log = log or EventLog(session_id,
+                      settings["logging"]["session_file"],
+                      write_through=bool(settings["logging"]["jsonl"]))

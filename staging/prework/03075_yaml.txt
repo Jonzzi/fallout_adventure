@@ -1,0 +1,8 @@
+Container:
+  id: str
+  name: str            # "Ящик стола", "Шкаф", "Сейф"
+  location_id: str
+  is_locked: bool
+  lock_difficulty: int | null  # DC для взлома
+  contents: [item_id]
+  max_weight: int | null

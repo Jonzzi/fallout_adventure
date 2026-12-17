@@ -1,0 +1,11 @@
+class GameEvent:
+    """Базовое событие в мире."""
+    timestamp: GameTime
+    type: str
+    data: Dict[str, Any]
+    source: str  # Кто инициировал: игрок, НПС, система
+
+# Примеры
+class ItemTaken(GameEvent): ...
+class RelationChanged(GameEvent): ...
+class QuestStageChanged(GameEvent): ...

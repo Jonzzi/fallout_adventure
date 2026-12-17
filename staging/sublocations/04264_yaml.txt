@@ -1,0 +1,223 @@
+  # ============================================================
+  # РЫНОК ДАЙМОНД-СИТИ (открытая площадь)
+  # ============================================================
+  - id: base_dc:loc_market_square
+    name: market_square
+    display_name: "Рынок Даймонд-сити"
+    description: |
+      Открытая площадь на бывшем поле стадиона — сердце и желудок города.
+      Прилавки стоят рядами под полосатыми навесами: паровой стенд Такахаси
+      с фонариками и занавеской с иероглифом, водоразборная точка Шена с
+      баком и кружками, доска объявлений, облепленная листовками, ящики Нат
+      с «Общественными событиями», овощной прилавок с бракованной морковью.
+      За спинами — зелёная стена с выцветшей надписью «Великий зелёный
+      самоцвет» и тёмные ярусы трибун с мачтами прожекторов. Пахнет лапшой,
+      брамином, мокрой пылью и крышками. Днём здесь кричат, торгуются и
+      сплетничают; ночью остаются лампы, конусы света с мачт и пустые ящики.
+    type: exterior
+    parent_location: null
+    canon_lock: true
+    is_discoverable: true
+    tags: [market, exterior, hub, lower, canon, trade, social]
+
+    size: large
+    lighting:
+      natural: true
+      artificial: true
+      dark_at_night: false   # мачты прожекторов и лампы прилавков держат свет
+    access:
+      locked: false
+      guarded: true          # патруль охраны, Ампир у ворот рядом
+      faction_required: null
+    seasonal_effects:
+      winter: "Снег между ящиками, жаровни у прилавков, очередь за водой короче — вода мёрзнет; Великая зима полощет площадь ветром"
+      summer: "Пыль и мухи, навесы спасают, у водной точки толпа, брамин Полли орёт громче торговцев"
+      autumn: "Дождь гонит всех под навесы, лужи у доски объявлений, газеты Нат промокают"
+      spring: "Грязь и лужи, запах зелени из теплицы, первые очереди за рассадой"
+    ambient: "Выкрики торговцев, стук крышек, мычание брамина, шипение пара у Такахаси, далёкий гул трибун"
+
+    npcs_present:
+      - npc_id: base_dc:npc_takahashi
+        schedule: "06:00-22:00"
+        notes: "За паровым стендом; говорит только по-японски"
+      - npc_id: base_dc:npc_shen_kawolski
+        schedule: "07:00-19:00"
+        notes: "У водной точки; продаёт очищенную воду кружками"
+      - npc_id: base_dc:npc_nat_wright
+        schedule: "08:00-18:00"
+        notes: "У ящиков с газетой; днём кричит заголовки"
+      - npc_id: base_dc:npc_sheffield
+        schedule: "09:00-21:00"
+        notes: "У доски объявлений, просит крышку или ядер-колу"
+      - npc_id: base_dc:npc_mabel_granger
+        schedule: "06:00-14:00"
+        notes: "Метёт площадь; её кучи мусора — источник улик"
+      - npc_id: base_dc:npc_walter_hayes
+        schedule: "10:00-22:00"
+        notes: "Патруль рынка, гвоздёвая бита на плече"
+      - npc_id: base_dc:npc_robeye
+        schedule: "08:00-20:00"
+        notes: "Глаз-робот висит над площадью, бубнит объявления мэрии"
+      - npc_id: base_dc:npc_citizen_crowd
+        schedule: "08:00-20:00"
+        notes: "Толпа как фоновый оверлей; ночью исчезает"
+
+    containers:
+      - id: market_crates
+        name: "Ящики за прилавками"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_stale_vegetables
+          - item_id: base_dc:item_tin_can
+          - item_id: base_dc:item_straw_bundle
+        max_weight: 60
+
+      - id: shen_water_tank
+        name: "Бак водной точки"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_clean_water
+        max_weight: 200
+
+      - id: takahashi_cart_box
+        name: "Ящик под стендом Такахаси"
+        is_locked: true
+        lock_difficulty: 12
+        contents:
+          - item_id: base_dc:item_noodle_portion
+          - item_id: base_dc:item_caps_25
+        max_weight: 20
+
+      - id: market_trash_piles
+        name: "Кучи мусора за прилавками"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_torn_letter
+          - item_id: base_dc:item_bottle_caps_loose
+          - item_id: base_dc:item_broken_type_piece
+        max_weight: 30
+
+    items_present:
+      - item_id: base_dc:item_bulletin_board
+        notes: "Доска объявлений: осмотр = чтение листовок (улики)"
+      - item_id: base_dc:item_newspaper_stack_nat
+        notes: "Стопка свежих номеров у ящиков Нат"
+      - item_id: base_dc:item_crate_stack
+        notes: "Не переносится: тара площади"
+      - item_id: base_dc:item_water_tank
+        notes: "Не переносится: бак Шена"
+
+    exits:
+      - destination: base_dc:loc_main_gate
+        travel_time: short
+        description: "Через площадь к главным воротам"
+      - destination: base_dc:loc_publick_occurrences
+        travel_time: instant
+        description: "Первое здание справа от входа на рынок"
+      - destination: base_dc:loc_dugout_inn
+        travel_time: short
+        description: "К «Скамье запасных»"
+      - destination: base_dc:loc_valentine_agency
+        travel_time: instant
+        description: "Контора Валентайна у края площади"
+      - destination: base_dc:loc_commonwealth_weaponry
+        travel_time: instant
+        description: "Лавка Артуро"
+      - destination: base_dc:loc_mega_surgery
+        travel_time: instant
+        description: "«Мега-хирургия»"
+      - destination: base_dc:loc_fallons_basement
+        travel_time: instant
+        description: "Спуск в «Подвал Фэллон»"
+      - destination: base_dc:loc_seventh_inning
+        travel_time: short
+        description: "Тупиком под трибунами к «Седьмому иннингу»"
+
+    secrets:
+      - id: smuggler_cache
+        description: "Ночью за мясным складом Полли оставляют контрабандный ящик для Добрососедства"
+        discovery: "DC 16 Investigation ночью или наводка от Тэбби"
+        importance: 4
+      - id: mabel_trash
+        description: "В кучах за прилавками — оборванные письма, чеки и «детали», которые Мэбл ещё не увезла"
+        discovery: "Осмотр market_trash_piles; Мэбл подскажет при trust > 10"
+        importance: 3
+      - id: board_censor
+        description: "Кто-то по ночам срывает с доски неугодные мэрии объявления — и оставляет след сажи"
+        discovery: "DC 14 Perception у доски ранним утром"
+        importance: 3
+
+    clues:
+      - id: clue_price_notices
+        description: "Объявления о ценах на еду у всех караванщиков — слово в слово"
+        leads_to: "quest_caravan_price_fixing"
+      - id: clue_missing_poster
+        description: "Листовка о пропавшей девушке, поверх неё — казённая бумага мэрии"
+        leads_to: "quest_missing_girl"
+      - id: clue_torn_letter
+        description: "Обрывок письма с печатью подрядчика Стены"
+        leads_to: "quest_rotten_scrap"
+
+    mentions:
+      - base_dc:loc_bunker_hill
+      - base_dc:loc_goodneighbor
+      - base_dc:loc_wall_patrol
+      - base_dc:loc_upper_stands_hall
+
+    svg_spec:
+      mode: flat_panorama          # экстерьер: плоская схема, без точки схода
+      style: "нуар, line art, плоские полосы: небо / трибуны+стена / прилавки / земля"
+      palette:
+        sky: "#a8b4a0"
+        stands: "#3f5c2c"
+        wall: "#6b7553"
+        wood: "#6a4a2a"
+        awning_red: "#a83232"
+        awning_green: "#2a5a3a"
+        paper: "#f0e8c8"
+        steel: "#7a8a82"
+        light: "#e8c84a"
+        shadow: "#1a1a1a"
+      composition:
+        bands:
+          - "небо 0..175: дымка, мачты прожекторов"
+          - "трибуны+стена 175..305: ярусы, силуэты хижин, выцветшая надпись"
+          - "прилавки 300..470: Такахаси, вода, доска, газета Нат, овощи"
+          - "земля 470..600: ящики, бочка, лужи, солома"
+        focal_points:
+          - "Паровой стенд Такахаси с фонариками и занавеской"
+          - "Доска объявлений с листовками (интерактив: читать)"
+          - "Ящики Нат с газетой"
+          - "Надпись «Великий зелёный самоцвет» на стене"
+        atmosphere: "шумная площадь днём; конусы прожекторов и лампы — ночью"
+      optional_overlays:
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_takahashi
+          position: "за стендом, средняя полоса"
+          condition: "06:00-22:00"
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_nat_wright
+          position: "у ящиков с газетой"
+          condition: "08:00-18:00"
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_sheffield
+          position: "у доски объявлений"
+          condition: "09:00-21:00"
+        - type: "crowd"
+          position: "передняя полоса, 3-5 силуэтов"
+          condition: "08:00-20:00"
+        - type: "time_of_day"
+          variants:
+            day: "дымка, пар у стенда, толпа"
+            night: "nightRect + nightLights: конусы прожекторов, лампы прилавков, площадь пуста"
+
+    canon_notes: "Рынок — сердце города до 2287; Такахаси торгует с 2272; Нат продаёт газету на площади"
+    related_quests:
+      - base_dc:quest_caravan_price_fixing
+      - base_dc:quest_missing_girl
+      - base_dc:quest_rotten_scrap
+    related_articles:
+      - "Заметки о ценах, очередях и том, кого не пускают к водной точке"

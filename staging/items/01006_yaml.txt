@@ -1,0 +1,21 @@
+item_id: "base_dc:item_notepad_half_full"
+type: "tool"
+subtype: "journalism"
+name: "Наполовину заполненный блокнот"
+description: |
+  Потрёпанный блокнот Пайпер. Половина страниц исписана заметками,
+  именами, вопросами. На обложке — нарисованная спираль (память об отце).
+weight: 0.3
+value: 0                                  # Не продаётся — сюжетный якорь
+legality: "legal"
+rarity: "unique"
+tags:
+  - "journalism"
+  - "indestructible"
+  - "quest_core"
+consumed_on_use: false
+owner: "base_dc:npc_piper"
+narrative_hook: |
+  Стартовый предмет, нельзя выбросить/продать.
+  Используется для записи улик, цитат NPC, собственных мыслей.
+  В критические моменты листание блокнота даёт +5 Стержня (воспоминание о миссии).

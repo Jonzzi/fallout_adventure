@@ -1,0 +1,48 @@
+WorldState:
+  # Мета
+  version: str         # версия схемы для миграций
+  save_id: str
+  created_at: GameTime
+  last_saved: GameTime
+  
+  # Время
+  game_time: GameTime
+  
+  # Пайпер
+  piper: PiperState
+  needs: Needs
+  core_strength: CoreStrength
+  
+  # Текущая локация
+  current_location: location_id
+  
+  # НПС и их состояния
+  npcs: {npc_id: NPCState}
+  
+  # Отношения
+  relations: {npc_id: RelationLedger}
+  
+  # Репутация фракций
+  faction_reputation: {faction_id: FactionReputation}
+  
+  # Квесты
+  quests: {quest_id: QuestState}
+  
+  # Флаги мира
+  world_flags: [str]
+  
+  # Диалоги
+  dialogue_history: [DialogueEntry]
+  dialogue_summaries: {npc_id: DialogueSummary}
+  
+  # Статьи
+  published_articles: [Article]
+  
+  # События
+  occurred_events: [event_id]
+  
+  # Смерть/выгорание
+  game_over:
+    is_over: bool
+    reason: str | null   # "physical_death" | "burnout" | null
+    epilogue: str | null

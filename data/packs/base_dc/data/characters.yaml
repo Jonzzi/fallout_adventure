@@ -1,0 +1,88 @@
+# Карточки активного среза. Расписание — единственный источник присутствия.
+- id: base_dc:npc_nat_wright
+  full_name: "Натали Райт"
+  display_name: "Нат"
+  role: "младшая сестра, разносчица газет"
+  age: 12
+  description: "Двенадцатилетняя разносчица газет, младшая сестра Пайпер. Быстрая, цепкая и не любит, когда её считают маленькой."
+  persona: personas/nat_wright.yaml
+  aliases: ["Нат", "Натали", "Натали Райт", "nat"]
+  sells: []
+  canon_lock: true
+  schedule:
+    - { start: "00:00", end: "09:00", location: base_dc:loc_publick_occurrences, activity: "дома, собирает газеты" }
+    - { start: "09:00", end: "18:00", location: base_dc:loc_market_square, activity: "продаёт газету на площади" }
+    - { start: "18:00", end: "24:00", location: base_dc:loc_publick_occurrences, activity: "дома, ужин" }
+
+- id: base_dc:npc_takahashi
+  full_name: "Такахаси"
+  display_name: "Такахаси"
+  role: "повар-протектрон"
+  age: null
+  age_note: "довоенный протектрон; возраст не применим"
+  description: "Довоенный протектрон-повар. Готовит лапшу и говорит почти только «Nani?!»."
+  persona: personas/takahashi.yaml
+  aliases: ["Такахаси", "робот", "повар", "takahashi"]
+  sells: ["base_dc:item_food_noodles_takashi"]
+  canon_lock: true
+  schedule:
+    - { start: "00:00", end: "06:00", location: null, activity: "отключён до открытия" }
+    - { start: "06:00", end: "24:00", location: base_dc:loc_takahashi_noodles, activity: "за стойкой, готовит лапшу" }
+
+- id: base_dc:npc_vadim_bobrov
+  full_name: "Вадим Бобров"
+  display_name: "Вадим"
+  role: "хозяин «Скамьи запасных»"
+  age: 35
+  description: "Хозяин «Скамьи запасных», шоумен и делец. Громкий, обаятельный, считает каждую крышку."
+  persona: personas/vadim_bobrov.yaml
+  aliases: ["Вадим", "Бобровски", "Вадим Бобров", "vadim", "bobrovsky"]
+  sells: ["base_dc:item_drink_beer_dugout"]
+  canon_lock: true
+  schedule:
+    - { start: "00:00", end: "08:00", location: null, activity: "спит" }
+    - { start: "08:00", end: "24:00", location: base_dc:loc_dugout_inn, activity: "за стойкой бара" }
+
+- id: base_dc:npc_yefim_bobrov
+  full_name: "Ефим Бобров"
+  display_name: "Ефим"
+  role: "соуправляющий «Скамьи запасных»"
+  age: 32
+  description: "Тихий брат Вадима и соуправляющий бара. Держит финансы и нервничает из-за схем."
+  persona: personas/yefim_bobrov.yaml
+  aliases: ["Ефим", "Ефим Бобров", "yefim"]
+  sells: []
+  canon_lock: true
+  schedule:
+    - { start: "00:00", end: "16:00", location: null, activity: "дела и подсобка" }
+    - { start: "16:00", end: "24:00", location: base_dc:loc_dugout_inn, activity: "в зале и у кассы" }
+
+- id: base_dc:npc_scarlett
+  full_name: "Скарлетт"
+  display_name: "Скарлетт"
+  role: "официантка"
+  age: 25
+  description: "Официантка «Скамьи запасных». Усталая, наблюдательная, держит дистанцию."
+  persona: personas/scarlett.yaml
+  aliases: ["Скарлетт", "scarlett"]
+  sells: []
+  canon_lock: true
+  schedule:
+    - { start: "00:00", end: "02:00", location: base_dc:loc_dugout_inn, activity: "закрывает смену" }
+    - { start: "02:00", end: "18:00", location: null, activity: "отдыхает" }
+    - { start: "18:00", end: "24:00", location: base_dc:loc_dugout_inn, activity: "носит кружки между столиками" }
+
+- id: base_dc:npc_travis_miles
+  full_name: "Трэвис Майлз"
+  display_name: "Трэвис"
+  role: "радиоведущий"
+  age: 28
+  description: "Радиоведущий Радио Даймонд-сити. В эфире бодр, в жизни неуверен."
+  persona: personas/travis_miles.yaml
+  aliases: ["Трэвис", "Трэвис Майлз", "travis", "travis miles"]
+  sells: []
+  canon_lock: true
+  schedule:
+    - { start: "00:00", end: "18:00", location: null, activity: "радиостанция и город" }
+    - { start: "18:00", end: "22:00", location: base_dc:loc_dugout_inn, activity: "у стойки, неуверенно" }
+    - { start: "22:00", end: "24:00", location: null, activity: "ушёл" }

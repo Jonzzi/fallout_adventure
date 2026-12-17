@@ -1,0 +1,8 @@
+StatusEffect:
+  id: str
+  name: str
+  type: enum  # poisoned | irradiated | broken_limb | sick | addicted | bleeding
+  severity: int  # 1-3
+  duration_minutes: int  # -1 если постоянно
+  applied_at: GameTime
+  source: str  # что вызвало

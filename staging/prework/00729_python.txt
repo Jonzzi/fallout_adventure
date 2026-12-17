@@ -1,0 +1,2 @@
+svg = template.render(state=state, registry=registry)
+png = render(svg, width=1024)   # cairosvg или resvg

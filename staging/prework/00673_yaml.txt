@@ -1,0 +1,19 @@
+id: quest_missing_girl
+stages:
+  hook:
+    text_key: q_missing_hook
+    choices:
+      - id: ask_vivien
+        next: investigate
+      - id: refuse
+        next: closed
+  investigate:
+    requires: {clue: clue_debt_note}
+    on_enter: {add_clue: clue_marowski_link}
+    choices:
+      - id: pay_debt
+        effects: {caps: -300, rep_marowski: +1}
+        next: resolved_paid
+      - id: leverage_ledger
+        effects: {flag: ledger_used, rep_marowski: -2}
+        next: resolved_leverage

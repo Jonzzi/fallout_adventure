@@ -1,0 +1,22 @@
+packs/base_dc/
+  manifest.yaml            # метаданные пака
+  data/
+    locations.yaml         # локации
+    characters.yaml        # НПС
+    quests.yaml            # квесты (state-machine)
+    items.yaml             # предметы
+    factions.yaml          # фракции, репутация
+    events.yaml            # события/триггеры по времени/сезону
+    dialogues/             # реплики НПС (по файлу на НПС)
+      piper.yaml
+      nat.yaml
+      vivien.yaml
+      ...
+    articles_templates.yaml  # шаблоны статей
+  assets/
+    svg/
+      locations/           # карта, локации
+      portraits/           # портреты НПС
+      newspaper/           # шаблон первой полосы
+    fonts/                 # опционально
+  hooks.py                 # опционально (для нестандартной логики)

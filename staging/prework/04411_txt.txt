@@ -1,0 +1,4 @@
+LOG_LEVEL=DEBUG    # всё (для разработки)
+LOG_LEVEL=INFO     # основные события (для продакшена)
+LOG_LEVEL=WARNING  # только предупреждения
+LOG_LEVEL=ERROR    # только ошибки

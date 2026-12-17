@@ -1,0 +1,17 @@
+economy:
+  start_caps: 200            # стартовый запас; при сломанном станке даёт ~5 дней окна
+  issue_period_days: 7
+  daily:
+    piper_physiology_min: 18
+    nat_physiology_min: 14
+    nat_upkeep: 6            # одежда/школа/быт, амортизировано
+    morale_target: 9         # дискреционно, из запаса
+  per_issue:
+    circulation: 260
+    net_per_copy: 1          # розница 2, Пайпер получает 1
+    subscribers: 50
+    sub_price: 5
+    ad_slots: 4
+    ad_price: 30
+    consumables: 120         # краска/бумага/литеры на номер
+    maintenance: 30          # амортизация ремонта

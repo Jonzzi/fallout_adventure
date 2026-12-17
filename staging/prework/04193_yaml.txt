@@ -1,0 +1,34 @@
+quest_piper_repair:
+  stages:
+    hook:
+      description: "Печатный станок сломался. Нужно найти деньги и мастера."
+      choices:
+        - "Начать поиски"
+    
+    find_money:
+      description: "Как добыть деньги?"
+      choices:
+        - "Честная работа" → stage: honest_work
+        - "Пойти к мэру" → stage: mayor_deal
+        - "Подполье" → stage: underground
+        - "Бартер" → stage: barter
+    
+    find_mechanic:
+      description: "Кто отремонтирует станок?"
+      choices:
+        - "Артуро (500 крышек)" → stage: mechanic_arturo
+        - "Рыночный мастер (300 крышек)" → stage: mechanic_market
+        - "Добрососедство (200 крышек)" → stage: mechanic_goodneighbor
+        - "Подпольный мастер (100 крышек)" → stage: mechanic_underground
+    
+    repair:
+      description: "Ремонт завершён."
+      on_enter:
+        - update_core_strength: {delta: depends_on_path}
+        - update_reputation: {faction: depends_on_path, delta: depends_on_path}
+        - update_relations: {npc: nat, delta: depends_on_path}
+      choices:
+        - "Продолжить работу" → stage: completed
+    
+    completed:
+      is_final: true

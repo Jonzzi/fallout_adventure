@@ -1,0 +1,49 @@
+Location:
+  id: str              # namespace:loc_id
+  name: str
+  display_name: str
+  description: str
+  
+  # Тип и район
+  type: enum           # settlement | interior | exterior | landmark
+  district: str        # diamond_city | goodneighbor | bunker_hill | ...
+  parent_location: str | null  # для вложенных локаций
+  
+  # Граф перемещений
+  connections: [location_id]  # куда можно попасть отсюда
+  
+  # Освещение и сезон
+  lighting:
+    dark_at_night: bool
+    indoor: bool
+    has_artificial_light: bool
+  seasonal_effects:
+    winter: str  # описание изменений
+    summer: str
+    autumn: str
+    spring: str
+  
+  # НПС и предметы
+  npcs_present: [npc_id]       # кто здесь сейчас (расписание)
+  items_present: [item_id]     # предметы, доступные для взятия
+  containers: [container]      # контейнеры (ящики, шкафы)
+  
+  # Безопасность
+  faction_control: faction_id | null
+  danger_level: int    # 0-10
+  
+  # Карта
+  map_node:
+    x: float           # 0.0-1.0
+    y: float           # 0.0-1.0
+  
+  # Упоминания (для разговоров без перемещений)
+  mentions: [location_id]  # локации, которые можно упоминать
+  
+  # Флаги
+  is_visited: bool
+  discovered_at: GameTime | null
+  
+  # Canon lock
+  canon_lock: bool
+  canon_notes: str | null

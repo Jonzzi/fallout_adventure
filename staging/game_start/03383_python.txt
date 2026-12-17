@@ -1,0 +1,10 @@
+class EngineResponse(BaseModel):
+    ok: bool
+    action: str
+    narrative: str
+    diff: dict[str, Change] = Field(default_factory=dict)
+    events: list[GameEvent] = Field(default_factory=list)
+    hints: list[str] = Field(default_factory=list)
+    error: ErrorInfo | None = None
+    terminal: bool = False                      # сессия завершена
+    game_over: GameOverState | None = None      # явный факт конца, не из diff

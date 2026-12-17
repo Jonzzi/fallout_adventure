@@ -1,0 +1,7 @@
+Secret:
+  id: str
+  description: str
+  known_by: [npc_id]       # кто знает
+  revealed_to_piper: bool
+  revealed_at: GameTime | null
+  importance: int          # 1-5, насколько важен для сюжета

@@ -1,0 +1,6 @@
+ввод → Parser-агент → intent(JSON)
+     → Engine: валидация против state + правил
+        ├─ невалидно → отказ/уточнение (заземлённо)
+        └─ валидно → атомарная мутация + event log
+     → Narrator/Dialogue-агент (grounding = state diff + RAG)
+     → pygame render

@@ -1,0 +1,195 @@
+# Район: Низ (Lower / Field) — рынок и простой народ
+# Файл содержит все сублокации района "Низ"
+
+district: lower
+district_display_name: "Низ (бывшее поле стадиона)"
+district_description: |
+  Бывшее игровое поле стадиона «Фенуэй Парк», теперь — сердце Даймонд-сити.
+  Здесь рынок, школа, церковь, бары и редакция Пайпер. Шумно, тесно,
+  пахнет едой, краской и людьми. Олигархи с Верхних трибун называют
+  этот район «Низ» с пренебрежением, но именно здесь бьётся пульс города.
+
+locations:
+
+  # ============================================================
+  # РЕДАКЦИЯ «ОБЩЕСТВЕННЫЕ СОБЫТИЯ»
+  # ============================================================
+  - id: base_dc:loc_publick_occurrences
+    name: publick_occurrences
+    display_name: "Редакция «Общественные события»"
+    description: |
+      Двухэтажное здание справа от входа на рынок, выкрашенное в 
+      фирменный зелёный цвет Даймонд-сити. Над дверью — вывеска 
+      «Publick Occurrences» с отсылкой к первой американской газете 
+      XVII века. Первый этаж: печатный станок (громоздкий, лязгающий), 
+      диван для посетителей, закуток Нат за шлакоблочной стенкой с 
+      коробками газет. Второй этаж: жилая комната Пайпер — кровать, 
+      стол с пишущей машинкой, терминал для статей, стопки бумаг.
+      Пахнет типографской краской, бумагой и крепким кофе (когда он есть).
+    type: building
+    parent_location: null
+    canon_lock: true
+    is_discoverable: true
+    tags: [piper_home, newspaper, investigation, canon, interior, hub]
+    
+    # Физика и атмосфера
+    size: medium
+    lighting:
+      natural: true
+      artificial: true
+      dark_at_night: false  # Пайпер часто работает ночью
+    access:
+      locked: false
+      guarded: false
+      faction_required: null
+    seasonal_effects:
+      winter: "Холодно на втором этаже, печка-буржуйка в углу раскалена, окна запотели"
+      summer: "Духота, окна открыты, шум рынка мешает сосредоточиться"
+      autumn: "Дождь барабанит по жестяной крыше, уютно и меланхолично"
+      spring: "Свежий воздух, запах зелени с рынка"
+    ambient: "Стук печатного станка, шорох бумаги, далёкие голоса с рынка, скрип половиц"
+    
+    # Игровые объекты
+    npcs_present:
+      - npc_id: base_dc:npc_piper_wright
+        schedule: "always"  # живёт здесь
+        notes: "Днём работает, ночью спит или пишет"
+      - npc_id: base_dc:npc_nat_wright
+        schedule: "06:00-22:00"
+        notes: "Помогает с газетой, продаёт на площади днём"
+    
+    containers:
+      - id: piper_desk
+        name: "Письменный стол Пайпер"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_typewriter
+          - item_id: base_dc:item_notebook_half_full
+          - item_id: base_dc:item_pen
+          - item_id: base_dc:item_coffee_cold  # почти всегда есть
+        max_weight: 20
+      
+      - id: piper_bed
+        name: "Тумбочка у кровати"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_10mm_pistol
+          - item_id: base_dc:item_caps_50
+          - item_id: base_dc:item_father_photo
+        max_weight: 10
+      
+      - id: printing_supplies
+        name: "Ящик с типографскими принадлежностями"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_ink_bottle
+          - item_id: base_dc:item_paper_stack
+          - item_id: base_dc:item_spare_type_pieces
+        max_weight: 50
+      
+      - id: nat_corner
+        name: "Коробки в закутке Нат"
+        is_locked: false
+        lock_difficulty: null
+        contents:
+          - item_id: base_dc:item_newspaper_bundle  # много копий
+          - item_id: base_dc:item_chalk
+          - item_id: base_dc:item_child_drawing
+        max_weight: 30
+    
+    items_present:
+      - item_id: base_dc:item_printing_press  # станок (не переносимый)
+        notes: "Если сломан — квест на ремонт"
+      - item_id: base_dc:item_newspaper_stack
+        notes: "Стопка свежих газет для продажи"
+    
+    exits:
+      - destination: base_dc:loc_market_square
+        travel_time: instant
+        description: "Выйти на рынок"
+      - destination: base_dc:loc_main_gate
+        travel_time: short  # 3 минуты
+        description: "Пройти к главным воротам через рынок"
+      - destination: base_dc:loc_dugout_inn
+        travel_time: short
+        description: "К «Скамье запасных»"
+    
+    # Секреты и зацепки
+    secrets:
+      - id: piper_compromat
+        description: "Пайпер хранит компромат на мэра в скрытом ящике стола"
+        discovery: "DC 15 Perception (Investigation)"
+        importance: 4
+      - id: nat_night_visitor
+        description: "Нат видела, как кто-то подбрасывал записку под дверь ночью"
+        discovery: "Разговор с Нат при высоком trust"
+        importance: 3
+    
+    clues:
+      - id: caravan_conspiracy_draft
+        description: "На столе — черновик статьи о сговоре караванщиков"
+        leads_to: "quest_caravan_price_fixing"
+      - id: institute_trash
+        description: "В мусорной корзине — разорванное письмо с логотипом Института"
+        leads_to: "quest_synth_paranoid"
+    
+    mentions:
+      - base_dc:loc_colonial_taphouse  # виден из окна второго этажа
+      - base_dc:loc_mayor_office        # упоминается в статьях
+      - base_dc:loc_valentine_agency    # Пайпер иногда обращается к Нику
+    
+    # SVG-спецификация для генерации/авторинга
+    svg_spec:
+      style: "нуар, line art, зелёный ДС + тёмные тона"
+      palette:
+        primary: "#2d5016"      # зелёный Даймонд-сити
+        secondary: "#8b4513"    # дерево, старое здание
+        accent: "#d4af37"       # латунь, вывеска
+        shadow: "#1a1a1a"       # тени
+        highlight: "#f5f5dc"    # бумага, свет
+      composition:
+        viewpoint: "фронтальный, лёгкий ракурс снизу"
+        focal_points:
+          - "Вывеска «Publick Occurrences» над дверью"
+          - "Печатный станок через открытую дверь (первый этаж)"
+          - "Окно второго этажа с силуэтом Пайпер за столом"
+          - "Стопка газет у входа"
+        details:
+          - "Зелёная краска облупилась местами"
+          - "Провода и антенна на крыше"
+          - "Фонарь у двери (горит ночью)"
+          - "Коробки с бумагой у стены"
+        atmosphere: "рабочее, живое место, творческий хаос"
+      optional_overlays:
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_piper_wright
+          position: "у окна второго этажа"
+          condition: "если Пайпер дома"
+        - type: "npc_portrait"
+          npc_id: base_dc:npc_nat_wright
+          position: "у входа с газетами"
+          condition: "днём"
+        - type: "time_of_day"
+          variants:
+            day: "яркий свет, рынок виден на фоне"
+            night: "фонарь горит, окно светится"
+    
+    # Канон и флаги
+    canon_notes: "Редакция существует до бана Пайпер в октябре 2287"
+    related_quests:
+      - base_dc:quest_printer_repair
+      - base_dc:quest_caravan_conspiracy
+    related_articles:
+      - "Все статьи Пайпер пишутся здесь"
+
+  # ============================================================
+  # Следующие локации района "Низ"...
+  # ============================================================
+  
+  - id: base_dc:loc_market_square
+    name: market_square
+    display_name: "Рыночная площадь"
+    # ... (остальные поля)

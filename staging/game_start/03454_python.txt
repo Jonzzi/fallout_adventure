@@ -1,0 +1,10 @@
+while remaining > 0 and work.game_over is None:
+    step = min(remaining, MINUTES_PER_DAY - work.clock.minutes_of_day)
+    self._apply_rates(work, step)
+    work.clock = work.clock.advance(step)
+    remaining -= step
+    self._check_end(work, buf)                 # сначала смерть
+    if work.game_over is not None:
+        break                                  # после смерти: ни списаний, ни новых суток
+    if work.clock.minutes_of_day == 0:
+        self._on_new_day(work, buf)
