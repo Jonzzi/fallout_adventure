@@ -290,23 +290,32 @@ def _check_display(report: Report, bundle: ConfigBundle) -> None:
 
 def _check_cairo(report: Report, registry: Registry) -> None:
     try:
-        import cairosvg
+        from ui.render import SceneRenderer
 
-        location = next(iter(registry.locations.values()))
-        path = registry.svg_dir / location.svg
-        png = cairosvg.svg2png(
-            url=str(path),
-            output_width=64,
-            output_height=48,
+        renderer = SceneRenderer(
+            registry.svg_dir,
+            character_svg_dir=registry.character_svg_dir,
         )
-        if not png:
-            raise ValueError("cairosvg вернул пустой PNG")
-        report.add("SVG", "ok", f"cairosvg растеризует {location.svg}")
+        present = tuple(registry.characters.values())
+        for location in registry.locations.values():
+            surface = renderer.render(location, (160, 120), False, present)
+            if surface.get_size() != (160, 120):
+                raise ValueError(
+                    f"{location.svg}: неожиданный размер {surface.get_size()}"
+                )
+            if renderer.last_error is not None:
+                raise ValueError(renderer.last_error)
+        report.add(
+            "SVG",
+            "ok",
+            "сцены и спрайты NPC растеризуются "
+            f"({len(registry.locations)} локаций)",
+        )
     except Exception as exc:  # noqa: BLE001
         report.add(
             "SVG",
             "warn",
-            f"cairosvg недоступен ({_short(exc)}); сцены будут placeholder",
+            f"SVG-сцена недоступна ({_short(exc)}); будет placeholder",
         )
 
 

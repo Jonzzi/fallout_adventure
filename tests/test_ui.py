@@ -274,6 +274,64 @@ def test_renderer_draws_guest_over_scene_at_slot(
     assert guest.get_at((10, 40))[:3] == (0, 255, 0)
 
 
+def test_renderer_broken_fixture_sprite_keeps_scene(
+    registry: Registry, tmp_path: Path
+) -> None:
+    svg_dir, sprite_dir = _write_test_scene_dirs(tmp_path)
+    (svg_dir / "scene.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">'
+        '<g id="scene-back"><rect x="0" y="0" width="800" height="600" fill="#000000"/></g>'
+        '<g id="scene-actors">'
+        '<g id="npc-test" data-sprite="missing.svg" transform="translate(100,100)"/>'
+        "</g>"
+        "</svg>",
+        encoding="utf-8",
+    )
+    fixture = NpcFixtureDef(character=NAT, group="npc-test")
+    location = registry.locations[PUBLICK].model_copy(
+        update={
+            "svg": "scene.svg",
+            "npc_fixtures": (fixture,),
+            "guest_slots": (),
+        }
+    )
+    nat = registry.characters[NAT].model_copy(update={"sprite": "missing.svg"})
+    renderer = SceneRenderer(svg_dir, character_svg_dir=sprite_dir)
+
+    surface = renderer.render(location, (200, 150), False, (nat,))
+    assert renderer.last_error is not None
+    assert "missing.svg" in renderer.last_error
+    # Сцена остаётся видимой: базовый SVG отрисован, а не placeholder.
+    assert surface.get_at((100, 75))[:3] == (0, 0, 0)
+
+
+def test_renderer_missing_fixture_anchor_keeps_scene(
+    registry: Registry, tmp_path: Path
+) -> None:
+    svg_dir, sprite_dir = _write_test_scene_dirs(tmp_path)
+    (svg_dir / "scene.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">'
+        '<g id="scene-back"><rect x="0" y="0" width="800" height="600" fill="#000000"/></g>'
+        "</svg>",
+        encoding="utf-8",
+    )
+    fixture = NpcFixtureDef(character=NAT, group="npc-missing")
+    location = registry.locations[PUBLICK].model_copy(
+        update={
+            "svg": "scene.svg",
+            "npc_fixtures": (fixture,),
+            "guest_slots": (),
+        }
+    )
+    nat = registry.characters[NAT].model_copy(update={"sprite": "test.svg"})
+    renderer = SceneRenderer(svg_dir, character_svg_dir=sprite_dir)
+
+    surface = renderer.render(location, (200, 150), False, (nat,))
+    assert renderer.last_error is not None
+    assert "npc-missing" in renderer.last_error
+    assert surface.get_at((100, 75))[:3] == (0, 0, 0)
+
+
 # ---------------------------------------------------------------------------
 # Приложение
 # ---------------------------------------------------------------------------
@@ -443,7 +501,7 @@ def test_app_history_modal_reads_engine_dialogue_history(
     app.dialogue_log.append(("Локальный", "это не журнал"))
     app.input_text = "черновик"
 
-    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_h))
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F1))
     assert app.show_history
     assert not app.submit("осмотреться")
     app.handle_event(pygame.event.Event(pygame.TEXTINPUT, text="x"))
@@ -481,6 +539,34 @@ def test_app_history_modal_reads_engine_dialogue_history(
     app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
     assert not app.show_history
     assert app.submit_and_wait("осмотреться")
+
+
+def test_app_letters_type_text_instead_of_triggering_hotkeys(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+    app = new_app(registry, bundle, engine)
+
+    # Физическая клавиша H в русской раскладке — это «р». Она должна попадать
+    # в поле ввода, а не открывать «Историю».
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_h))
+    assert not app.show_history
+    app.handle_event(pygame.event.Event(pygame.TEXTINPUT, text="р"))
+    app.handle_event(pygame.event.Event(pygame.TEXTINPUT, text="ынок"))
+    assert app.input_text == "рынок"
+    assert not app.show_history
+
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F1))
+    assert app.show_history
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F1))
+    assert not app.show_history
+
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
+    assert app.paused
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_q))
+    assert not app.exit_requested
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F2))
+    assert app.exit_requested
 
 
 def test_app_status_panel_scrolls_with_wheel(

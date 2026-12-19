@@ -226,7 +226,7 @@ opt-in pytest-маркер `llm`.
   Market/Dugout остаются временным SVG до отзывов плейтеста (`docs/SVG.md`).
 - Пост-плейтест (DEC-20): dialogue `max_tokens: 2048`, `timeout_s: 45`; grounding
   диалога получает `recent_events`/`dialogue_history`; `TurnService` пишет
-  `dialogue` в JSONL; вкладка «История» (`H`) читает события и историю диалогов
+  `dialogue` в JSONL; вкладка «История» (`F1`) читает события и историю диалогов
   через `Engine`; «Разговор» показывает полный прокручиваемый лог.
 - Проверки: `tests/test_stage3_acceptance.py` (офлайн-маршрут, сверка с rules-эталоном,
   негативные пробы), `tests/test_llm_dialogue.py`, `tests/test_presentation.py`,

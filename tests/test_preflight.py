@@ -73,6 +73,18 @@ def test_preflight_reports_ready_without_network() -> None:
     assert "можно запускать" in text
 
 
+def test_preflight_svg_check_renders_scenes_with_sprites() -> None:
+    report = preflight.run_preflight(
+        ROOT,
+        client_factory=HealthyClient,
+        check_display=False,
+        check_cairo=True,
+    )
+    checks = _names(report)
+    assert checks["SVG"].status == "ok"
+    assert "4 локаций" in checks["SVG"].detail
+
+
 def test_preflight_fails_clearly_when_llm_is_down() -> None:
     report = preflight.run_preflight(
         ROOT,

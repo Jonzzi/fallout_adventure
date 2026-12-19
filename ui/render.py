@@ -94,13 +94,24 @@ class SceneRenderer:
         present: tuple[CharacterDef, ...],
     ) -> pygame.Surface:
         self.last_error = None
+        errors: list[str] = []
         try:
-            surface = self._rasterize_with_fixtures(location, size, present)
+            surface = self._rasterize_with_fixtures(
+                location, size, present, errors
+            )
         except Exception as exc:  # битый SVG не должен ронять игру
             path = self.svg_dir / location.svg
-            self.last_error = f"{path}: {exc}"
-            return self._placeholder(location, size)
-        self._draw_guests(surface, location, size, present)
+            errors.append(f"{path}: {exc}")
+            try:
+                # Композиция с резидентами не удалась — показываем базовую сцену.
+                surface = self._rasterize_path(path, size)
+            except Exception as base_exc:
+                errors.append(f"{path}: {base_exc}")
+                self.last_error = "; ".join(errors)
+                return self._placeholder(location, size)
+        self._draw_guests(surface, location, size, present, errors)
+        if errors:
+            self.last_error = "; ".join(errors)
         return surface
 
     def _rasterize_with_fixtures(
@@ -108,6 +119,7 @@ class SceneRenderer:
         location: LocationDef,
         size: tuple[int, int],
         present: tuple[CharacterDef, ...],
+        errors: list[str],
     ) -> pygame.Surface:
         path = self.svg_dir / location.svg
         fixtures = {fixture.group: fixture for fixture in location.npc_fixtures}
@@ -121,13 +133,20 @@ class SceneRenderer:
                 None,
             )
             if group is None:
-                raise ValueError(f"в SVG нет якоря {group_id!r}")
+                errors.append(f"{path}: в SVG нет якоря {group_id!r}")
+                continue
             npc = by_id.get(fixture.character)
             if npc is None or npc.sprite is None:
                 group.set("display", "none")
                 continue
             sprite_path = self.character_svg_dir / npc.sprite
-            sprite_root = ET.parse(sprite_path).getroot()
+            try:
+                sprite_root = ET.parse(sprite_path).getroot()
+            except Exception as exc:
+                # Сломанный спрайт резидента скрывает только его, не всю сцену.
+                errors.append(f"{sprite_path}: {exc}")
+                group.set("display", "none")
+                continue
             group.attrib.pop("display", None)
             for child in list(sprite_root):
                 group.append(child)
@@ -170,6 +189,7 @@ class SceneRenderer:
         location: LocationDef,
         size: tuple[int, int],
         present: tuple[CharacterDef, ...],
+        errors: list[str],
     ) -> None:
         fixture_ids = {fixture.character for fixture in location.npc_fixtures}
         guests = [
@@ -184,6 +204,7 @@ class SceneRenderer:
                 npc.sprite or "",
                 max(1, round(200 * slot.scale * width / 800)),
                 max(1, round(400 * slot.scale * height / 600)),
+                errors,
             )
             if sprite is None:
                 continue
@@ -199,6 +220,7 @@ class SceneRenderer:
         filename: str,
         width: int,
         height: int,
+        errors: list[str],
     ) -> pygame.Surface | None:
         key = (filename, width, height)
         if key in self._sprite_cache:
@@ -217,8 +239,8 @@ class SceneRenderer:
                 raise ValueError("cairosvg вернул пустой PNG")
             surface = self._surface_from_png(png, (width, height))
         except Exception as exc:  # отсутствующий спрайт не роняет сцену
-            self.last_error = f"{path}: {exc}"
-            surface = None
+            errors.append(f"{path}: {exc}")
+            return None
         self._sprite_cache[key] = surface
         return surface
 

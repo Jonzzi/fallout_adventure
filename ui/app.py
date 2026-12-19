@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import queue
+import sys
 import threading
 import time
 
@@ -83,6 +84,7 @@ class App:
             night_color=self.theme.night,
             night_alpha=round(self.night_alpha * 255),
         )
+        self._scene_error: str | None = None
 
         self.layout: Layout = compute_layout(
             screen.get_size(),
@@ -437,7 +439,7 @@ class App:
                 pygame.K_RETURN,
                 pygame.K_KP_ENTER,
                 pygame.K_ESCAPE,
-                pygame.K_q,
+                pygame.K_F2,
             ):
                 self.exit_requested = True
             return
@@ -450,12 +452,16 @@ class App:
                 self._scroll_modal(self._page_step(self.modal_viewport))
             elif event.key == pygame.K_PAGEDOWN:
                 self._scroll_modal(-self._page_step(self.modal_viewport))
-            elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_q):
+            elif event.key in (
+                pygame.K_RETURN,
+                pygame.K_KP_ENTER,
+                pygame.K_F2,
+            ):
                 self.exit_requested = True
             return
 
         if self.show_history:
-            if event.key in (pygame.K_ESCAPE, pygame.K_h):
+            if event.key in (pygame.K_ESCAPE, pygame.K_F1):
                 self.show_history = False
                 self.dirty = True
             elif event.key == pygame.K_PAGEUP:
@@ -470,7 +476,7 @@ class App:
             self.modal_max_scroll = 0
             self.dirty = True
             return
-        if event.key == pygame.K_h and not ctrl:
+        if event.key == pygame.K_F1:
             self.show_history = True
             self._history_to_top = True
             self.history_scroll = 0
@@ -599,6 +605,10 @@ class App:
             state.clock.is_night,
             present,
         )
+        error = self.renderer.last_error
+        if error and error != self._scene_error:
+            print(f"SVG-сцена: {error}", file=sys.stderr)
+        self._scene_error = error
         self.screen.blit(surface, self.layout.scene.topleft)
         pygame.draw.rect(self.screen, self.theme.border, self.layout.scene, width=1)
 
@@ -698,7 +708,7 @@ class App:
 
     def _input_banner(self) -> str | None:
         if self.terminal:
-            return "Сессия окончена. Enter или Esc — закрыть."
+            return "Сессия окончена. Enter, Esc или F2 — закрыть."
         if self.paused:
             return "Пауза. Esc — продолжить."
         if self.worker_busy:
@@ -885,7 +895,7 @@ class App:
             self.fonts.body,
             self.theme.text,
             scroll=self.history_scroll,
-            hint="PgUp/PgDn, колесо — прокрутка · H/Esc — закрыть",
+            hint="PgUp/PgDn, колесо — прокрутка · F1/Esc — закрыть",
             to_top=self._history_to_top,
         )
         self._history_to_top = False
@@ -940,7 +950,7 @@ class App:
 
         text = (
             "Игра остановлена. Игровое время не идёт.\n\n"
-            "Esc — продолжить\nEnter — выйти из игры"
+            "Esc — продолжить\nEnter или F2 — выйти из игры"
         )
         text_rect = pygame.Rect(
             content.x, content.y, content.width, button_y - content.y - 12

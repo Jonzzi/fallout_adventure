@@ -135,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
         app.draw()
         if app.entries[0][0] != "system" or app.entries[1][0] != "scene":
             _fail("стартовая хроника не показывает подсказку и сцену")
+        if app.renderer.last_error is not None:
+            _fail(f"SVG-сцена недоступна на старте: {app.renderer.last_error}")
         print("START OK: подсказка и сцена отрисованы, turn=0")
 
         for command, action, expected_time, speaker_id in ROUTE:
