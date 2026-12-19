@@ -18,7 +18,7 @@ from agents.turn import (
 from engine.config import Settings
 from engine.core import Engine
 from engine.event_log import EventLogError
-from engine.intents import EngineResponse, ErrorInfo
+from engine.intents import EngineResponse, ErrorInfo, TalkIntent
 from engine.state import GameState
 from parser.protocol import CommandParser
 from ui.layout import Layout, clamp_window, compute_layout
@@ -30,6 +30,7 @@ from ui.widgets import (
     draw_button,
     draw_panel,
     draw_text_block,
+    prepare_text,
     wrap_text,
 )
 
@@ -78,6 +79,7 @@ class App:
         self.night_alpha = max(0.0, min(1.0, night_alpha))
         self.renderer = SceneRenderer(
             engine.registry.svg_dir,
+            character_svg_dir=engine.registry.character_svg_dir,
             night_color=self.theme.night,
             night_alpha=round(self.night_alpha * 255),
         )
@@ -96,6 +98,9 @@ class App:
         self.entries.append(("scene", engine.describe_current()))
         self.last_response: EngineResponse | None = None
         self.last_dialogue: tuple[str, str] | None = None
+        self.dialogue_log: list[tuple[str, str]] = []
+        self._pending_talk = False
+        self._pending_talk_narrative = ""
         self.worker_busy = False
         self.worker_phase: str | None = None
         self._worker_results: queue.Queue[tuple[str, object]] = queue.Queue()
@@ -111,6 +116,22 @@ class App:
         self.narrative_viewport = 1
         self._focus_latest = False
         self._first_narrative_draw = True
+        self.dialogue_scroll = 0
+        self.dialogue_max_scroll = 0
+        self.dialogue_viewport = 1
+        self._dialogue_follow = True
+        self.status_scroll = 0
+        self.status_max_scroll = 0
+        self.status_viewport = 1
+        self.modal_scroll = 0
+        self.modal_max_scroll = 0
+        self.modal_viewport = 1
+        self._modal_to_top = False
+        self.show_history = False
+        self._history_to_top = False
+        self.history_scroll = 0
+        self.history_max_scroll = 0
+        self.history_viewport = 1
         self.paused = False
         self.terminal = False
         self.exit_requested = False
@@ -130,6 +151,7 @@ class App:
             not text
             or self.paused
             or self.terminal
+            or self.show_history
             or self.worker_busy
             or self._closed
         ):
@@ -138,6 +160,8 @@ class App:
         self.history_index = None
         self.draft = ""
         self.last_dialogue = None
+        self._pending_talk = False
+        self._pending_talk_narrative = ""
         self.entries.append(("player", f"› {text}"))
         self._start_prepare(text)
         self._after_entry()
@@ -285,6 +309,9 @@ class App:
         if response.terminal:
             self.terminal = True
             self.paused = False
+            self.show_history = False
+            self._modal_to_top = True
+            self.modal_scroll = 0
             if response.game_over is not None:
                 self.entries.append(
                     (
@@ -296,6 +323,18 @@ class App:
             self._dump_final_log()
             self._finish_turn()
             return
+        talk = next(
+            (
+                intent
+                for intent in reversed(plan.intents)
+                if isinstance(intent, TalkIntent)
+            ),
+            None,
+        )
+        if response.ok and talk is not None:
+            self._pending_talk = True
+            self._pending_talk_narrative = response.narrative or ""
+            self.dialogue_log.append(("Вы", plan.text))
         self._start_embellish(plan, response, self.engine.state_copy())
         self._after_entry()
 
@@ -310,9 +349,18 @@ class App:
                     embellishment.speaker or "",
                     embellishment.dialogue,
                 )
+                self.dialogue_log.append(
+                    (embellishment.speaker or "", embellishment.dialogue)
+                )
+                self._pending_talk = False
         self._finish_turn()
 
     def _finish_turn(self) -> None:
+        if self._pending_talk:
+            if self._pending_talk_narrative:
+                self.dialogue_log.append(("", self._pending_talk_narrative))
+            self._pending_talk = False
+            self._pending_talk_narrative = ""
         self.worker_busy = False
         self.worker_phase = None
         self._worker_thread = None
@@ -359,19 +407,38 @@ class App:
         if event.type == pygame.VIDEORESIZE:
             self.resize((event.w, event.h))
             return
+        if event.type == pygame.MOUSEWHEEL:
+            self._handle_wheel(event)
+            return
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             self._handle_click(event.pos)
             return
         if event.type == pygame.TEXTINPUT:
-            if not self.paused and not self.terminal and not self.worker_busy:
+            if (
+                not self.paused
+                and not self.terminal
+                and not self.show_history
+                and not self.worker_busy
+            ):
                 self.input_text = (self.input_text + event.text)[:MAX_INPUT]
                 self.dirty = True
             return
         if event.type != pygame.KEYDOWN:
             return
 
+        mod = int(getattr(event, "mod", 0) or 0)
+        ctrl = bool(mod & pygame.KMOD_CTRL)
         if self.terminal:
-            if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE, pygame.K_q):
+            if event.key == pygame.K_PAGEUP:
+                self._scroll_modal(self._page_step(self.modal_viewport))
+            elif event.key == pygame.K_PAGEDOWN:
+                self._scroll_modal(-self._page_step(self.modal_viewport))
+            elif event.key in (
+                pygame.K_RETURN,
+                pygame.K_KP_ENTER,
+                pygame.K_ESCAPE,
+                pygame.K_q,
+            ):
                 self.exit_requested = True
             return
 
@@ -379,16 +446,43 @@ class App:
             if event.key == pygame.K_ESCAPE:
                 self.paused = False
                 self.dirty = True
+            elif event.key == pygame.K_PAGEUP:
+                self._scroll_modal(self._page_step(self.modal_viewport))
+            elif event.key == pygame.K_PAGEDOWN:
+                self._scroll_modal(-self._page_step(self.modal_viewport))
             elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_q):
                 self.exit_requested = True
             return
 
+        if self.show_history:
+            if event.key in (pygame.K_ESCAPE, pygame.K_h):
+                self.show_history = False
+                self.dirty = True
+            elif event.key == pygame.K_PAGEUP:
+                self._scroll_history(self._page_step(self.history_viewport))
+            elif event.key == pygame.K_PAGEDOWN:
+                self._scroll_history(-self._page_step(self.history_viewport))
+            return
+
         if event.key == pygame.K_ESCAPE:
             self.paused = True
+            self.modal_scroll = 0
+            self.modal_max_scroll = 0
+            self.dirty = True
+            return
+        if event.key == pygame.K_h and not ctrl:
+            self.show_history = True
+            self._history_to_top = True
+            self.history_scroll = 0
+            self.history_max_scroll = 0
             self.dirty = True
             return
         if self.worker_busy:
-            if event.key == pygame.K_PAGEUP:
+            if ctrl and event.key == pygame.K_PAGEUP:
+                self._scroll_dialogue(self._page_step(self.dialogue_viewport))
+            elif ctrl and event.key == pygame.K_PAGEDOWN:
+                self._scroll_dialogue(-self._page_step(self.dialogue_viewport))
+            elif event.key == pygame.K_PAGEUP:
                 self._scroll_page(-1)
             elif event.key == pygame.K_PAGEDOWN:
                 self._scroll_page(1)
@@ -404,18 +498,82 @@ class App:
             self._history_previous()
         elif event.key == pygame.K_DOWN:
             self._history_next()
+        elif ctrl and event.key == pygame.K_PAGEUP:
+            self._scroll_dialogue(self._page_step(self.dialogue_viewport))
+        elif ctrl and event.key == pygame.K_PAGEDOWN:
+            self._scroll_dialogue(-self._page_step(self.dialogue_viewport))
         elif event.key == pygame.K_PAGEUP:
             self._scroll_page(-1)
         elif event.key == pygame.K_PAGEDOWN:
             self._scroll_page(1)
 
-    def _scroll_page(self, direction: int) -> None:
+    def _handle_wheel(self, event: pygame.event.Event) -> None:
+        dy = int(getattr(event, "y", 0) or 0)
+        if not dy:
+            return
+        pos = getattr(event, "pos", None)
+        if pos is None:
+            pos = pygame.mouse.get_pos()
+        direction = 1 if dy > 0 else -1
+        lines = max(1, abs(dy) * 3)
+        if self.show_history and not (self.paused or self.terminal):
+            self._scroll_history(direction * lines)
+            return
+        if self.paused or self.terminal:
+            self._scroll_modal(direction * lines)
+            return
+        if self.layout.dialogue.collidepoint(pos):
+            self._scroll_dialogue(direction * lines)
+        elif self.layout.status.collidepoint(pos):
+            self._scroll_status(direction * lines)
+        elif self.layout.narrative.collidepoint(pos):
+            self._scroll_narrative(-direction * lines)
+
+    @staticmethod
+    def _page_step(viewport: int) -> int:
+        return max(1, viewport - 2)
+
+    def _scroll_narrative(self, delta_lines: int) -> None:
         self._focus_latest = False
-        step = max(1, self.narrative_viewport - 2)
-        if direction < 0:
-            self.first_visible = max(0, self.first_visible - step)
+        self.first_visible = max(
+            0, min(self.max_first, self.first_visible + delta_lines)
+        )
+        self.dirty = True
+
+    def _scroll_page(self, direction: int) -> None:
+        step = self._page_step(self.narrative_viewport)
+        self._scroll_narrative(direction * step)
+
+    def _scroll_dialogue(self, delta_lines: int) -> None:
+        if delta_lines > 0:
+            self._dialogue_follow = False
+            self.dialogue_scroll = min(
+                self.dialogue_max_scroll, self.dialogue_scroll + delta_lines
+            )
         else:
-            self.first_visible = min(self.max_first, self.first_visible + step)
+            self.dialogue_scroll = max(
+                0, self.dialogue_scroll + delta_lines
+            )
+            if self.dialogue_scroll == 0:
+                self._dialogue_follow = True
+        self.dirty = True
+
+    def _scroll_status(self, delta_lines: int) -> None:
+        self.status_scroll = max(
+            0, min(self.status_max_scroll, self.status_scroll + delta_lines)
+        )
+        self.dirty = True
+
+    def _scroll_modal(self, delta_lines: int) -> None:
+        self.modal_scroll = max(
+            0, min(self.modal_max_scroll, self.modal_scroll + delta_lines)
+        )
+        self.dirty = True
+
+    def _scroll_history(self, delta_lines: int) -> None:
+        self.history_scroll = max(
+            0, min(self.history_max_scroll, self.history_scroll + delta_lines)
+        )
         self.dirty = True
 
     def draw(self) -> None:
@@ -427,15 +585,19 @@ class App:
         self._draw_dialogue()
         if self.paused or self.terminal:
             self._draw_modal()
+        elif self.show_history:
+            self._draw_history_modal()
 
     # -------------------------------------------------------------- рисование
     def _draw_scene(self) -> None:
         state = self.engine.state
         location = self.engine.registry.locations[state.player.location]
+        present = self.engine.context().present_npcs
         surface = self.renderer.render(
             location,
             self.layout.scene.size,
             state.clock.is_night,
+            present,
         )
         self.screen.blit(surface, self.layout.scene.topleft)
         pygame.draw.rect(self.screen, self.theme.border, self.layout.scene, width=1)
@@ -578,13 +740,17 @@ class App:
             parts.append("Инвентарь: " + ", ".join(stacks))
         else:
             parts.append("Инвентарь пуст")
-        draw_text_block(
-            self.screen,
+        block, scroll = self._paint_text(
             content,
             "\n".join(parts),
             self.fonts.small,
             self.theme.text,
+            scroll=self.status_scroll,
+            hint="Колесо — прокрутка",
         )
+        self.status_max_scroll = block.max_scroll
+        self.status_viewport = block.viewport
+        self.status_scroll = scroll
 
     def _draw_dialogue(self) -> None:
         content = draw_panel(
@@ -597,25 +763,135 @@ class App:
         context = self.engine.context()
         people = ", ".join(npc.display_name for npc in context.present_npcs) or "никого"
         exits = "\n".join(f"• {exit_def.label}" for exit_def in context.exits) or "нет"
-        text = f"Рядом: {people}\n\nВыходы:\n{exits}"
-        if self.last_dialogue is not None:
-            speaker, line = self.last_dialogue
-            text += f"\n\n{speaker}: {line}" if speaker else f"\n\n{line}"
+        parts = [f"Рядом: {people}", "", "Выходы:", exits]
+        if self.dialogue_log:
+            parts.append("")
+            for speaker, line in self.dialogue_log:
+                parts.append(f"{speaker}: {line}" if speaker else line)
         elif (
             self.last_response is not None
             and self.last_response.ok
             and self.last_response.action == "talk"
             and self.last_response.narrative
         ):
-            text += f"\n\n{self.last_response.narrative}"
-        draw_text_block(
-            self.screen,
+            parts.extend(["", self.last_response.narrative])
+        text = "\n".join(parts)
+        desired = 0 if self._dialogue_follow else self.dialogue_scroll
+        block, scroll = self._paint_text(
             content,
             text,
             self.fonts.small,
             self.theme.text,
+            scroll=desired,
+            hint="Ctrl+PgUp/PgDn, колесо — прокрутка",
             muted_color=self.theme.muted,
         )
+        self.dialogue_max_scroll = block.max_scroll
+        self.dialogue_viewport = block.viewport
+        self.dialogue_scroll = scroll
+        self._dialogue_follow = scroll == 0
+
+    def _history_text(self) -> str:
+        events = self.engine.recent_events()
+        lines = ["НЕДАВНИЕ СОБЫТИЯ ГОРОДА", ""]
+        if events:
+            for event in events:
+                moment = str(event.get("at", "")).replace("T", " ")[:16]
+                location_id = event.get("location")
+                location = (
+                    self.engine.registry.locations.get(location_id)
+                    if location_id
+                    else None
+                )
+                place = f" · {location.display_name}" if location is not None else ""
+                lines.append(f"{moment}{place}")
+                lines.append(f"{event.get('title', '')}. {event.get('summary', '')}")
+                lines.append("")
+        else:
+            lines.extend(["Пока ничего не произошло.", ""])
+        lines.extend(["ДИАЛОГИ", ""])
+        history = self.engine.dialogue_history()
+        if history:
+            for row in history:
+                player_text = str(row.get("player_text") or "").strip()
+                speaker = str(row.get("speaker") or "").strip()
+                text = str(row.get("text") or "").strip()
+                if player_text:
+                    lines.append(f"Вы: {player_text}")
+                if text:
+                    lines.append(f"{speaker}: {text}" if speaker else text)
+                lines.append("")
+        else:
+            lines.append("Вы ещё ни с кем не говорили.")
+        return "\n".join(lines)
+
+    def _paint_text(
+        self,
+        rect: pygame.Rect,
+        text: str,
+        font: pygame.font.Font,
+        color: tuple[int, int, int],
+        *,
+        scroll: int,
+        hint: str | None = None,
+        muted_color: tuple[int, int, int] | None = None,
+        to_top: bool = False,
+    ):
+        hint_font = self.fonts.small
+        body = rect
+        block = prepare_text(text, font, rect.width, rect.height)
+        if hint and block.max_scroll > 0:
+            hint_height = hint_font.get_linesize() + 2
+            body = pygame.Rect(
+                rect.x,
+                rect.y,
+                rect.width,
+                max(1, rect.height - hint_height),
+            )
+            block = prepare_text(text, font, body.width, body.height)
+        if to_top:
+            scroll = block.max_scroll
+        scroll = max(0, min(block.max_scroll, scroll))
+        draw_text_block(
+            self.screen,
+            body,
+            text,
+            font,
+            color,
+            scroll=scroll,
+            muted_color=muted_color,
+        )
+        if hint and block.max_scroll > 0:
+            rendered = hint_font.render(hint, True, self.theme.muted)
+            self.screen.blit(rendered, (rect.x, rect.bottom - rendered.get_height()))
+        return block, scroll
+
+    def _draw_history_modal(self) -> None:
+        overlay = pygame.Surface(self.layout.size, pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 170))
+        self.screen.blit(overlay, (0, 0))
+        self.buttons = {}
+        content = draw_panel(
+            self.screen,
+            self.layout.modal,
+            self.theme,
+            title="История",
+            title_font=self.fonts.display,
+            fill=self.theme.panel_alt,
+        )
+        block, scroll = self._paint_text(
+            content,
+            self._history_text(),
+            self.fonts.body,
+            self.theme.text,
+            scroll=self.history_scroll,
+            hint="PgUp/PgDn, колесо — прокрутка · H/Esc — закрыть",
+            to_top=self._history_to_top,
+        )
+        self._history_to_top = False
+        self.history_max_scroll = block.max_scroll
+        self.history_viewport = block.viewport
+        self.history_scroll = scroll
 
     def _draw_modal(self) -> None:
         overlay = pygame.Surface(self.layout.size, pygame.SRCALPHA)
@@ -640,13 +916,22 @@ class App:
                 else "Сессия закрыта."
             )
             text = f"{epilogue}\n\n{self._final_log_note()}"
-            draw_text_block(
-                self.screen,
-                pygame.Rect(content.x, content.y, content.width, button_y - content.y - 12),
+            text_rect = pygame.Rect(
+                content.x, content.y, content.width, button_y - content.y - 12
+            )
+            block, scroll = self._paint_text(
+                text_rect,
                 text,
                 self.fonts.body,
                 self.theme.text,
+                scroll=self.modal_scroll,
+                hint="PgUp/PgDn, колесо — прокрутка",
+                to_top=self._modal_to_top,
             )
+            self._modal_to_top = False
+            self.modal_max_scroll = block.max_scroll
+            self.modal_viewport = block.viewport
+            self.modal_scroll = scroll
             button = pygame.Rect(0, button_y, 260, button_height)
             button.centerx = self.layout.modal.centerx
             draw_button(self.screen, button, "Закрыть", self.fonts.body, self.theme, focused=True)
@@ -657,13 +942,20 @@ class App:
             "Игра остановлена. Игровое время не идёт.\n\n"
             "Esc — продолжить\nEnter — выйти из игры"
         )
-        draw_text_block(
-            self.screen,
-            pygame.Rect(content.x, content.y, content.width, button_y - content.y - 12),
+        text_rect = pygame.Rect(
+            content.x, content.y, content.width, button_y - content.y - 12
+        )
+        block, scroll = self._paint_text(
+            text_rect,
             text,
             self.fonts.body,
             self.theme.text,
+            scroll=self.modal_scroll,
+            hint="PgUp/PgDn, колесо — прокрутка",
         )
+        self.modal_max_scroll = block.max_scroll
+        self.modal_viewport = block.viewport
+        self.modal_scroll = scroll
         gap = 12
         width = (content.width - gap) // 2
         resume = pygame.Rect(content.x, button_y, width, button_height)

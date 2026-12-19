@@ -107,6 +107,7 @@ def build_cosmetic_agents(
     *,
     use_llm: bool,
     client: OpenAICompatClient | None = None,
+    engine: Engine | None = None,
 ) -> tuple[NarratorAgent | None, DialogueAgent | None]:
     """Собрать нарратора и диалогового агента по флагам `config/llm.yaml`."""
 
@@ -119,7 +120,14 @@ def build_cosmetic_agents(
     if bundle.llm.narrator.enabled:
         narrator = LLMNarrator(client, registry, bundle.rules, bundle.llm)
     if bundle.llm.dialogue.enabled:
-        dialogue = LLMDialogue(client, registry, bundle.rules, bundle.llm)
+        history_provider = engine.dialogue_memory if engine is not None else None
+        dialogue = LLMDialogue(
+            client,
+            registry,
+            bundle.rules,
+            bundle.llm,
+            history_provider=history_provider,
+        )
     return narrator, dialogue
 
 
@@ -410,6 +418,7 @@ def main(argv: list[str] | None = None) -> int:
             registry,
             use_llm=use_llm,
             client=client,
+            engine=engine,
         )
         if args.headless:
             return run_headless(

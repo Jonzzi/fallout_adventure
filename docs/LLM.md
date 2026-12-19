@@ -15,8 +15,8 @@
   `--no-llm` — явный dev/test-режим, не игровой сценарий.
 - Grounding — полный срез активного пака. RAG/embeddings для 4 локаций, 6 NPC и
   8 предметов не нужны; вернёмся к ним на полном паке.
-- Память диалога и ledger отношений не входят в Stage 3. Реплика строится из
-  персоны, текущей сцены и последней команды.
+- Память Stage 3: недавние события мира (`recent_events.yaml`) и последние реплики
+  диалога (`dialogue`-события JSONL). Ledger отношений по-прежнему не входит.
 
 ## 2. Провайдер
 
@@ -67,8 +67,8 @@ dialogue:
   temperature: 0.8
   max_chars: 400
   max_persona_chars: 4000
-  max_tokens: 1024
-  timeout_s: 30
+  max_tokens: 2048
+  timeout_s: 45
 
 narrator:
   enabled: false
@@ -102,6 +102,15 @@ repair/retry для всех агентов.
 Порядок элементов — по ID. В контекст попадают только активные локации, NPC и
 предметы; `id_aliases.yaml` и staging не читаются. Для диалога grounding
 сужается до сцены и собеседника: чужие цены и товары не попадают в промпт.
+Диалоговый grounding дополнительно включает память, прочитанную через
+`Engine.dialogue_memory(npc_id)`:
+
+- `recent_events` — публичные события и приватные, где NPC указан в `known_by`;
+  окно `rules.history.recent_days`, хвост `rules.history.max_events`;
+- `dialogue_history` — последние `rules.history.max_exchanges` записей
+  `dialogue`, опционально по этому NPC; источник — append-only JSONL, не UI-буфер.
+
+Ошибка чтения памяти не ломает реплику: grounding остаётся с пустыми списками.
 
 ## 5. Parser
 
@@ -117,8 +126,11 @@ text
   → Engine
 ```
 
-- `oneOf` по действиям; `enum` для `destination`, `talk.target`, `buy.item`,
+- `oneOf` по действиям; `enum` для `destination`, `talk.target`, `consume.item`,
   `buy.vendor`; `maxItems = macro_max_intents`.
+- `buy.item` — свободная строка: если названного товара нет в `CONTEXT`, парсер
+  сохраняет название игрока, чтобы движок объяснил отказ по текущей
+  локации/торговцу (`item_absent`/`not_for_sale`) и показал ассортимент.
 - Парсер не проверяет расстояние, присутствие, цены и крышки: это делает движок.
   Если игрок называет существующее место/NPC/предмет, интент возвращается даже
   если сейчас действие невозможно.
@@ -138,10 +150,12 @@ text
 ## 6. Dialogue
 
 - Источник персоны — `personas/*.yaml` пака, загруженные в `Registry.personas`.
-- Промпт: персона, канон-локи, текущая сцена, последняя команда игрока.
+- Промпт: персона, канон-локи, текущая сцена, последняя команда игрока, а также
+  `recent_events` и `dialogue_history` из памяти выше.
 - Ответ — JSON `{"reply": "..."}`, 1–4 предложения, лимит `dialogue.max_chars`.
-- Ответ не меняет состояние; при ошибке UI показывает детерминированный текст
-  движка.
+- Ответ не меняет состояние; после успешной реплики `TurnService` вызывает
+  `Engine.record_dialogue()` и пишет `dialogue`-событие в JSONL. При ошибке UI
+  показывает детерминированный текст движка.
 - Канон: Нат 12 лет, любой взрослый/сексуализированный контент запрещён;
   мэр-синт и тайны Института не раскрываются до 2287; Трэвис остаётся
   неуверенным до 2287.
@@ -210,6 +224,10 @@ opt-in pytest-маркер `llm`.
 - P1-полировка: у каждого агента свои `max_tokens`/`timeout_s`; UI показывает
   `diff` строкой «Последствия»; ошибки в UI/headless без машинных кодов;
   Market/Dugout остаются временным SVG до отзывов плейтеста (`docs/SVG.md`).
+- Пост-плейтест (DEC-20): dialogue `max_tokens: 2048`, `timeout_s: 45`; grounding
+  диалога получает `recent_events`/`dialogue_history`; `TurnService` пишет
+  `dialogue` в JSONL; вкладка «История» (`H`) читает события и историю диалогов
+  через `Engine`; «Разговор» показывает полный прокручиваемый лог.
 - Проверки: `tests/test_stage3_acceptance.py` (офлайн-маршрут, сверка с rules-эталоном,
   негативные пробы), `tests/test_llm_dialogue.py`, `tests/test_presentation.py`,
   `tests/test_preflight.py`, `tools/llm_gate.py` и `tools/ui_live_smoke.py`

@@ -170,6 +170,8 @@ def test_location_ids_and_static_fields(locations: list[dict]) -> None:
             "svg",
             "exits",
             "aliases",
+            "npc_fixtures",
+            "guest_slots",
         }
         assert not (set(loc) & LOCATION_FORBIDDEN_KEYS), loc["id"]
         assert loc["type"] in {"interior", "exterior", "room", "stall"}

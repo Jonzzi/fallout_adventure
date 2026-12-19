@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400">
+  <ellipse cx="100" cy="392" rx="52" ry="9" fill="#1a1a1a" opacity="0.22"/>
+  <!-- ноги и ботинки -->
+  <path d="M74,278 L78,360 L94,360 L96,286 Z" fill="#6a4a2a" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M126,278 L122,360 L106,360 L104,286 Z" fill="#5a3e22" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M74,356 L96,356 L98,392 L70,392 Q66,376 74,356 Z" fill="#3a2a1a" stroke="#1a1a1a" stroke-width="2.5"/>
+  <path d="M104,356 L126,356 Q134,376 130,392 L102,392 Z" fill="#3a2a1a" stroke="#1a1a1a" stroke-width="2.5"/>
+  <!-- сумка через плечо -->
+  <path d="M66,168 Q46,220 58,286 L86,280 Q72,226 86,172 Z" fill="#8a4a2b" stroke="#1a1a1a" stroke-width="2.5"/>
+  <rect x="52" y="270" width="40" height="46" rx="4" fill="#a05a35" stroke="#1a1a1a" stroke-width="2.5"/>
+  <path d="M56,286 L88,286" stroke="#1a1a1a" stroke-width="2"/>
+  <!-- платье / пальто -->
+  <path d="M72,162 L128,162 L142,292 L58,292 Z" fill="#6b7553" stroke="#1a1a1a" stroke-width="2.7" stroke-linejoin="round"/>
+  <path d="M82,164 L100,206 L118,164 Z" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="2.2"/>
+  <path d="M100,206 L100,292" stroke="#1a1a1a" stroke-width="2"/>
+  <circle cx="100" cy="230" r="3.5" fill="#e8c84a" stroke="#1a1a1a" stroke-width="1.5"/>
+  <circle cx="100" cy="258" r="3.5" fill="#e8c84a" stroke="#1a1a1a" stroke-width="1.5"/>
+  <!-- руки -->
+  <path d="M72,170 Q50,214 58,258 L78,252 Q72,216 86,180 Z" fill="#7d8962" stroke="#1a1a1a" stroke-width="2.5"/>
+  <circle cx="66" cy="262" r="11" fill="#e0b890" stroke="#1a1a1a" stroke-width="2.2"/>
+  <path d="M128,170 Q150,212 142,252 L122,248 Q128,214 114,180 Z" fill="#7d8962" stroke="#1a1a1a" stroke-width="2.5"/>
+  <circle cx="134" cy="256" r="11" fill="#e0b890" stroke="#1a1a1a" stroke-width="2.2"/>
+  <!-- газета в руке -->
+  <rect x="138" y="224" width="34" height="46" rx="2" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="2.3" transform="rotate(8 155 247)"/>
+  <line x1="146" y1="238" x2="166" y2="241" stroke="#1a1a1a" stroke-width="2" transform="rotate(8 155 247)"/>
+  <line x1="146" y1="248" x2="164" y2="251" stroke="#1a1a1a" stroke-width="1.6" transform="rotate(8 155 247)"/>
+  <line x1="146" y1="258" x2="162" y2="260" stroke="#1a1a1a" stroke-width="1.6" transform="rotate(8 155 247)"/>
+  <!-- голова -->
+  <circle cx="100" cy="126" r="30" fill="#e8c09a" stroke="#1a1a1a" stroke-width="2.8"/>
+  <path d="M72,124 Q68,100 92,94 Q116,88 128,110 Q112,102 96,108 Q82,112 72,124 Z" fill="#6a4a2a" stroke="#1a1a1a" stroke-width="2.4"/>
+  <circle cx="90" cy="128" r="3.4" fill="#1a1a1a"/>
+  <circle cx="111" cy="128" r="3.4" fill="#1a1a1a"/>
+  <path d="M92,141 Q100,148 109,141" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="82" cy="138" r="4" fill="#c98a6a" opacity="0.5"/>
+  <circle cx="119" cy="138" r="4" fill="#c98a6a" opacity="0.5"/>
+  <!-- кепка разносчика -->
+  <path d="M68,112 Q72,80 102,78 Q132,80 134,112 Z" fill="#6b7553" stroke="#1a1a1a" stroke-width="2.7"/>
+  <path d="M132,108 Q166,108 170,118 Q142,124 126,116 Z" fill="#556044" stroke="#1a1a1a" stroke-width="2.5"/>
+  <path d="M78,98 Q100,90 122,98" fill="none" stroke="#8d9a74" stroke-width="2"/>
+  <circle cx="100" cy="80" r="4" fill="#e8c84a" stroke="#1a1a1a" stroke-width="1.6"/>
+</svg>

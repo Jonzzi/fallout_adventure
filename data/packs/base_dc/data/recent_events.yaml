@@ -1,0 +1,73 @@
+# Недавние события мира до старта игры. Источник памяти NPC и вкладки «История».
+# Публичные события знает весь город; приватные — только known_by.
+- id: base_dc:event_press_broke
+  at: 2285-10-02T14:30:00
+  location: base_dc:loc_publick_occurrences
+  title: "Станок встал"
+  summary: "Печатный станок в редакции «Общественные события» снова заклинило посреди тиража. Пайпер ругалась на весь квартал, а Нат таскала готовые полосы вручную."
+  tags: ["редакция", "газета", "станок"]
+  public: true
+  known_by: []
+
+- id: base_dc:event_brahmin_caravan_late
+  at: 2285-10-04T10:15:00
+  location: base_dc:loc_market_square
+  title: "Караван с браминами опоздал"
+  summary: "Торговый караван задержался на два дня: на дороге у трибун сломалась упряжь. Мясо и молоко на рынке подорожали, а очередь у овощных ящиков вытянулась до самой стены."
+  tags: ["рынок", "караван", "цены"]
+  public: true
+  known_by: []
+
+- id: base_dc:event_noodle_fight
+  at: 2285-10-06T19:40:00
+  location: base_dc:loc_takahashi_noodles
+  title: "Драка у лапшичной"
+  summary: "Двое подвыпивших посетителей устроили потасовку у входа в лапшичную. Такахаси не вышел из-за стойки, а Вадим потом до ночи рассказывал, как «спасал репутацию квартала»."
+  tags: ["лапшичная", "драка", "Такахаси", "Вадим"]
+  public: false
+  known_by: ["base_dc:npc_vadim_bobrov", "base_dc:npc_yefim_bobrov", "base_dc:npc_scarlett", "base_dc:npc_travis_miles"]
+
+- id: base_dc:event_scarlett_customer
+  at: 2285-10-08T21:20:00
+  location: base_dc:loc_dugout_inn
+  title: "Скарлетт осадила клиента"
+  summary: "Скарлетт выставила за дверь пьяного клиента, который лез к стойке без очереди. Тот ушёл, прихватив чужую кепку, и с тех пор в баре шутят про «налог на шляпы»."
+  tags: ["бар", "Скарлетт", "скандал"]
+  public: false
+  known_by: ["base_dc:npc_vadim_bobrov", "base_dc:npc_yefim_bobrov", "base_dc:npc_scarlett", "base_dc:npc_travis_miles"]
+
+- id: base_dc:event_beer_price_up
+  at: 2285-10-10T12:00:00
+  location: base_dc:loc_dugout_inn
+  title: "Вадим поднял цену на пиво"
+  summary: "Вадим объявил, что пиво «Скамьи запасных» теперь стоит дороже из-за простоев с доставкой. Ефим молча переписал цены мелом у кассы, но по рынку давно ходят слухи о старом прайсе."
+  tags: ["бар", "пиво", "цены", "Вадим", "Ефим"]
+  public: true
+  known_by: []
+
+- id: base_dc:event_nat_record_sales
+  at: 2285-10-11T16:05:00
+  location: base_dc:loc_market_square
+  title: "Нат побила свой рекорд"
+  summary: "Нат за день продала больше газет, чем за всю прошлую неделю, и гордо заявила, что рынок ещё узнает её имя. Несколько покупателей брали свежий выпуск только из-за её громких заголовков."
+  tags: ["рынок", "Нат", "газеты"]
+  public: false
+  known_by: ["base_dc:npc_nat_wright", "base_dc:npc_vadim_bobrov", "base_dc:npc_scarlett", "base_dc:npc_travis_miles"]
+
+- id: base_dc:event_travis_radio_slip
+  at: 2285-10-12T22:10:00
+  location: null
+  title: "Трэвис сорвал эфир"
+  summary: "В вечернем эфире Радио Даймонд-сити Трэвис запнулся на середине фразы и полминуты молчал в микрофон. Утром город обсуждал, что случилось с ведущим, а сам Трэвис избегал разговоров об эфире."
+  tags: ["радио", "Трэвис", "эфир"]
+  public: false
+  known_by: ["base_dc:npc_travis_miles", "base_dc:npc_vadim_bobrov", "base_dc:npc_scarlett"]
+
+- id: base_dc:event_market_generator
+  at: 2285-10-14T08:45:00
+  location: base_dc:loc_market_square
+  title: "Генератор на рынке чихает"
+  summary: "Рыночный генератор несколько раз глох на рассвете, и продавцы по очереди крутили его вручную. К полудню свет вернулся, но лампы под навесами всё ещё подрагивают."
+  tags: ["рынок", "генератор", "свет"]
+  public: true
+  known_by: []

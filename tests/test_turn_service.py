@@ -17,6 +17,8 @@ from parser.command_parser import RuleCommandParser
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = load_config_bundle(ROOT)
+NAT = "base_dc:npc_nat_wright"
+PUBLICK = "base_dc:loc_publick_occurrences"
 
 
 class FakeNarrator:
@@ -110,6 +112,18 @@ def test_dialogue_runs_only_for_talk(engine: Engine, registry: Registry) -> None
     assert embellishment.speaker == "Нат"
     assert embellishment.dialogue == "Привет."
     assert dialogue.calls == ["поговорить с Нат"]
+    recorded = [event for event in engine.log.events if event.kind == "dialogue"]
+    assert len(recorded) == 1
+    assert recorded[0].source == "dialogue"
+    assert recorded[0].at == engine.state.clock.moment
+    assert recorded[0].payload == {
+        "target": NAT,
+        "speaker": "Нат",
+        "player_text": "поговорить с Нат",
+        "text": "Привет.",
+        "location": PUBLICK,
+    }
+    assert engine.dialogue_history(NAT) == [recorded[0].payload]
 
 
 def test_stale_plan_is_rejected(engine: Engine, registry: Registry) -> None:
@@ -154,6 +168,7 @@ def test_cosmetic_failures_are_swallowed(engine: Engine, registry: Registry) -> 
     response = service.apply(plan)
     assert response.ok
     assert service.embellish(plan, response, engine.state_copy()) is None
+    assert not [event for event in engine.log.events if event.kind == "dialogue"]
 
 
 def test_failed_response_is_not_embellished(engine: Engine, registry: Registry) -> None:

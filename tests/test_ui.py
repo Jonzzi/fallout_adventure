@@ -14,9 +14,10 @@ import pytest
 from engine.config import ConfigBundle, load_config_bundle
 from engine.core import Engine
 from engine.event_log import EventLog
+from engine.intents import EngineResponse
 from engine.loader import PackLoader
-from engine.registry import Registry
-from engine.state import GameState
+from engine.registry import GuestSlotDef, NpcFixtureDef, Registry
+from engine.state import GameOverState, GameState
 from main import run_headless
 from parser.command_parser import RuleCommandParser
 from ui.app import App
@@ -28,6 +29,7 @@ from ui.widgets import wrap_text
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = load_config_bundle(ROOT)
 PUBLICK = "base_dc:loc_publick_occurrences"
+NAT = "base_dc:npc_nat_wright"
 
 
 @pytest.fixture(scope="module")
@@ -180,6 +182,98 @@ def test_renderer_placeholder_on_missing_svg(
     assert "missing.svg" in renderer.last_error
 
 
+def _write_test_scene_dirs(tmp_path: Path) -> tuple[Path, Path]:
+    svg_dir = tmp_path / "locations"
+    sprite_dir = tmp_path / "characters"
+    svg_dir.mkdir()
+    sprite_dir.mkdir()
+    (sprite_dir / "test.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400">'
+        '<rect x="0" y="0" width="200" height="400" fill="#ff0000"/>'
+        "</svg>",
+        encoding="utf-8",
+    )
+    return svg_dir, sprite_dir
+
+
+def test_renderer_injects_fixture_under_scene_front(
+    registry: Registry, tmp_path: Path
+) -> None:
+    svg_dir, sprite_dir = _write_test_scene_dirs(tmp_path)
+    (svg_dir / "scene.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">'
+        '<g id="scene-back"><rect x="0" y="0" width="800" height="600" fill="#000000"/></g>'
+        '<g id="scene-actors">'
+        '<g id="npc-test" data-sprite="test.svg" transform="translate(100,100)"/>'
+        "</g>"
+        '<g id="scene-front"><rect x="200" y="0" width="100" height="600" fill="#00ff00"/></g>'
+        '<g id="scene-fx"/>'
+        "</svg>",
+        encoding="utf-8",
+    )
+    fixture = NpcFixtureDef(character=NAT, group="npc-test")
+    location = registry.locations[PUBLICK].model_copy(
+        update={
+            "svg": "scene.svg",
+            "npc_fixtures": (fixture,),
+            "guest_slots": (),
+        }
+    )
+    nat = registry.characters[NAT].model_copy(update={"sprite": "test.svg"})
+    renderer = SceneRenderer(svg_dir, character_svg_dir=sprite_dir)
+
+    hidden = renderer.render(location, (200, 150), False, ())
+    assert renderer.last_error is None
+    assert hidden.get_at((40, 80))[:3] == (0, 0, 0)
+    assert hidden.get_at((60, 80))[:3] == (0, 255, 0)
+
+    shown = renderer.render(location, (200, 150), False, (nat,))
+    assert renderer.last_error is None
+    assert shown is not hidden
+    assert renderer.cached_frames == 2
+    # Левая часть спрайта видна, правая перекрыта мебелью из scene-front.
+    assert shown.get_at((40, 80))[:3] == (255, 0, 0)
+    assert shown.get_at((60, 80))[:3] == (0, 255, 0)
+    assert renderer.render(location, (200, 150), False, (nat,)) is shown
+
+
+def test_renderer_draws_guest_over_scene_at_slot(
+    registry: Registry, tmp_path: Path
+) -> None:
+    svg_dir, sprite_dir = _write_test_scene_dirs(tmp_path)
+    (svg_dir / "scene.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">'
+        '<g id="scene-back">'
+        '<rect x="0" y="0" width="800" height="600" fill="#000000"/>'
+        "</g>"
+        '<g id="scene-front">'
+        '<rect x="0" y="0" width="100" height="600" fill="#00ff00"/>'
+        "</g>"
+        "</svg>",
+        encoding="utf-8",
+    )
+    slot = GuestSlotDef(id="guest_test", x=400, y=300, scale=1.0)
+    location = registry.locations[PUBLICK].model_copy(
+        update={
+            "svg": "scene.svg",
+            "npc_fixtures": (),
+            "guest_slots": (slot,),
+        }
+    )
+    nat = registry.characters[NAT].model_copy(update={"sprite": "test.svg"})
+    renderer = SceneRenderer(svg_dir, character_svg_dir=sprite_dir)
+
+    empty = renderer.render(location, (200, 150), False, ())
+    guest = renderer.render(location, (200, 150), False, (nat,))
+    assert renderer.last_error is None
+    # Слот (400,300) в кадре 800×600: спрайт 200×400 стоит ступнями в точке,
+    # поэтому центр фигуры оказывается около (100,40) в кадре 200×150.
+    assert empty.get_at((100, 40))[:3] == (0, 0, 0)
+    assert guest.get_at((100, 40))[:3] == (255, 0, 0)
+    # Угол слева остаётся фоном сцены, гость рисуется поверх.
+    assert guest.get_at((10, 40))[:3] == (0, 255, 0)
+
+
 # ---------------------------------------------------------------------------
 # Приложение
 # ---------------------------------------------------------------------------
@@ -257,6 +351,212 @@ def test_app_history_and_pause(registry: Registry, bundle: ConfigBundle) -> None
         pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=resume)
     )
     assert not app.paused
+
+
+def test_app_shows_localized_buy_error(registry: Registry, bundle: ConfigBundle) -> None:
+    engine = new_engine(registry, bundle)
+    app = new_app(registry, bundle, engine)
+
+    assert app.submit_and_wait("купить виски")
+    assert app.entries[-1][0] == "error"
+    assert "Редакция «Общественные события»: не продают «виски»." in app.entries[-1][1]
+    assert engine.state.player.caps == 200
+
+
+def test_app_dialogue_log_scrolls_and_follows_tail(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+    app = new_app(registry, bundle, engine)
+
+    assert app.submit_and_wait("поговорить с Нат")
+    assert app.dialogue_log[0] == ("Вы", "поговорить с Нат")
+    assert app.dialogue_log[1][0] == ""
+    assert "Нат" in app.dialogue_log[1][1]
+
+    for index in range(80):
+        app.dialogue_log.append(("Нат", f"Длинная реплика разговора номер {index}."))
+    app.draw()
+    assert app.dialogue_max_scroll > 0
+    assert app._dialogue_follow
+    assert app.dialogue_scroll == 0
+
+    app.handle_event(
+        pygame.event.Event(
+            pygame.KEYDOWN, key=pygame.K_PAGEUP, mod=pygame.KMOD_CTRL
+        )
+    )
+    assert app.dialogue_scroll > 0
+    assert not app._dialogue_follow
+    app.draw()
+    assert app.dialogue_scroll > 0
+
+    before_wheel = app.dialogue_scroll
+    app.handle_event(
+        pygame.event.Event(
+            pygame.MOUSEWHEEL, y=-1, pos=app.layout.dialogue.center
+        )
+    )
+    app.draw()
+    assert 0 < app.dialogue_scroll < before_wheel
+
+    for _ in range(30):
+        app.handle_event(
+            pygame.event.Event(
+                pygame.KEYDOWN, key=pygame.K_PAGEDOWN, mod=pygame.KMOD_CTRL
+            )
+        )
+    app.draw()
+    assert app.dialogue_scroll == 0
+    assert app._dialogue_follow
+
+    app.dialogue_log.append(("Нат", "Новая реплика в конце."))
+    app.draw()
+    assert app.dialogue_scroll == 0
+    assert app._dialogue_follow
+
+    app.handle_event(
+        pygame.event.Event(
+            pygame.MOUSEWHEEL, y=1, pos=app.layout.dialogue.center
+        )
+    )
+    app.draw()
+    assert app.dialogue_scroll > 0
+    assert not app._dialogue_follow
+    scrolled = app.dialogue_scroll
+    app.dialogue_log.append(("Нат", "Ещё одна новая реплика."))
+    app.draw()
+    assert app.dialogue_scroll == scrolled
+    assert not app._dialogue_follow
+
+
+def test_app_history_modal_reads_engine_dialogue_history(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+    app = new_app(registry, bundle, engine)
+    engine.record_dialogue(NAT, "Нат", "как газеты?", "Почти все продала!")
+    for index in range(9):
+        engine.record_dialogue(
+            NAT, "Нат", f"вопрос {index}", f"ответ {index}"
+        )
+    app.dialogue_log.append(("Локальный", "это не журнал"))
+    app.input_text = "черновик"
+
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_h))
+    assert app.show_history
+    assert not app.submit("осмотреться")
+    app.handle_event(pygame.event.Event(pygame.TEXTINPUT, text="x"))
+    assert app.input_text == "черновик"
+    app.draw()
+
+    text = app._history_text()
+    assert "НЕДАВНИЕ СОБЫТИЯ ГОРОДА" in text
+    assert "Станок встал" in text
+    assert "Генератор на рынке чихает" in text
+    assert "Нат: ответ 8" in text
+    assert "Вы: вопрос 8" in text
+    assert "как газеты?" not in text
+    assert "это не журнал" not in text
+    assert app.history_max_scroll > 0
+    assert app.history_scroll == app.history_max_scroll
+
+    step = app._page_step(app.history_viewport)
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_PAGEDOWN))
+    app.draw()
+    assert app.history_scroll == max(0, app.history_max_scroll - step)
+
+    app.handle_event(
+        pygame.event.Event(pygame.MOUSEWHEEL, y=1, pos=app.layout.modal.center)
+    )
+    app.draw()
+    assert app.history_scroll > 0
+
+    app.handle_event(
+        pygame.event.Event(
+            pygame.KEYDOWN, key=pygame.K_PAGEUP, mod=pygame.KMOD_CTRL
+        )
+    )
+    assert app.show_history
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
+    assert not app.show_history
+    assert app.submit_and_wait("осмотреться")
+
+
+def test_app_status_panel_scrolls_with_wheel(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+    app = new_app(registry, bundle, engine)
+    app.player_name = "Пайпер Райт, редактор «Общественных событий» " * 60
+    app.draw()
+    assert app.status_max_scroll > 0
+    assert app.status_scroll == 0
+
+    app.handle_event(
+        pygame.event.Event(
+            pygame.MOUSEWHEEL, y=1, pos=app.layout.status.center
+        )
+    )
+    app.draw()
+    assert 0 < app.status_scroll <= app.status_max_scroll
+    scrolled = app.status_scroll
+
+    app.handle_event(
+        pygame.event.Event(
+            pygame.MOUSEWHEEL, y=-1, pos=app.layout.status.center
+        )
+    )
+    app.draw()
+    assert app.status_scroll < scrolled
+    assert app.modal_scroll == 0
+    assert app.dialogue_scroll == 0
+
+
+def test_app_epilogue_modal_scrolls_and_closes(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+    app = new_app(registry, bundle, engine)
+    long_epilogue = "Длинный эпилог. " * 120
+    app.terminal = True
+    app._modal_to_top = True
+    app.modal_scroll = 0
+    app.last_response = EngineResponse(
+        ok=True,
+        action="wait",
+        narrative="",
+        terminal=True,
+        game_over=GameOverState(
+            reason="health_zero",
+            at=engine.state.clock.moment,
+            epilogue=long_epilogue,
+        ),
+    )
+    app.draw()
+    assert app.modal_max_scroll > 0
+    assert app.modal_scroll == app.modal_max_scroll
+
+    step = app._page_step(app.modal_viewport)
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_PAGEDOWN))
+    app.draw()
+    assert app.modal_scroll == max(0, app.modal_max_scroll - step)
+
+    before_wheel = app.modal_scroll
+    app.handle_event(
+        pygame.event.Event(
+            pygame.MOUSEWHEEL, y=1, pos=app.layout.modal.center
+        )
+    )
+    app.draw()
+    assert app.modal_scroll > before_wheel
+
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_PAGEUP))
+    app.draw()
+    assert app.modal_scroll == app.modal_max_scroll
+
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
+    assert app.exit_requested
 
 
 def test_app_terminal_blocks_input_and_shows_epilogue(

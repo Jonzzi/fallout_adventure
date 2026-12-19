@@ -22,6 +22,7 @@ from engine.intents import (
     TalkIntent,
     TravelIntent,
     WaitIntent,
+    parse_intent,
 )
 from engine.loader import PackLoader
 from engine.registry import Registry
@@ -34,6 +35,7 @@ MARKET = "base_dc:loc_market_square"
 TAKAHASHI = "base_dc:loc_takahashi_noodles"
 NAT = "base_dc:npc_nat_wright"
 TAKAHASHI_NPC = "base_dc:npc_takahashi"
+VADIM = "base_dc:npc_vadim_bobrov"
 NOODLES = "base_dc:item_food_noodles_takashi"
 
 
@@ -142,6 +144,33 @@ def test_composite_command_becomes_multiple_intents(
     assert intents[1].item == NOODLES
     assert intents[1].vendor == TAKAHASHI_NPC
     assert intents[1].quantity == 2
+
+
+def test_unknown_buy_item_is_preserved_for_localized_engine_error(
+    engine: Engine, registry: Registry, bundle: ConfigBundle
+) -> None:
+    client = FakeClient(
+        result(envelope({"action": "buy", "item": "виски", "vendor": "Вадим"}))
+    )
+    parser = make_parser(registry, bundle, client)
+    intents = parser.parse("купить виски у Вадима", engine.context())
+
+    assert len(intents) == 1
+    assert isinstance(intents[0], BuyIntent)
+    assert intents[0].item == "виски"
+    assert intents[0].vendor == VADIM
+    assert len(client.calls) == 1
+
+    engine.handle(parse_intent({"action": "travel", "destination": "рынок"}))
+    engine.handle(parse_intent({"action": "travel", "destination": "Скамья"}))
+    response = engine.handle(intents[0])
+
+    assert not response.ok
+    assert response.error is not None
+    assert response.error.code == "item_absent"
+    assert response.error.message == (
+        "Вадим не продаёт «виски». В продаже: Пиво «Скамья запасных»."
+    )
 
 
 def test_talk_topic_is_optional(

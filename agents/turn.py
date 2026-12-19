@@ -136,6 +136,15 @@ class TurnService:
                     line = None
                 if line is not None:
                     speaker, dialogue = line
+                    try:
+                        self.engine.record_dialogue(
+                            talk.target,
+                            speaker,
+                            plan.text,
+                            dialogue,
+                        )
+                    except Exception:  # журнал памяти не ломает косметику хода
+                        pass
         if narration is None and dialogue is None:
             return None
         return Embellishment(narration=narration, dialogue=dialogue, speaker=speaker)

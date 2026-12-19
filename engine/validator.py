@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, Sequence, TypeVar
 
@@ -23,10 +24,11 @@ from engine.registry import (
     LocationDef,
     PackManifest,
     PersonaDef,
+    RecentEventDef,
     StyleDef,
     normalize_alias,
 )
-from engine.schedules import validate_schedule
+from engine.schedules import presence_at, validate_schedule
 
 SVG_FORBIDDEN_TAGS = {
     "animate",
@@ -38,6 +40,23 @@ SVG_FORBIDDEN_TAGS = {
     "style",
 }
 SVG_VIEWBOX = "0 0 800 600"
+SPRITE_VIEWBOX = "0 0 200 400"
+SPRITE_FORBIDDEN_TAGS = SVG_FORBIDDEN_TAGS | {
+    "defs",
+    "lineargradient",
+    "radialgradient",
+    "clippath",
+    "mask",
+    "pattern",
+    "filter",
+    "text",
+    "tspan",
+    "textpath",
+    "use",
+    "symbol",
+    "marker",
+}
+SPRITE_SHAPE_TAGS = {"path", "rect", "circle", "ellipse", "polygon", "polyline", "line"}
 T = TypeVar("T", bound=BaseModel)
 
 
@@ -78,6 +97,7 @@ class ValidatedPack:
     items: tuple[ItemDef, ...]
     style: StyleDef
     personas: tuple[PersonaDef, ...] = ()
+    recent_events: tuple[RecentEventDef, ...] = ()
 
 
 class _Issues:
@@ -406,6 +426,262 @@ def _check_svg(
         issues.add(file, row_line, _field("locations", index, "svg"), f"запрещено: {detail}")
 
 
+def _check_character_sprites(
+    manifest: PackManifest,
+    characters: Sequence[CharacterDef],
+    source: SourceList,
+    pack_dir: Path,
+    issues: _Issues,
+) -> None:
+    try:
+        sprite_dir = resolve_inside(pack_dir, manifest.assets.character_svg_dir)
+    except ValueError as exc:
+        issues.add("manifest.yaml", None, "assets.character_svg_dir", str(exc))
+        return
+    for index, (character, row) in enumerate(zip(characters, source.rows)):
+        field = _field("characters", index, "sprite")
+        if character.sprite is None:
+            issues.add(source.file, row.line, field, "не задан sprite персонажа")
+            continue
+        path = sprite_dir / character.sprite
+        if not path.is_file():
+            issues.add(source.file, row.line, field, f"файл не найден: {path}")
+            continue
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError as exc:
+            issues.add(source.file, row.line, field, f"XML не парсится: {exc}")
+            continue
+        _check_sprite_root(root, source.file, row.line, field, issues)
+
+
+def _check_sprite_root(
+    root: ET.Element,
+    file: str,
+    row_line: int,
+    field: str,
+    issues: _Issues,
+) -> None:
+    def local(tag: str) -> str:
+        return tag.rsplit("}", 1)[-1].lower()
+
+    if local(root.tag) != "svg":
+        issues.add(file, row_line, field, "корень не <svg>")
+    if root.get("viewBox") != SPRITE_VIEWBOX:
+        issues.add(file, row_line, field, f"viewBox должен быть {SPRITE_VIEWBOX!r}")
+    forbidden: set[str] = set()
+    for element in root.iter():
+        tag = local(element.tag)
+        if tag in SPRITE_FORBIDDEN_TAGS:
+            forbidden.add(tag)
+        for attribute, value in element.attrib.items():
+            name = attribute.rsplit("}", 1)[-1].lower()
+            if name == "id":
+                forbidden.add("id")
+            elif name == "href":
+                forbidden.add("href")
+            elif name.startswith("on"):
+                forbidden.add(f"обработчик {name}")
+            if "url(" in str(value).casefold():
+                forbidden.add("url(...)")
+    for tag in sorted(forbidden):
+        issues.add(file, row_line, field, f"запрещено: {tag}")
+    if not any(local(element.tag) in SPRITE_SHAPE_TAGS for element in root.iter()):
+        issues.add(file, row_line, field, "спрайт пуст: нет фигур")
+
+
+def _check_location_npcs(
+    locations: Sequence[LocationDef],
+    source: SourceList,
+    characters: Sequence[CharacterDef],
+    manifest: PackManifest,
+    pack_dir: Path,
+    issues: _Issues,
+) -> None:
+    character_map = {character.id: character for character in characters}
+    try:
+        svg_dir = resolve_inside(pack_dir, manifest.assets.svg_dir)
+    except ValueError:
+        return
+    for index, (location, row) in enumerate(zip(locations, source.rows)):
+        base_field = _field("locations", index)
+        path = svg_dir / location.svg
+        try:
+            root = ET.parse(path).getroot()
+        except (OSError, ET.ParseError):
+            continue
+        groups: dict[str, ET.Element] = {}
+        for element in root.iter():
+            group_id = element.get("id")
+            if group_id:
+                groups.setdefault(group_id, element)
+        actors = next(
+            (element for element in root.iter() if element.get("id") == "scene-actors"),
+            None,
+        )
+        actor_elements = (
+            {id(element) for element in actors.iter()} if actors is not None else set()
+        )
+        if location.npc_fixtures and actors is None:
+            issues.add(
+                source.file,
+                row.line,
+                f"{base_field}.npc_fixtures",
+                "в SVG нет слоя scene-actors",
+            )
+        fixture_ids: set[str] = set()
+        group_ids: set[str] = set()
+        for f_index, fixture in enumerate(location.npc_fixtures):
+            field = f"{base_field}.npc_fixtures[{f_index}]"
+            if fixture.group in group_ids:
+                issues.add(
+                    source.file,
+                    row.line,
+                    field,
+                    f"дублирующаяся группа {fixture.group!r}",
+                )
+            group_ids.add(fixture.group)
+            character = character_map.get(fixture.character)
+            if character is None:
+                issues.add(
+                    source.file,
+                    row.line,
+                    f"{field}.character",
+                    f"неизвестный персонаж {fixture.character!r}",
+                )
+                continue
+            if fixture.character in fixture_ids:
+                issues.add(
+                    source.file,
+                    row.line,
+                    f"{field}.character",
+                    f"персонаж {fixture.character!r} уже назначен резидентом",
+                )
+            fixture_ids.add(fixture.character)
+            if not any(entry.location == location.id for entry in character.schedule):
+                issues.add(
+                    source.file,
+                    row.line,
+                    f"{field}.character",
+                    "у персонажа нет расписания в этой локации",
+                )
+            group = groups.get(fixture.group)
+            if group is None:
+                issues.add(
+                    source.file,
+                    row.line,
+                    f"{field}.group",
+                    f"группа {fixture.group!r} не найдена в SVG",
+                )
+                continue
+            if id(group) not in actor_elements:
+                issues.add(
+                    source.file,
+                    row.line,
+                    f"{field}.group",
+                    "группа должна лежать внутри scene-actors",
+                )
+            if group.get("data-sprite") != character.sprite:
+                issues.add(
+                    source.file,
+                    row.line,
+                    f"{field}.group",
+                    f"data-sprite должен быть {character.sprite!r}",
+                )
+        slot_ids: set[str] = set()
+        for s_index, slot in enumerate(location.guest_slots):
+            field = f"{base_field}.guest_slots[{s_index}]"
+            if slot.id in slot_ids:
+                issues.add(
+                    source.file,
+                    row.line,
+                    f"{field}.id",
+                    f"дублирующийся слот {slot.id!r}",
+                )
+            slot_ids.add(slot.id)
+        max_guests = 0
+        for minute in range(1440):
+            count = sum(
+                1
+                for character in characters
+                if character.id not in fixture_ids
+                and presence_at(character, minute) == location.id
+            )
+            if count > max_guests:
+                max_guests = count
+        if max_guests > len(location.guest_slots):
+            issues.add(
+                source.file,
+                row.line,
+                f"{base_field}.guest_slots",
+                f"слотов {len(location.guest_slots)}, а одновременно гостей до {max_guests}",
+            )
+
+
+def _check_recent_events(
+    events: Sequence[RecentEventDef],
+    source: SourceList,
+    rules: Rules,
+    namespace: str,
+    locations: dict[str, LocationDef],
+    characters: dict[str, CharacterDef],
+    issues: _Issues,
+) -> None:
+    file = source.file
+    start = rules.start.moment
+    earliest = start - timedelta(days=rules.history.recent_days)
+    pattern = re.compile(rf"^{re.escape(namespace)}:event_[a-z0-9_]+$")
+    seen: set[str] = set()
+    for index, (event, row) in enumerate(zip(events, source.rows)):
+        field = _field("recent_events", index)
+        if event.id in seen:
+            issues.add(file, row.line, f"{field}.id", f"дублирующийся ID {event.id!r}")
+        seen.add(event.id)
+        if not pattern.match(event.id):
+            issues.add(
+                file,
+                row.line,
+                f"{field}.id",
+                f"ID должен начинаться с {namespace}:event_",
+            )
+        if event.at >= start:
+            issues.add(
+                file,
+                row.line,
+                f"{field}.at",
+                "событие должно быть раньше старта игры",
+            )
+        elif event.at < earliest:
+            issues.add(
+                file,
+                row.line,
+                f"{field}.at",
+                f"событие старше {rules.history.recent_days} дней до старта",
+            )
+        if event.location is not None and event.location not in locations:
+            issues.add(
+                file,
+                row.line,
+                f"{field}.location",
+                f"неизвестная локация {event.location!r}",
+            )
+        for k_index, character_id in enumerate(event.known_by):
+            if character_id not in characters:
+                issues.add(
+                    file,
+                    row.line,
+                    f"{field}.known_by[{k_index}]",
+                    f"неизвестный персонаж {character_id!r}",
+                )
+        if not event.public and not event.known_by:
+            issues.add(
+                file,
+                row.line,
+                f"{field}.known_by",
+                "событие не public и никто о нём не знает",
+            )
+
+
 def _check_character(
     character: CharacterDef,
     index: int,
@@ -625,6 +901,7 @@ def validate_pack(
     settings: Settings,
     rules: Rules,
     pack_dir: Path,
+    recent_events_source: SourceList | None = None,
 ) -> tuple[ValidatedPack | None, list[ValidationIssue]]:
     """Проверить пак целиком. Пустой список ошибок — единственный успех."""
 
@@ -632,6 +909,12 @@ def validate_pack(
     locations = _validate_rows(LocationDef, locations_source, "locations", issues)
     characters = _validate_rows(CharacterDef, characters_source, "characters", issues)
     items = _validate_rows(ItemDef, items_source, "items", issues)
+    if recent_events_source is not None:
+        recent_events = _validate_rows(
+            RecentEventDef, recent_events_source, "recent_events", issues
+        )
+    else:
+        recent_events = ()
     if issues.items:
         return None, issues.items
 
@@ -704,6 +987,19 @@ def validate_pack(
     for index, (item, row) in enumerate(zip(items, items_source.rows)):
         _check_item(item, index, row.line, issues)
 
+    _check_location_npcs(locations, locations_source, characters, manifest, pack_dir, issues)
+    _check_character_sprites(manifest, characters, characters_source, pack_dir, issues)
+    if recent_events_source is not None:
+        _check_recent_events(
+            recent_events,
+            recent_events_source,
+            rules,
+            manifest.namespace,
+            location_map,
+            {character.id: character for character in characters},
+            issues,
+        )
+
     _check_reachability(items, items_source, characters, rules, issues)
     _check_start_kit(rules, item_map, location_map, active, issues)
 
@@ -716,6 +1012,7 @@ def validate_pack(
         items=items,
         style=style,
         personas=tuple(personas),
+        recent_events=tuple(recent_events),
     )
     return validated, []
 

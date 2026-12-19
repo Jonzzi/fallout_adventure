@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             bundle, registry, use_llm=True, client=client
         )
         narrator, dialogue = build_cosmetic_agents(
-            bundle, registry, use_llm=True, client=client
+            bundle, registry, use_llm=True, client=client, engine=engine
         )
         if narrator is not None or dialogue is None:
             print(

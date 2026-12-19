@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Sequence
 
 from engine.config import Economy, Rules, Settings
@@ -266,6 +266,88 @@ class Engine:
 
         return self._describe(self._state, self._location(self._state.player.location))
 
+    # ------------------------------------------------------------- память мира
+    def recent_events(self, npc_id: str | None = None) -> list[dict[str, Any]]:
+        """Недавние события, которые знает игрок или конкретный NPC.
+
+        Публичные события видит весь город; приватные попадают только к тем,
+        кто перечислен в `known_by`. Окно памяти задаётся `rules.history`.
+        """
+
+        moment = self._state.clock.moment
+        earliest = moment - timedelta(days=self.rules.history.recent_days)
+        rows: list[dict[str, Any]] = []
+        for event in self.registry.recent_events:
+            if event.at < earliest or event.at > moment:
+                continue
+            if npc_id is None:
+                if not event.public:
+                    continue
+            elif not event.public and npc_id not in event.known_by:
+                continue
+            rows.append(
+                {
+                    "id": event.id,
+                    "at": event.at.isoformat(timespec="minutes"),
+                    "title": event.title,
+                    "summary": event.summary,
+                    "location": event.location,
+                    "tags": list(event.tags),
+                }
+            )
+        rows.sort(key=lambda row: (row["at"], row["id"]))
+        return rows[-self.rules.history.max_events :]
+
+    def dialogue_history(
+        self,
+        npc_id: str | None = None,
+        *,
+        limit: int | None = None,
+    ) -> list[dict[str, Any]]:
+        """Последние реплики из журнала; читает только `dialogue`-события."""
+
+        count = limit if limit is not None else self.rules.history.max_exchanges
+        if count <= 0:
+            return []
+        rows = [
+            dict(event.payload)
+            for event in self.log.events
+            if event.kind == "dialogue"
+            and (npc_id is None or event.payload.get("target") == npc_id)
+        ]
+        return rows[-count:]
+
+    def dialogue_memory(self, npc_id: str) -> dict[str, Any]:
+        """Готовый пакет памяти для диалогового агента."""
+
+        return {
+            "recent_events": self.recent_events(npc_id),
+            "dialogue_history": self.dialogue_history(npc_id),
+        }
+
+    def record_dialogue(
+        self,
+        target: str,
+        speaker: str,
+        player_text: str,
+        text: str,
+    ) -> GameEvent:
+        """Записать состоявшуюся реплику NPC. Состояние не меняется."""
+
+        payload = {
+            "target": target,
+            "speaker": speaker,
+            "player_text": player_text,
+            "text": text,
+            "location": self._state.player.location,
+        }
+        return self.log.append(
+            "dialogue",
+            payload,
+            at=self._state.clock.moment,
+            source="dialogue",
+        )
+
     # -------------------------------------------------------------- исполнение
     def handle(self, intent: Intent) -> EngineResponse:
         return self.handle_many([intent])
@@ -454,12 +536,7 @@ class Engine:
             item = self.registry.find_item(intent.item)
             present = self._present_at(work, location.id)
             vendors = [candidate for candidate in present if candidate.sells]
-            if item is None:
-                return self._fail(
-                    "item_absent",
-                    f"Товара «{intent.item}» здесь нет.",
-                    self._stock_options(vendors),
-                )
+            vendor: CharacterDef | None = None
             if intent.vendor is not None:
                 vendor = self.registry.find_character(intent.vendor)
                 if vendor is None or not any(
@@ -470,10 +547,18 @@ class Engine:
                         "Этот продавец сейчас не здесь.",
                         [candidate.display_name for candidate in present],
                     )
+            if item is None:
+                local_vendors = [vendor] if vendor is not None else vendors
+                return self._fail(
+                    "item_absent",
+                    self._absent_item_message(location, local_vendors, intent.item),
+                    self._stock_options(local_vendors),
+                )
+            if vendor is not None:
                 if item.id not in vendor.sells or not item.tradable:
                     return self._fail(
                         "not_for_sale",
-                        f"{vendor.display_name} не продаёт «{item.display_name}».",
+                        self._local_item_message(location, [vendor], item.display_name),
                         self._stock_options([vendor]),
                     )
                 seller = vendor
@@ -484,7 +569,7 @@ class Engine:
                 if not sellers or not item.tradable:
                     return self._fail(
                         "not_for_sale",
-                        f"Здесь не продают «{item.display_name}».",
+                        self._local_item_message(location, vendors, item.display_name),
                         self._stock_options(vendors),
                     )
                 seller = sellers[0]
@@ -1059,6 +1144,38 @@ class Engine:
                 if item is not None and item.display_name not in names:
                     names.append(item.display_name)
         return names
+
+    def _vendor_names(self, vendors: list[CharacterDef]) -> str:
+        return ", ".join(vendor.display_name for vendor in vendors)
+
+    def _vendor_refuses(self, vendors: list[CharacterDef]) -> str:
+        verb = "не продаёт" if len(vendors) == 1 else "не продают"
+        return f"{self._vendor_names(vendors)} {verb}"
+
+    def _absent_item_message(
+        self,
+        location: LocationDef,
+        vendors: list[CharacterDef],
+        raw: str,
+    ) -> str:
+        name = raw.strip() or "это"
+        options = self._stock_options(vendors)
+        stock = f" В продаже: {', '.join(options[:3])}." if options else ""
+        if vendors:
+            return f"{self._vendor_refuses(vendors)} «{name}».{stock}"
+        return f"{location.display_name}: не продают «{name}».{stock}"
+
+    def _local_item_message(
+        self,
+        location: LocationDef,
+        vendors: list[CharacterDef],
+        display_name: str,
+    ) -> str:
+        options = self._stock_options(vendors)
+        stock = f" В продаже: {', '.join(options[:3])}." if options else ""
+        if vendors:
+            return f"{self._vendor_refuses(vendors)} «{display_name}».{stock}"
+        return f"{location.display_name}: не продают «{display_name}».{stock}"
 
     def _inventory_options(self, work: GameState) -> list[str]:
         names: list[str] = []

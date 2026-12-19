@@ -57,12 +57,15 @@ def test_parser_schema_uses_active_enums(
     variants = {variant["properties"]["action"]["const"]: variant for variant in _variants(schema)}
     travel = variants["travel"]["properties"]["destination"]["enum"]
     talk = variants["talk"]["properties"]["target"]["enum"]
-    buy_item = variants["buy"]["properties"]["item"]["enum"]
+    buy_item = variants["buy"]["properties"]["item"]
     buy_vendor = variants["buy"]["properties"]["vendor"]["enum"]
 
     assert travel == sorted(registry.active_locations)
     assert talk == sorted(registry.characters)
-    assert buy_item == sorted(registry.items)
+    assert "enum" not in buy_item
+    assert buy_item["type"] == "string"
+    assert buy_item["minLength"] == 1
+    assert buy_item["maxLength"] == 200
     assert buy_vendor == sorted(registry.characters)
     assert variants["wait"]["properties"]["minutes"]["maximum"] == (
         bundle.rules.time.wait.max_minutes

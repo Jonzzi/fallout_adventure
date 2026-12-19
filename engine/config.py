@@ -520,6 +520,12 @@ class ParserConfig(StrictModel):
     macro_max_intents: int = Field(ge=1, le=64)
 
 
+class HistoryConfig(StrictModel):
+    recent_days: int = Field(ge=1, le=3650)
+    max_events: int = Field(ge=1, le=100)
+    max_exchanges: int = Field(ge=1, le=100)
+
+
 class Rules(StrictModel):
     start: StartConfig
     time: TimeConfig
@@ -528,6 +534,7 @@ class Rules(StrictModel):
     shortfall: ShortfallRules
     inventory: InventoryConfig
     parser: ParserConfig
+    history: HistoryConfig
 
     @model_validator(mode="after")
     def _start_within_limits(self) -> "Rules":

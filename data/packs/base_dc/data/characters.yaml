@@ -6,6 +6,7 @@
   age: 12
   description: "Двенадцатилетняя разносчица газет, младшая сестра Пайпер. Быстрая, цепкая и не любит, когда её считают маленькой."
   persona: personas/nat_wright.yaml
+  sprite: nat_wright.svg
   aliases: ["Нат", "Натали", "Натали Райт", "nat"]
   sells: []
   canon_lock: true
@@ -22,6 +23,7 @@
   age_note: "довоенный протектрон; возраст не применим"
   description: "Довоенный протектрон-повар. Готовит лапшу и говорит почти только «Nani?!»."
   persona: personas/takahashi.yaml
+  sprite: takahashi.svg
   aliases: ["Такахаси", "робот", "повар", "takahashi"]
   sells: ["base_dc:item_food_noodles_takashi"]
   canon_lock: true
@@ -36,6 +38,7 @@
   age: 35
   description: "Хозяин «Скамьи запасных», шоумен и делец. Громкий, обаятельный, считает каждую крышку."
   persona: personas/vadim_bobrov.yaml
+  sprite: vadim_bobrov.svg
   aliases: ["Вадим", "Бобровски", "Вадим Бобров", "vadim", "bobrovsky"]
   sells: ["base_dc:item_drink_beer_dugout"]
   canon_lock: true
@@ -50,6 +53,7 @@
   age: 32
   description: "Тихий брат Вадима и соуправляющий бара. Держит финансы и нервничает из-за схем."
   persona: personas/yefim_bobrov.yaml
+  sprite: yefim_bobrov.svg
   aliases: ["Ефим", "Ефим Бобров", "yefim"]
   sells: []
   canon_lock: true
@@ -64,6 +68,7 @@
   age: 25
   description: "Официантка «Скамьи запасных». Усталая, наблюдательная, держит дистанцию."
   persona: personas/scarlett.yaml
+  sprite: scarlett.svg
   aliases: ["Скарлетт", "scarlett"]
   sells: []
   canon_lock: true
@@ -79,6 +84,7 @@
   age: 28
   description: "Радиоведущий Радио Даймонд-сити. В эфире бодр, в жизни неуверен."
   persona: personas/travis_miles.yaml
+  sprite: travis_miles.svg
   aliases: ["Трэвис", "Трэвис Майлз", "travis", "travis miles"]
   sells: []
   canon_lock: true

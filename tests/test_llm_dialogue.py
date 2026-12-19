@@ -326,6 +326,94 @@ def test_dialogue_failure_keeps_deterministic_engine_text(
     assert len(client.calls) == bundle.llm.provider.max_attempts
 
 
+def test_dialogue_history_provider_adds_known_events_and_past_lines(
+    bundle: ConfigBundle, registry: Registry, engine: Engine
+) -> None:
+    client = FakeClient(result({"reply": "Я сегодня почти всё продала!"}))
+    agent = LLMDialogue(
+        client,
+        registry,
+        bundle.rules,
+        bundle.llm,
+        history_provider=engine.dialogue_memory,
+    )
+    engine.record_dialogue(
+        NAT, "Нат", "как газеты?", "Продала почти все."
+    )
+    snapshot = engine.state.model_copy(deep=True)
+
+    answer = agent.reply(
+        engine.state,
+        "поговорить с Нат",
+        TalkIntent(target=NAT, source="llm"),
+    )
+
+    assert answer == ("Нат", "Я сегодня почти всё продала!")
+    assert engine.state == snapshot
+    user = client.calls[0].messages[1].content
+    assert '"recent_events"' in user
+    assert "Нат побила свой рекорд" in user
+    assert "Станок встал" in user
+    assert "Трэвис сорвал эфир" not in user
+    assert '"dialogue_history"' in user
+    assert "как газеты?" in user
+    assert "Продала почти все." in user
+
+
+def test_dialogue_history_provider_failure_does_not_break_reply(
+    bundle: ConfigBundle, registry: Registry, engine: Engine
+) -> None:
+    def broken_memory(npc_id: str) -> dict[str, Any]:
+        raise RuntimeError("memory down")
+
+    client = FakeClient(result({"reply": "Всё в порядке, Пайпер."}))
+    agent = LLMDialogue(
+        client,
+        registry,
+        bundle.rules,
+        bundle.llm,
+        history_provider=broken_memory,
+    )
+
+    answer = agent.reply(
+        engine.state,
+        "поговорить с Нат",
+        TalkIntent(target=NAT, source="llm"),
+    )
+
+    assert answer == ("Нат", "Всё в порядке, Пайпер.")
+    user = client.calls[0].messages[1].content
+    assert '"recent_events"' not in user
+    assert '"dialogue_history"' not in user
+
+
+def test_turn_service_records_dialogue_from_agent(
+    bundle: ConfigBundle, registry: Registry, engine: Engine
+) -> None:
+    client = FakeClient(result({"reply": "Новости сами себя не продадут."}))
+    agent = LLMDialogue(client, registry, bundle.rules, bundle.llm)
+    service = TurnService(
+        RuleCommandParser(registry),
+        engine,
+        dialogue=agent,
+    )
+
+    turn = service.run("поговорить с Нат")
+
+    assert turn.response is not None and turn.response.ok
+    assert turn.embellishment is not None
+    assert turn.embellishment.dialogue == "Новости сами себя не продадут."
+    assert engine.dialogue_history(NAT) == [
+        {
+            "target": NAT,
+            "speaker": "Нат",
+            "player_text": "поговорить с Нат",
+            "text": "Новости сами себя не продадут.",
+            "location": PUBLICK,
+        }
+    ]
+
+
 # ---------------------------------------------------------------------------
 # Нарратор
 # ---------------------------------------------------------------------------

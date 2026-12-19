@@ -65,6 +65,7 @@
 <g clip-path="url(#frameClip)">
 
   <!-- ============ 1. ДАЛЬНИЙ ПЛАН: плоское нагромождение рынка ============ -->
+  <g id="scene-back">
   <g id="L_bg">
     <rect x="0" y="0" width="800" height="600" fill="#151a12"/>
     <rect x="0" y="0" width="800" height="230" fill="url(#skyG)"/>
@@ -241,6 +242,14 @@
       <line x1="496" y1="324" x2="520" y2="324"/><line x1="497" y1="330" x2="519" y2="330"/><line x1="500" y1="336" x2="516" y2="336"/>
     </g>
   </g>
+
+  </g>
+
+  <g id="scene-actors">
+    <g id="npc-takahashi" data-sprite="takahashi.svg" transform="translate(310,80) scale(0.9)"/>
+  </g>
+
+  <g id="scene-front">
 
   <!-- ============ 6. ПРИЛАВОК: за края по бокам, передняя кромка ВИДНА ============ -->
   <g id="L_counter">
@@ -476,6 +485,10 @@
     </g>
   </g>
 
+  </g>
+
+  <g id="scene-fx">
+
   <!-- ============ 10. СВЕТ · НОЧЬ · ВИНЬЕТКА ============ -->
   <g id="L_fx">
     <ellipse cx="130" cy="186" rx="82" ry="82" fill="url(#lampG)" opacity=".42"/>
@@ -485,5 +498,6 @@
     <rect id="vigRect" x="0" y="0" width="800" height="600" fill="url(#vigG)" opacity="0.74"/>
   </g>
 
+  </g>
 </g>
 </svg>

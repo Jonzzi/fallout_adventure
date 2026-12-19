@@ -240,7 +240,12 @@ def test_stage3_route_matches_deterministic_baseline(
     )
 
     kinds = [event.kind for event in engine.log.events]
-    assert kinds == [event.kind for event in baseline.log.events]
+    dialogue_events = [event for event in engine.log.events if event.kind == "dialogue"]
+    assert len(dialogue_events) == 4
+    assert all(event.payload["text"] == "Короткая реплика в характере." for event in dialogue_events)
+    assert all(event.payload["speaker"] for event in dialogue_events)
+    without_dialogue = [kind for kind in kinds if kind != "dialogue"]
+    assert without_dialogue == [event.kind for event in baseline.log.events]
     assert kinds.count("intent_applied") == 16
     assert kinds.count("item_bought") == 2
     assert kinds.count("item_consumed") == 2

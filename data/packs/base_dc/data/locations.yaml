@@ -18,6 +18,10 @@
       label: "Выйти на рынок"
       locked: false
   aliases: ["редакция", "газета", "Общественные события", "publick", "publick occurrences"]
+  npc_fixtures:
+    - character: base_dc:npc_nat_wright
+      group: npc-nat
+  guest_slots: []
 
 - id: base_dc:loc_market_square
   name: market_square
@@ -48,6 +52,12 @@
       label: "В «Скамью запасных»"
       locked: false
   aliases: ["рынок", "площадь", "рыночная площадь", "market", "market square"]
+  npc_fixtures: []
+  guest_slots:
+    - id: guest_nat
+      x: 512
+      y: 486
+      scale: 0.78
 
 - id: base_dc:loc_takahashi_noodles
   name: takahashi_noodles
@@ -69,6 +79,10 @@
       label: "Вернуться на рынок"
       locked: false
   aliases: ["лапшичная", "Энергичная лапша", "к Такахаси", "takahashi noodles"]
+  npc_fixtures:
+    - character: base_dc:npc_takahashi
+      group: npc-takahashi
+  guest_slots: []
 
 - id: base_dc:loc_dugout_inn
   name: dugout_inn
@@ -91,3 +105,15 @@
       label: "Выйти на рынок"
       locked: false
   aliases: ["Скамья", "Скамья запасных", "бар", "dugout", "dugout inn"]
+  npc_fixtures:
+    - character: base_dc:npc_vadim_bobrov
+      group: npc-vadim
+    - character: base_dc:npc_yefim_bobrov
+      group: npc-yefim
+    - character: base_dc:npc_scarlett
+      group: npc-scarlett
+  guest_slots:
+    - id: guest_travis
+      x: 180
+      y: 530
+      scale: 0.8

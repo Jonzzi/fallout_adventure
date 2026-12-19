@@ -51,6 +51,13 @@ def test_live_pack_loads_complete_slice(registry) -> None:
     assert registry.style.palette["ink"] == "#1a1a1a"
     assert registry.svg_dir == (PACK / "assets/svg/locations").resolve()
     assert registry.svg_dir.is_dir()
+    assert registry.character_svg_dir == (
+        PACK / "assets/svg/characters"
+    ).resolve()
+    for character in registry.characters.values():
+        assert character.sprite is not None
+        assert (registry.character_svg_dir / character.sprite).is_file()
+    assert len(registry.recent_events) == 8
 
 
 def test_aliases_resolve_in_registry(registry) -> None:
@@ -155,6 +162,110 @@ def test_schedule_gap_is_rejected(tmp_path: Path, bundle: ConfigBundle) -> None:
     with pytest.raises(PackValidationError, match="не покрывает") as error:
         _load(packs_root, bundle)
     assert any("08:00" in str(issue) for issue in error.value.issues)
+
+
+def test_missing_character_sprite_is_rejected(
+    tmp_path: Path, bundle: ConfigBundle
+) -> None:
+    packs_root, pack = _copy_pack(tmp_path)
+    _edit_yaml(
+        pack / "data/characters.yaml",
+        lambda data: data[0].pop("sprite"),
+    )
+    with pytest.raises(PackValidationError, match="не задан sprite") as error:
+        _load(packs_root, bundle)
+    assert any("sprite" in issue.field for issue in error.value.issues)
+
+
+def test_sprite_with_forbidden_text_is_rejected(
+    tmp_path: Path, bundle: ConfigBundle
+) -> None:
+    packs_root, pack = _copy_pack(tmp_path)
+    sprite = pack / "assets/svg/characters/vadim_bobrov.svg"
+    sprite.write_text(
+        sprite.read_text(encoding="utf-8").replace(
+            "</svg>",
+            '  <text x="0" y="10">hi</text>\n</svg>',
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(PackValidationError, match="запрещено: text"):
+        _load(packs_root, bundle)
+
+
+def test_fixture_group_must_exist_in_svg(
+    tmp_path: Path, bundle: ConfigBundle
+) -> None:
+    packs_root, pack = _copy_pack(tmp_path)
+
+    def rename_group(data: list[dict]) -> None:
+        publick = next(
+            row
+            for row in data
+            if row["id"] == "base_dc:loc_publick_occurrences"
+        )
+        publick["npc_fixtures"][0]["group"] = "npc-ghost"
+
+    _edit_yaml(pack / "data/locations.yaml", rename_group)
+    with pytest.raises(PackValidationError, match="не найдена в SVG") as error:
+        _load(packs_root, bundle)
+    assert any("npc-ghost" in str(issue) for issue in error.value.issues)
+
+
+def test_fixture_sprite_must_match_character(
+    tmp_path: Path, bundle: ConfigBundle
+) -> None:
+    packs_root, pack = _copy_pack(tmp_path)
+    svg = pack / "assets/svg/locations/publick_occurrences.svg"
+    svg.write_text(
+        svg.read_text(encoding="utf-8").replace(
+            'data-sprite="nat_wright.svg"',
+            'data-sprite="takahashi.svg"',
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(PackValidationError, match="data-sprite должен быть"):
+        _load(packs_root, bundle)
+
+
+def test_guest_slots_must_cover_peak_guests(
+    tmp_path: Path, bundle: ConfigBundle
+) -> None:
+    packs_root, pack = _copy_pack(tmp_path)
+
+    def clear_market_slots(data: list[dict]) -> None:
+        market = next(
+            row for row in data if row["id"] == "base_dc:loc_market_square"
+        )
+        market["guest_slots"] = []
+
+    _edit_yaml(pack / "data/locations.yaml", clear_market_slots)
+    with pytest.raises(PackValidationError, match="слотов 0") as error:
+        _load(packs_root, bundle)
+    assert any("гостей до 1" in str(issue) for issue in error.value.issues)
+
+
+def test_recent_events_are_validated(
+    tmp_path: Path, bundle: ConfigBundle
+) -> None:
+    packs_root, pack = _copy_pack(tmp_path)
+
+    def break_events(data: list[dict]) -> None:
+        data[0]["at"] = "2285-10-15T08:00:00"
+        data[1]["location"] = "base_dc:loc_missing"
+        data[2]["known_by"] = ["base_dc:npc_missing"]
+        data[3]["known_by"] = []
+        data[4]["at"] = "2285-09-01T12:00:00"
+
+    _edit_yaml(pack / "data/recent_events.yaml", break_events)
+    with pytest.raises(PackValidationError) as error:
+        _load(packs_root, bundle)
+    text = "\n".join(str(issue) for issue in error.value.issues)
+    assert "раньше старта" in text
+    assert "неизвестная локация" in text
+    assert "неизвестный персонаж" in text
+    assert "никто о нём не знает" in text
+    assert "старше 14 дней" in text
 
 
 def test_animated_svg_is_rejected(tmp_path: Path, bundle: ConfigBundle) -> None:

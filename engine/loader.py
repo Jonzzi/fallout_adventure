@@ -180,6 +180,12 @@ class PackLoader:
             self._inside(manifest.data.items),
             manifest.data.items,
         )
+        recent_events = None
+        if manifest.data.recent_events is not None:
+            recent_events = _load_source_list(
+                self._inside(manifest.data.recent_events),
+                manifest.data.recent_events,
+            )
         validated, issues = validate_pack(
             manifest=manifest,
             locations_source=locations,
@@ -189,6 +195,7 @@ class PackLoader:
             settings=self.settings,
             rules=self.rules,
             pack_dir=self.pack_dir,
+            recent_events_source=recent_events,
         )
         if issues:
             raise PackValidationError(issues)
@@ -201,7 +208,9 @@ class PackLoader:
             style=validated.style,
             active_locations=self.settings.sprint.locations,
             svg_dir=self._inside(manifest.assets.svg_dir),
+            character_svg_dir=self._inside(manifest.assets.character_svg_dir),
             personas=validated.personas,
+            recent_events=validated.recent_events,
         )
 
 

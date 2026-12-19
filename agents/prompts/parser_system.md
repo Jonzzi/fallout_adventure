@@ -15,7 +15,9 @@
 4. Разбивай составную команду на отдельные интенты в порядке действий. Не больше
    limits.max_intents штук.
 5. Если сущность не существует в CONTEXT — верни error с кодом
-   unknown_destination / unknown_target / unknown_item и 2–4 варианта из CONTEXT.
+   unknown_destination / unknown_target и 2–4 варианта из CONTEXT. Исключение:
+   для buy.item верни названный игроком предмет как есть, если его нет в CONTEXT:
+   движок сам объяснит, что здесь такого не продают. Не придумывай ID.
 6. Если команда непонятна — error с кодом llm_unclear.
 7. Никакого текста вне JSON. Не добавляй markdown и пояснения.
 
@@ -24,7 +26,8 @@
 - look: осмотреться, оглядеться.
 - examine: target — ID или короткое название цели.
 - talk: target — ID NPC; topic — необязательная тема разговора.
-- buy: item — ID предмета; vendor — необязательный ID NPC; quantity — целое 1..99.
+- buy: item — ID предмета из CONTEXT; если названного предмета нет в CONTEXT,
+  оставь название игрока строкой; vendor — необязательный ID NPC; quantity — целое 1..99.
 - consume: item — ID предмета. Съесть или выпить.
 - wait: minutes — целое 1..limits.max_wait_minutes.
 - inventory, status, help — служебные действия.

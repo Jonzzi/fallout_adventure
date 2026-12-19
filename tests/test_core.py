@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from engine.config import ConfigBundle, load_config_bundle
+from engine.config import ConfigBundle, HistoryConfig, load_config_bundle
 from engine.core import Engine
 from engine.event_log import EventLog
 from engine.intents import parse_intent
@@ -25,6 +25,8 @@ BEER = "base_dc:item_drink_beer_dugout"
 COAT = "base_dc:item_clothes_piper_coat"
 HAT = "base_dc:item_clothes_hat_newsboy"
 PISTOL = "base_dc:item_weapon_10mm_pistol"
+NAT = "base_dc:npc_nat_wright"
+VADIM = "base_dc:npc_vadim_bobrov"
 
 
 @pytest.fixture(scope="module")
@@ -342,6 +344,213 @@ def test_buy_errors(registry: Registry, bundle: ConfigBundle) -> None:
     assert not expensive.ok
     assert expensive.error.code == "not_enough_caps"
     assert engine.state.player.caps == 200
+
+
+def test_buy_errors_are_localized_by_location_and_vendor(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+
+    unknown = engine.handle(parse_intent({"action": "buy", "item": "виски"}))
+    assert not unknown.ok
+    assert unknown.error is not None
+    assert unknown.error.code == "item_absent"
+    assert unknown.error.message == (
+        "Редакция «Общественные события»: не продают «виски»."
+    )
+    assert unknown.error.options == []
+
+    beer_here = engine.handle(parse_intent({"action": "buy", "item": "пиво"}))
+    assert not beer_here.ok
+    assert beer_here.error is not None
+    assert beer_here.error.code == "not_for_sale"
+    assert beer_here.error.message == (
+        "Редакция «Общественные события»: не продают "
+        "«Пиво «Скамья запасных»»."
+    )
+    assert beer_here.error.options == []
+
+    engine.handle(parse_intent({"action": "travel", "destination": "рынок"}))
+    market = engine.handle(parse_intent({"action": "buy", "item": "виски"}))
+    assert not market.ok
+    assert market.error is not None
+    assert market.error.code == "item_absent"
+    assert market.error.message == "Рынок Даймонд-сити: не продают «виски»."
+    assert market.error.options == []
+
+    engine.handle(parse_intent({"action": "travel", "destination": "к Такахаси"}))
+    beer = engine.handle(parse_intent({"action": "buy", "item": "пиво"}))
+    assert not beer.ok
+    assert beer.error is not None
+    assert beer.error.code == "not_for_sale"
+    assert beer.error.message == (
+        "Такахаси не продаёт «Пиво «Скамья запасных»». "
+        "В продаже: Лапша Такахаси."
+    )
+    assert beer.error.options == ["Лапша Такахаси"]
+
+    engine.handle(parse_intent({"action": "travel", "destination": "рынок"}))
+    engine.handle(parse_intent({"action": "travel", "destination": "Скамья"}))
+    whiskey = engine.handle(parse_intent({"action": "buy", "item": "виски"}))
+    assert not whiskey.ok
+    assert whiskey.error is not None
+    assert whiskey.error.code == "item_absent"
+    assert whiskey.error.message == (
+        "Вадим не продаёт «виски». В продаже: Пиво «Скамья запасных»."
+    )
+    assert whiskey.error.options == ["Пиво «Скамья запасных»"]
+
+
+def test_recent_events_filter_public_private_and_npc_audience(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+
+    public = engine.recent_events()
+    assert [row["id"] for row in public] == [
+        "base_dc:event_press_broke",
+        "base_dc:event_brahmin_caravan_late",
+        "base_dc:event_beer_price_up",
+        "base_dc:event_market_generator",
+    ]
+    assert all("summary" in row and "tags" in row for row in public)
+
+    nat = engine.recent_events(NAT)
+    assert {row["id"] for row in nat} == {
+        "base_dc:event_press_broke",
+        "base_dc:event_brahmin_caravan_late",
+        "base_dc:event_beer_price_up",
+        "base_dc:event_nat_record_sales",
+        "base_dc:event_market_generator",
+    }
+    assert "base_dc:event_travis_radio_slip" not in {
+        row["id"] for row in nat
+    }
+
+    vadim = engine.recent_events(VADIM)
+    assert len(vadim) == 8
+    assert {row["id"] for row in vadim} == {
+        "base_dc:event_press_broke",
+        "base_dc:event_brahmin_caravan_late",
+        "base_dc:event_noodle_fight",
+        "base_dc:event_scarlett_customer",
+        "base_dc:event_beer_price_up",
+        "base_dc:event_nat_record_sales",
+        "base_dc:event_travis_radio_slip",
+        "base_dc:event_market_generator",
+    }
+
+
+def test_recent_events_respect_window_and_limit(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    window_rules = bundle.rules.model_copy(
+        update={
+            "history": HistoryConfig(
+                recent_days=5, max_events=8, max_exchanges=6
+            )
+        }
+    )
+    window_engine = Engine.create(
+        registry,
+        bundle.settings,
+        window_rules,
+        bundle.economy,
+        EventLog("history-window", None),
+        rng_seed=1,
+    )
+    assert [row["id"] for row in window_engine.recent_events()] == [
+        "base_dc:event_beer_price_up",
+        "base_dc:event_market_generator",
+    ]
+
+    limit_rules = bundle.rules.model_copy(
+        update={
+            "history": HistoryConfig(
+                recent_days=14, max_events=3, max_exchanges=6
+            )
+        }
+    )
+    limit_engine = Engine.create(
+        registry,
+        bundle.settings,
+        limit_rules,
+        bundle.economy,
+        EventLog("history-limit", None),
+        rng_seed=1,
+    )
+    assert [row["id"] for row in limit_engine.recent_events()] == [
+        "base_dc:event_brahmin_caravan_late",
+        "base_dc:event_beer_price_up",
+        "base_dc:event_market_generator",
+    ]
+
+
+def test_record_dialogue_appends_event_and_feeds_memory(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+    before = engine.state_copy()
+
+    event = engine.record_dialogue(
+        NAT, "Нат", "поговорить с Нат", "Привет, Пайпер!"
+    )
+
+    assert event.kind == "dialogue"
+    assert event.source == "dialogue"
+    assert event.at == engine.state.clock.moment
+    assert event.payload == {
+        "target": NAT,
+        "speaker": "Нат",
+        "player_text": "поговорить с Нат",
+        "text": "Привет, Пайпер!",
+        "location": PUBLICK,
+    }
+    assert engine.state == before
+    assert engine.dialogue_history() == [event.payload]
+    assert engine.dialogue_history(NAT) == [event.payload]
+    assert engine.dialogue_history(VADIM) == []
+    assert engine.dialogue_history(limit=0) == []
+
+    memory = engine.dialogue_memory(NAT)
+    assert memory["recent_events"] == engine.recent_events(NAT)
+    assert memory["dialogue_history"] == [event.payload]
+
+
+def test_dialogue_history_returns_last_exchanges(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+    for index in range(7):
+        engine.record_dialogue(
+            NAT,
+            "Нат",
+            f"реплика {index}",
+            f"ответ {index}",
+        )
+    engine.record_dialogue(VADIM, "Вадим", "поговорить с Вадимом", "Здравствуй.")
+
+    assert [
+        row["player_text"] for row in engine.dialogue_history()
+    ] == [
+        "реплика 2",
+        "реплика 3",
+        "реплика 4",
+        "реплика 5",
+        "реплика 6",
+        "поговорить с Вадимом",
+    ]
+    assert [row["text"] for row in engine.dialogue_history(NAT)] == [
+        "ответ 1",
+        "ответ 2",
+        "ответ 3",
+        "ответ 4",
+        "ответ 5",
+        "ответ 6",
+    ]
+    assert [
+        row["player_text"] for row in engine.dialogue_history(limit=2)
+    ] == ["реплика 6", "поговорить с Вадимом"]
 
 
 def test_consume_errors(registry: Registry, bundle: ConfigBundle) -> None:

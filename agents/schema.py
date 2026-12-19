@@ -63,7 +63,7 @@ def parser_schema(registry: Registry, rules: Rules) -> dict[str, Any]:
         _action(
             "buy",
             {
-                "item": {"type": "string", "enum": items},
+                "item": {"type": "string", "minLength": 1, "maxLength": 200},
                 "vendor": {"type": "string", "enum": npcs},
                 "quantity": {"type": "integer", "minimum": 1, "maximum": 99},
             },

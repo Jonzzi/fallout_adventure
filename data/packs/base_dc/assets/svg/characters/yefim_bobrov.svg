@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400">
+  <ellipse cx="100" cy="392" rx="56" ry="9" fill="#1a1a1a" opacity="0.22"/>
+  <!-- ноги -->
+  <path d="M74,268 L84,374 L100,374 L98,282 Z" fill="#4a4236" stroke="#1a1a1a" stroke-width="2.7" stroke-linejoin="round"/>
+  <path d="M126,268 L116,374 L100,374 L102,282 Z" fill="#423a30" stroke="#1a1a1a" stroke-width="2.7" stroke-linejoin="round"/>
+  <path d="M78,368 L102,368 L106,394 L72,394 Q68,380 78,368 Z" fill="#2a221a" stroke="#1a1a1a" stroke-width="2.6"/>
+  <path d="M98,368 L122,368 Q132,380 128,394 L94,394 Z" fill="#2a221a" stroke="#1a1a1a" stroke-width="2.6"/>
+  <!-- чуть сутулый корпус -->
+  <path d="M64,132 Q100,120 136,132 L142,278 L58,278 Z" fill="#9a9a92" stroke="#1a1a1a" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M64,132 L80,140 L72,278 L58,278 Z" fill="#4a4a42" stroke="#1a1a1a" stroke-width="2.4"/>
+  <path d="M136,132 L120,140 L128,278 L142,278 Z" fill="#42423a" stroke="#1a1a1a" stroke-width="2.4"/>
+  <path d="M80,140 L100,180 L120,140 L108,134 L100,154 L92,134 Z" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="2.2"/>
+  <line x1="100" y1="180" x2="100" y2="270" stroke="#1a1a1a" stroke-width="2"/>
+  <!-- руки прижаты, держат блокнот -->
+  <path d="M64,138 Q40,178 54,246 L76,246 Q62,188 80,154 Z" fill="#8a8a82" stroke="#1a1a1a" stroke-width="2.6"/>
+  <path d="M136,138 Q160,178 146,246 L124,246 Q138,188 120,154 Z" fill="#7d7d75" stroke="#1a1a1a" stroke-width="2.6"/>
+  <!-- блокнот и руки -->
+  <rect x="64" y="216" width="72" height="58" rx="4" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="2.6"/>
+  <path d="M76,216 L76,274" stroke="#a83232" stroke-width="4"/>
+  <line x1="88" y1="232" x2="124" y2="232" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="88" y1="244" x2="122" y2="244" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="88" y1="256" x2="116" y2="256" stroke="#1a1a1a" stroke-width="1.8"/>
+  <circle cx="60" cy="246" r="11" fill="#e0b890" stroke="#1a1a1a" stroke-width="2.3"/>
+  <circle cx="140" cy="246" r="11" fill="#e0b890" stroke="#1a1a1a" stroke-width="2.3"/>
+  <!-- голова с очками -->
+  <rect x="88" y="108" width="24" height="26" fill="#e0b890" stroke="#1a1a1a" stroke-width="2.5"/>
+  <ellipse cx="100" cy="90" rx="29" ry="33" fill="#e0b890" stroke="#1a1a1a" stroke-width="2.8"/>
+  <path d="M72,82 Q70,54 96,50 Q126,48 130,78 Q112,68 96,70 Q82,72 72,82 Z" fill="#6a5a48" stroke="#1a1a1a" stroke-width="2.5"/>
+  <circle cx="86" cy="90" r="11" fill="none" stroke="#1a1a1a" stroke-width="2.8"/>
+  <circle cx="114" cy="90" r="11" fill="none" stroke="#1a1a1a" stroke-width="2.8"/>
+  <line x1="97" y1="90" x2="103" y2="90" stroke="#1a1a1a" stroke-width="2.4"/>
+  <circle cx="86" cy="90" r="3" fill="#1a1a1a"/>
+  <circle cx="114" cy="90" r="3" fill="#1a1a1a"/>
+  <path d="M94,110 Q100,114 106,110" fill="none" stroke="#1a1a1a" stroke-width="2.3"/>
+  <path d="M78,72 L72,62 M122,72 L128,62" stroke="#1a1a1a" stroke-width="2.3"/>
+  <!-- карандаш за ухом -->
+  <line x1="126" y1="86" x2="138" y2="70" stroke="#e8c84a" stroke-width="3"/>
+  <line x1="138" y1="70" x2="140" y2="66" stroke="#1a1a1a" stroke-width="3"/>
+</svg>

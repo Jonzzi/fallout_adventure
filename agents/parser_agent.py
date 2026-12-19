@@ -226,9 +226,11 @@ class LLMParser:
                 data.get("target"), self.registry.find_character, "NPC", index
             )
         elif action == "buy":
-            data["item"] = self._required_id(
-                data.get("item"), self.registry.find_item, "предмет", index
-            )
+            raw_item = data.get("item")
+            if not isinstance(raw_item, str) or not raw_item.strip():
+                raise _ReplyError(f"интент {index}: не указан предмет")
+            found_item = self.registry.find_item(raw_item)
+            data["item"] = found_item.id if found_item is not None else raw_item.strip()
             vendor = data.get("vendor")
             if vendor is not None:
                 data["vendor"] = self._required_id(
@@ -278,8 +280,6 @@ class LLMParser:
             if intent.target not in self.registry.characters:
                 raise _ReplyError(f"интент {index}: NPC {intent.target!r} отсутствует в реестре")
         elif isinstance(intent, BuyIntent):
-            if intent.item not in self.registry.items:
-                raise _ReplyError(f"интент {index}: предмет {intent.item!r} отсутствует в реестре")
             if intent.vendor is not None and intent.vendor not in self.registry.characters:
                 raise _ReplyError(f"интент {index}: продавец {intent.vendor!r} отсутствует в реестре")
         elif isinstance(intent, ConsumeIntent):

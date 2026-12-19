@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Literal, Mapping
@@ -73,6 +74,44 @@ class ExitDef(RegistryModel):
     locked: bool = False
 
 
+class NpcFixtureDef(RegistryModel):
+    """Резидент локации: его группа-якорь живёт в SVG локации."""
+
+    character: str = Field(min_length=1)
+    group: str = Field(min_length=1, pattern=r"^[A-Za-z_][A-Za-z0-9_.-]*$")
+
+
+class GuestSlotDef(RegistryModel):
+    """Точка на полу, куда рендер ставит гостя поверх сцены."""
+
+    id: str = Field(min_length=1, pattern=r"^[a-z0-9_]+$")
+    x: int = Field(ge=0, le=800)
+    y: int = Field(ge=0, le=600)
+    scale: float = Field(gt=0, le=5)
+
+
+class RecentEventDef(RegistryModel):
+    """Событие мира незадолго до старта; источник памяти NPC."""
+
+    id: str = Field(min_length=1)
+    at: datetime
+    location: str | None = None
+    title: str = Field(min_length=1)
+    summary: str = Field(min_length=1)
+    tags: tuple[str, ...] = ()
+    public: bool = False
+    known_by: tuple[str, ...] = ()
+
+    _tags = field_validator("tags", "known_by")(_check_nonempty_strings)
+
+    @field_validator("at")
+    @classmethod
+    def _naive_at(cls, value: datetime) -> datetime:
+        if value.tzinfo is not None:
+            raise ValueError("время события должно быть без таймзоны")
+        return value
+
+
 class LocationDef(RegistryModel):
     id: str = Field(min_length=1)
     name: str = Field(min_length=1, pattern=NAME_RE)
@@ -84,6 +123,8 @@ class LocationDef(RegistryModel):
     svg: str = Field(pattern=SVG_RE)
     exits: tuple[ExitDef, ...] = ()
     aliases: tuple[str, ...] = ()
+    npc_fixtures: tuple[NpcFixtureDef, ...] = ()
+    guest_slots: tuple[GuestSlotDef, ...] = ()
 
     _aliases = field_validator("aliases")(_check_aliases)
 
@@ -106,6 +147,7 @@ class CharacterDef(RegistryModel):
     persona: str = Field(min_length=1)
     aliases: tuple[str, ...] = ()
     sells: tuple[str, ...] = ()
+    sprite: str | None = Field(default=None, pattern=r"^[a-z0-9_]+\.svg$")
     canon_lock: bool = True
     schedule: tuple[ScheduleEntry, ...] = Field(min_length=1)
 
@@ -244,10 +286,12 @@ class PackDataPaths(RegistryModel):
     locations: str = Field(min_length=1)
     characters: str = Field(min_length=1)
     items: str = Field(min_length=1)
+    recent_events: str | None = None
 
 
 class PackAssets(RegistryModel):
     svg_dir: str = Field(min_length=1)
+    character_svg_dir: str = Field(default="assets/svg/characters", min_length=1)
     style: str = Field(min_length=1)
 
 
@@ -373,6 +417,8 @@ class Registry:
         default_factory=lambda: MappingProxyType({})
     )
     svg_dir: Path = Path()
+    character_svg_dir: Path = Path()
+    recent_events: tuple[RecentEventDef, ...] = ()
 
     def find_location(self, reference: str) -> LocationDef | None:
         location_id = reference if reference in self.locations else self.location_aliases.get(
@@ -424,7 +470,9 @@ def build_registry(
     active_locations: tuple[str, ...],
     svg_dir: Path | None = None,
     *,
+    character_svg_dir: Path | None = None,
     personas: tuple[PersonaDef, ...] = (),
+    recent_events: tuple[RecentEventDef, ...] = (),
 ) -> Registry:
     """Собрать реестр из уже провалидированных определений."""
 
@@ -460,6 +508,8 @@ def build_registry(
         style=style,
         personas=MappingProxyType(persona_map),
         svg_dir=svg_dir if svg_dir is not None else Path(),
+        character_svg_dir=character_svg_dir if character_svg_dir is not None else Path(),
+        recent_events=recent_events,
     )
 
 
@@ -468,6 +518,7 @@ __all__ = [
     "District",
     "EffectKey",
     "ExitDef",
+    "GuestSlotDef",
     "ItemDef",
     "ItemEffect",
     "ItemType",
@@ -475,6 +526,7 @@ __all__ = [
     "LineDef",
     "LocationDef",
     "LocationType",
+    "NpcFixtureDef",
     "PackAssets",
     "PackCounts",
     "PackDataPaths",
@@ -487,6 +539,7 @@ __all__ = [
     "PersonaPersonality",
     "PersonaVoice",
     "Rarity",
+    "RecentEventDef",
     "Registry",
     "RegistryError",
     "RegistryModel",

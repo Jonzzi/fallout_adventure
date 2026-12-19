@@ -25,6 +25,8 @@
     </radialGradient>
   </defs>
 
+  <g id="scene-back">
+
   <!-- каркас -->
   <polygon id="ceilFill" points="0,64 180,110 800,110 800,0 0,0" fill="#201812"/>
   <line x1="0" y1="64" x2="180" y2="110" stroke="#3e3020" stroke-width="5"/>
@@ -172,6 +174,14 @@
   </g>
   <polygon points="577,233 600,233 708,277 665,277" fill="#9a9a9a" stroke="#1a1a1a" stroke-width="2.00" class="ol" data-sw="2"/>
 
+  </g>
+
+  <g id="scene-actors">
+    <g id="npc-nat" data-sprite="nat_wright.svg" transform="translate(480,166) scale(0.8)"/>
+  </g>
+
+  <g id="scene-front">
+
   <!-- столик -->
   <polygon points="505,455 635,455 615,435 485,435" fill="#000" opacity="0.3"/>
   <polygon points="500,344 496,341 496,432 500,435" fill="#2e2416" stroke="#1a1a1a" stroke-width="1.50" class="ol" data-sw="1.5"/>
@@ -221,11 +231,16 @@
     <circle cx="742" cy="500" r="2.5"/><circle cx="772" cy="492" r="2.5"/><circle cx="742" cy="540" r="2.5"/><circle cx="772" cy="532" r="2.5"/>
   </g>
 
+  </g>
+
+  <g id="scene-fx">
+
   <!-- ночь / виньетка / косяки -->
   <rect id="nightRect" x="0" y="0" width="800" height="600" fill="#0b1626" opacity="0.35" display="none"/>
   <rect id="vigRect" x="0" y="0" width="800" height="600" fill="url(#vig)" opacity="1"/>
   <g fill="#0d0d0a" opacity="0.65">
     <rect x="0" y="0" width="12" height="600"/><rect x="788" y="0" width="12" height="600"/>
     <rect x="0" y="0" width="800" height="10"/><rect x="0" y="590" width="800" height="10"/>
+  </g>
   </g>
 </svg>

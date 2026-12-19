@@ -249,6 +249,11 @@ def test_embellishment_runs_in_worker_and_is_displayed(
     assert dialogue.thread is not None and dialogue.thread is not threading.main_thread()
     assert ("narration", "Тишина типографии.") in app.entries
     assert app.last_dialogue == ("Нат", "Привет.")
+    assert app.dialogue_log == [
+        ("Вы", "поговорить с Нат"),
+        ("Нат", "Привет."),
+    ]
+    assert engine.dialogue_history("base_dc:npc_nat_wright")[-1]["text"] == "Привет."
     app.draw()
 
 
@@ -271,6 +276,9 @@ def test_cosmetic_failure_keeps_engine_text(
     assert app.last_response is not None and app.last_response.ok
     assert app.last_response.narrative
     assert app.last_dialogue is None
+    assert app.dialogue_log[0] == ("Вы", "поговорить с Нат")
+    assert app.dialogue_log[1][0] == ""
+    assert "Нат" in app.dialogue_log[1][1]
     assert not any(kind == "narration" for kind, _ in app.entries)
     app.draw()
 

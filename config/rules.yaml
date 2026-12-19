@@ -120,3 +120,9 @@ inventory:
 
 parser:
   macro_max_intents: 4
+
+# Память диалогов и недавние события мира. Числа — тюнинг, не код.
+history:
+  recent_days: 14
+  max_events: 8
+  max_exchanges: 6

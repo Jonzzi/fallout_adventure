@@ -17,9 +17,11 @@ data:
   locations: data/locations.yaml
   characters: data/characters.yaml
   items: data/items.yaml
+  recent_events: data/recent_events.yaml
 
 assets:
   svg_dir: assets/svg/locations
+  character_svg_dir: assets/svg/characters
   style: assets/style.yaml
 
 provides:

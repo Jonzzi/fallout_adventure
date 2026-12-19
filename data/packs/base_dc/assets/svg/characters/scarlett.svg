@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400">
+  <ellipse cx="100" cy="392" rx="52" ry="9" fill="#1a1a1a" opacity="0.22"/>
+  <!-- ноги -->
+  <path d="M79,280 L84,374 L97,374 L97,290 Z" fill="#7a3a3a" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M121,280 L116,374 L103,374 L103,290 Z" fill="#6e3434" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M80,368 L100,368 L102,394 L72,394 Q70,380 80,368 Z" fill="#3a1e1e" stroke="#1a1a1a" stroke-width="2.5"/>
+  <path d="M100,368 L120,368 Q130,380 128,394 L98,394 Z" fill="#3a1e1e" stroke="#1a1a1a" stroke-width="2.5"/>
+  <!-- платье и фартук -->
+  <path d="M76,162 L124,162 L140,300 L60,300 Z" fill="#a83232" stroke="#1a1a1a" stroke-width="2.7" stroke-linejoin="round"/>
+  <path d="M84,168 L116,168 L126,304 L74,304 Z" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="2.5"/>
+  <path d="M78,246 L122,246" stroke="#6a4a2a" stroke-width="4"/>
+  <path d="M76,162 Q100,180 124,162" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+  <!-- руки: поднос и кружка -->
+  <path d="M76,170 Q52,206 58,246 L78,242 Q72,212 88,182 Z" fill="#b03a3a" stroke="#1a1a1a" stroke-width="2.5"/>
+  <circle cx="66" cy="250" r="11" fill="#e0b890" stroke="#1a1a1a" stroke-width="2.2"/>
+  <path d="M124,170 Q150,190 150,220 L130,226 Q128,198 112,182 Z" fill="#b03a3a" stroke="#1a1a1a" stroke-width="2.5"/>
+  <circle cx="140" cy="226" r="11" fill="#e0b890" stroke="#1a1a1a" stroke-width="2.2"/>
+  <!-- поднос -->
+  <ellipse cx="66" cy="240" rx="40" ry="9" fill="#6a5a42" stroke="#1a1a1a" stroke-width="2.5"/>
+  <path d="M30,240 Q66,250 102,240" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+  <!-- кружка на подносе -->
+  <path d="M48,210 L48,238 A8,3 0 0 0 64,238 L64,210 Z" fill="#c98a2a" stroke="#1a1a1a" stroke-width="2.3"/>
+  <ellipse cx="56" cy="210" rx="8" ry="3" fill="#f0e8c8" stroke="#1a1a1a" stroke-width="2"/>
+  <path d="M64,216 Q74,222 64,232" fill="none" stroke="#1a1a1a" stroke-width="2.2"/>
+  <path d="M78,214 L78,236 A6,2.5 0 0 0 90,236 L90,214 Z" fill="#9a9a92" stroke="#1a1a1a" stroke-width="2"/>
+  <!-- голова, пучок -->
+  <circle cx="100" cy="126" r="29" fill="#e8c09a" stroke="#1a1a1a" stroke-width="2.8"/>
+  <path d="M72,122 Q70,92 100,88 Q132,92 128,124 Q116,108 100,108 Q84,108 72,122 Z" fill="#6a3a1a" stroke="#1a1a1a" stroke-width="2.5"/>
+  <circle cx="130" cy="92" r="16" fill="#6a3a1a" stroke="#1a1a1a" stroke-width="2.5"/>
+  <path d="M120,88 Q134,80 144,92" fill="none" stroke="#8a4a2a" stroke-width="2"/>
+  <circle cx="90" cy="126" r="3.2" fill="#1a1a1a"/>
+  <circle cx="112" cy="126" r="3.2" fill="#1a1a1a"/>
+  <path d="M92,140 Q100,146 108,140" fill="none" stroke="#1a1a1a" stroke-width="2.3" stroke-linecap="round"/>
+  <circle cx="82" cy="136" r="4" fill="#c98a6a" opacity="0.5"/>
+  <circle cx="120" cy="136" r="4" fill="#c98a6a" opacity="0.5"/>
+  <!-- усталые тени под глазами -->
+  <path d="M84,133 Q90,136 96,133 M106,133 Q112,136 118,133" fill="none" stroke="#a87858" stroke-width="1.6" opacity="0.8"/>
+</svg>

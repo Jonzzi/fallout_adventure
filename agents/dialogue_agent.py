@@ -9,6 +9,8 @@ import json
 import re
 from pathlib import Path
 
+from typing import Any, Callable
+
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from agents.client import LLMClient
@@ -73,11 +75,14 @@ class LLMDialogue:
         registry: Registry,
         rules: Rules,
         config: LLMConfig,
+        *,
+        history_provider: Callable[[str], dict[str, Any]] | None = None,
     ) -> None:
         self.client = client
         self.registry = registry
         self.rules = rules
         self.config = config
+        self.history_provider = history_provider
         self.schema = dialogue_schema(config.dialogue.max_chars)
         self.system_prompt = (_PROMPT_DIR / "dialogue_system.md").read_text(
             encoding="utf-8"
@@ -109,6 +114,18 @@ class LLMDialogue:
             return None
 
         grounding = dialogue_grounding(self.registry, state, self.rules, character)
+        if self.history_provider is not None:
+            try:
+                memory = self.history_provider(character.id)
+            except Exception:  # память не имеет права ломать реплику
+                memory = None
+            if isinstance(memory, dict):
+                grounding["recent_events"] = list(
+                    memory.get("recent_events") or []
+                )
+                grounding["dialogue_history"] = list(
+                    memory.get("dialogue_history") or []
+                )
         persona_json = self._persona_json(persona)
         scene_json = json.dumps(grounding, ensure_ascii=False, separators=(",", ":"))
         limits_json = json.dumps(

@@ -63,7 +63,7 @@ def test_preflight_reports_ready_without_network() -> None:
     assert checks["LLM"].status == "ok"
     assert "llama_cpp_local" in checks["LLM"].detail
     assert "parser 45 с/1024" in checks["LLM"].detail
-    assert "dialogue 30 с/1024" in checks["LLM"].detail
+    assert "dialogue 45 с/2048" in checks["LLM"].detail
     assert "narrator 30 с/1024" in checks["LLM"].detail
     assert "попыток 2" in checks["LLM"].detail
     assert checks["Журналы"].status == "ok"

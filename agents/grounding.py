@@ -169,6 +169,9 @@ def dialogue_grounding(
     state: GameState,
     rules: Rules,
     npc: CharacterDef,
+    *,
+    recent_events: list[dict[str, Any]] | None = None,
+    dialogue_history: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Сцена, суженная до собеседника. Чужие товары/цены сюда не попадают."""
 
@@ -193,6 +196,10 @@ def dialogue_grounding(
                 }
             )
         payload["npc"]["sells"] = stock
+    if recent_events:
+        payload["recent_events"] = recent_events
+    if dialogue_history:
+        payload["dialogue_history"] = dialogue_history
     return payload
 
 

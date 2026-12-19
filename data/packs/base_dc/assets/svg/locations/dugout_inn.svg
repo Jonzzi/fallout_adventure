@@ -25,6 +25,8 @@
   </linearGradient>
 </defs>
 
+<g id="scene-back">
+
 <!-- каркас: VP=(400,190); дальняя стена 200..620 база 310; стык потолка 95 -->
 <polygon id="ceilFill" points="0,40 200,95 620,95 800,40 800,0 0,0" fill="#20242a"/>
 <rect id="backWall" x="200" y="95" width="420" height="215" fill="#5a7a80"/>
@@ -134,6 +136,16 @@
   <circle cx="410" cy="160" r="40" fill="url(#warm)" opacity="0.33"/>
 </g>
 
+</g>
+
+<g id="scene-actors">
+  <g id="npc-vadim" data-sprite="vadim_bobrov.svg" transform="translate(280,120) scale(0.8)"/>
+  <g id="npc-yefim" data-sprite="yefim_bobrov.svg" transform="translate(412,128) scale(0.78)"/>
+  <g id="npc-scarlett" data-sprite="scarlett.svg" transform="translate(30,220) scale(0.8)"/>
+</g>
+
+<g id="scene-front">
+
 <!-- стойка прямо по курсу: проход за ней 310..360 -->
 <polygon points="270,360 560,360 590,376 300,376" fill="url(#shR)"/>
 <rect x="270" y="243" width="290" height="117" fill="#4a3018" stroke="#1a1a1a" stroke-width="2.50" class="ol" data-sw="2.5"/>
@@ -241,11 +253,16 @@
 <polygon points="430,522 462,522 472,526 440,526" fill="url(#shR)"/>
 <polygon points="430,522 462,522 455,515 423,515" fill="#c9c2b0" stroke="#1a1a1a" stroke-width="1.00" class="ol" data-sw="1"/>
 
+</g>
+
+<g id="scene-fx">
+
 <!-- ночь / виньетка / косяки входной двери за камерой -->
 <rect id="nightRect" x="0" y="0" width="800" height="600" fill="#0b1626" opacity="0.35" display="none"/>
 <rect id="vigRect" x="0" y="0" width="800" height="600" fill="url(#vig)" opacity="1"/>
 <g fill="#0d0d0a" opacity="0.65">
   <rect x="0" y="0" width="12" height="600"/><rect x="788" y="0" width="12" height="600"/>
   <rect x="0" y="0" width="800" height="10"/><rect x="0" y="590" width="800" height="10"/>
+</g>
 </g>
 </svg>

@@ -34,8 +34,8 @@ def test_bundle_loads_llm(bundle: ConfigBundle) -> None:
     assert llm.parser.max_tokens == 1024
     assert llm.parser.timeout_s == 45
     assert llm.dialogue.enabled is True
-    assert llm.dialogue.max_tokens == 1024
-    assert llm.dialogue.timeout_s == 30
+    assert llm.dialogue.max_tokens == 2048
+    assert llm.dialogue.timeout_s == 45
     assert llm.narrator.enabled is False
     assert llm.narrator.max_tokens == 1024
     assert llm.narrator.timeout_s == 30
