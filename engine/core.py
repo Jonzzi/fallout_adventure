@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Sequence
 
@@ -62,6 +63,12 @@ _EPILOGUES = {
 
 def _clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
+
+
+@dataclass(frozen=True)
+class _RouteExit:
+    exit_def: ExitDef
+    option: str
 
 
 def _snapshot(state: GameState) -> dict[str, Any]:
@@ -445,6 +452,12 @@ class Engine:
                     f"Неизвестное место: «{intent.destination}».",
                     self._exit_options(location.id),
                 )
+            if destination.id == location.id:
+                return self._fail(
+                    "already_here",
+                    f"Вы уже в «{location.display_name}».",
+                    self._exit_options(location.id),
+                )
             if destination.id not in self.settings.sprint.locations:
                 return self._fail(
                     "no_exit",
@@ -460,6 +473,18 @@ class Engine:
                 None,
             )
             if exit_def is None:
+                routes = self._route_exits(location.id, destination.id)
+                if routes:
+                    route_names = ", ".join(
+                        f"«{self._location(exit.exit_def.destination).display_name}»"
+                        for exit in routes
+                    )
+                    return self._fail(
+                        "no_exit",
+                        f"Отсюда нет пути в «{destination.display_name}» напрямую. "
+                        f"Можно пройти через: {route_names}.",
+                        [exit.option for exit in routes],
+                    )
                 return self._fail(
                     "no_exit",
                     f"Отсюда нет пути в «{destination.display_name}».",
@@ -1135,6 +1160,32 @@ class Engine:
             f"{exit_def.label} ({self._location(exit_def.destination).display_name})"
             for exit_def in self.exits_for(location_id)
         ]
+
+    def _route_exits(
+        self, location_id: str, destination_id: str
+    ) -> list["_RouteExit"]:
+        """Однопрыжковые маршруты через доступный выход: подсказка вместо тупика."""
+
+        routes: list[_RouteExit] = []
+        seen: set[str] = set()
+        for first in self.exits_for(location_id):
+            if first.locked or first.destination == destination_id:
+                continue
+            middle = self.registry.locations.get(first.destination)
+            if middle is None or middle.id in seen:
+                continue
+            if any(
+                second.destination == destination_id and not second.locked
+                for second in self.exits_for(middle.id)
+            ):
+                seen.add(middle.id)
+                routes.append(
+                    _RouteExit(
+                        exit_def=first,
+                        option=f"{first.label} ({middle.display_name})",
+                    )
+                )
+        return routes
 
     def _stock_options(self, vendors: list[CharacterDef]) -> list[str]:
         names: list[str] = []

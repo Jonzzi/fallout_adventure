@@ -80,11 +80,12 @@ def test_layout_fits_window(size: tuple[int, int]) -> None:
     layout = compute_layout(size)
     width, height = size
     assert layout.size == size
+    assert not hasattr(layout, "status")
     for rect in (
         layout.scene,
-        layout.narrative,
+        layout.location,
         layout.input,
-        layout.status,
+        layout.narrative,
         layout.dialogue,
         layout.modal,
     ):
@@ -94,14 +95,18 @@ def test_layout_fits_window(size: tuple[int, int]) -> None:
 
     assert layout.scene.width / layout.scene.height == pytest.approx(4 / 3, abs=0.02)
     assert layout.scene.top == layout.margin
-    assert layout.narrative.top == layout.scene.bottom + layout.gap
-    assert layout.narrative.bottom == layout.input.top - layout.gap
+    assert layout.location.left == layout.input.left == layout.margin
+    assert layout.location.right == layout.input.right
+    assert layout.location.top == layout.scene.bottom + layout.gap
+    assert layout.location.bottom == layout.input.top - layout.gap
     assert layout.input.bottom == height - layout.margin
-    assert layout.status.right == layout.dialogue.right == width - layout.margin
+    assert layout.narrative.top == layout.margin
+    assert layout.narrative.left == layout.dialogue.left
+    assert layout.narrative.right == layout.dialogue.right == width - layout.margin
     assert layout.dialogue.bottom == height - layout.margin
-    assert layout.status.bottom + layout.gap == layout.dialogue.top
-    assert layout.scene.right <= layout.status.left
-    assert layout.narrative.right <= layout.status.left
+    assert layout.narrative.bottom + layout.gap == layout.dialogue.top
+    assert layout.scene.right <= layout.narrative.left
+    assert layout.location.right <= layout.narrative.left
     assert layout.modal.center == (width // 2, height // 2)
 
 
@@ -488,6 +493,90 @@ def test_app_dialogue_log_scrolls_and_follows_tail(
     assert not app._dialogue_follow
 
 
+def test_app_dialogue_mode_sends_line_directly_and_button_closes(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+    app = new_app(registry, bundle, engine)
+
+    assert app.submit_and_wait("поговорить с Нат")
+    assert app.dialogue_target == NAT
+    assert engine.state.clock.iso() == "2285-10-15T08:05"
+    app.draw()
+    assert "end_dialogue" in app.buttons
+
+    # Свободная фраза не прошла бы через парсер команд: в диалоговом режиме
+    # она уходит NPC напрямую, без префикса «Сказать».
+    assert app.submit_and_wait("Что нового, Нат?")
+    assert app.last_response is not None and app.last_response.ok
+    assert app.last_response.action == "talk"
+    assert engine.state.turn == 2
+    assert engine.state.clock.iso() == "2285-10-15T08:10"
+    assert app.dialogue_target == NAT
+    assert ("Вы", "Что нового, Нат?") in app.dialogue_log
+    assert "Сказать" not in " ".join(text for _, text in app.dialogue_log)
+
+    app.draw()
+    button = app.buttons["end_dialogue"]
+    app.handle_event(
+        pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=button.center)
+    )
+    assert app.dialogue_target is None
+    assert not app.paused
+    assert app.entries[-1][0] == "system"
+    assert "Разговор с Нат завершён." in app.entries[-1][1]
+    app.draw()
+    assert app.buttons == {}
+
+    assert app.submit_and_wait("осмотреться")
+    assert app.last_response is not None
+    assert app.last_response.action == "look"
+
+
+def test_app_escape_ends_dialogue_before_pause(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    engine = new_engine(registry, bundle)
+    app = new_app(registry, bundle, engine)
+
+    assert app.submit_and_wait("поговорить с Нат")
+    assert app.dialogue_target == NAT
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
+    assert app.dialogue_target is None
+    assert not app.paused
+
+
+def test_app_dialogue_closes_when_npc_leaves(
+    registry: Registry, bundle: ConfigBundle
+) -> None:
+    base = new_engine(registry, bundle)
+    state: GameState = base.state_copy()
+    state.clock = state.clock.model_copy(
+        update={"moment": datetime(2285, 10, 15, 8, 55)}
+    )
+    engine = Engine(
+        registry,
+        bundle.settings,
+        bundle.rules,
+        bundle.economy,
+        state,
+        EventLog("ui-departure", None),
+    )
+    app = new_app(registry, bundle, engine)
+
+    assert app.submit_and_wait("поговорить с Нат")
+    assert engine.state.clock.iso() == "2285-10-15T09:00"
+    assert app.dialogue_target is None
+    assert app.last_response is not None and app.last_response.ok
+    assert ("", "Нат больше не рядом — разговор завершён.") in app.dialogue_log
+    assert any(
+        kind == "system" and "Нат больше не рядом" in text
+        for kind, text in app.entries
+    )
+    app.draw()
+    assert "end_dialogue" not in app.buttons
+
+
 def test_app_history_modal_reads_engine_dialogue_history(
     registry: Registry, bundle: ConfigBundle
 ) -> None:
@@ -569,34 +658,47 @@ def test_app_letters_type_text_instead_of_triggering_hotkeys(
     assert app.exit_requested
 
 
-def test_app_status_panel_scrolls_with_wheel(
+def test_app_status_screen_toggles_and_scrolls_with_wheel(
     registry: Registry, bundle: ConfigBundle
 ) -> None:
     engine = new_engine(registry, bundle)
     app = new_app(registry, bundle, engine)
     app.player_name = "Пайпер Райт, редактор «Общественных событий» " * 60
+
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F3))
+    assert app.show_status
     app.draw()
     assert app.status_max_scroll > 0
-    assert app.status_scroll == 0
+    assert app.status_scroll == app.status_max_scroll
+    assert app.buttons == {}
 
     app.handle_event(
         pygame.event.Event(
-            pygame.MOUSEWHEEL, y=1, pos=app.layout.status.center
+            pygame.MOUSEWHEEL, y=-1, pos=app.layout.modal.center
         )
     )
     app.draw()
-    assert 0 < app.status_scroll <= app.status_max_scroll
+    assert 0 < app.status_scroll < app.status_max_scroll
     scrolled = app.status_scroll
 
     app.handle_event(
         pygame.event.Event(
-            pygame.MOUSEWHEEL, y=-1, pos=app.layout.status.center
+            pygame.MOUSEWHEEL, y=1, pos=app.layout.modal.center
         )
     )
     app.draw()
-    assert app.status_scroll < scrolled
+    assert app.status_scroll > scrolled
     assert app.modal_scroll == 0
     assert app.dialogue_scroll == 0
+
+    before = app.status_scroll
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_PAGEDOWN))
+    app.draw()
+    assert app.status_scroll < before
+
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
+    assert not app.show_status
+    assert not app.paused
 
 
 def test_app_epilogue_modal_scrolls_and_closes(
@@ -737,20 +839,31 @@ def test_app_route_smoke_at_both_target_sizes(
     app = new_app(registry, bundle, engine)
 
     route = [
-        "осмотреться",
-        "поговорить с Нат",
-        "идти на рынок",
-        "идти к Такахаси",
-        "поговорить с роботом",
-        "купить лапшу",
-        "идти на рынок",
-        "идти в Скамью",
+        ("осмотреться", "look"),
+        ("поговорить с Нат", "talk"),
+        ("идти на рынок", "travel"),
+        ("идти к Такахаси", "travel"),
+        ("поговорить с роботом", "talk"),
+        ("купить лапшу", "buy"),
+        ("идти на рынок", "travel"),
+        ("идти в Скамью", "travel"),
     ]
-    for command in route:
+    for command, action in route:
+        if app.dialogue_target is not None:
+            app.handle_event(
+                pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)
+            )
+            assert app.dialogue_target is None
+            assert not app.paused
         assert app.submit_and_wait(command), command
         assert app.last_response is not None, command
         assert app.last_response.ok, (command, app.last_response.error)
+        assert app.last_response.action == action, command
         assert not app.terminal, command
+        if action == "talk":
+            assert app.dialogue_target is not None, command
+        else:
+            assert app.dialogue_target is None, command
 
     assert engine.state.clock.iso() == "2285-10-15T08:18"
     assert engine.state.player.location == "base_dc:loc_dugout_inn"

@@ -258,11 +258,30 @@ class RuleCommandParser:
                 f"Не знаю места «{rest}».",
                 options,
             )
+        if location.id == ctx.location.id:
+            raise ParseError(
+                "already_here",
+                f"Вы уже в «{location.display_name}».",
+                options,
+            )
         exit_def = next(
             (candidate for candidate in exits if candidate.destination == location.id),
             None,
         )
         if exit_def is None:
+            routes = self._route_exits(exits, location.id)
+            if routes:
+                route_names = ", ".join(
+                    f"«{self.registry.locations[route.destination].display_name}»"
+                    for route in routes
+                    if route.destination in self.registry.locations
+                )
+                raise ParseError(
+                    "no_exit",
+                    f"Отсюда нет пути в «{location.display_name}» напрямую. "
+                    f"Можно пройти через: {route_names}.",
+                    [self._exit_option(route) for route in routes],
+                )
             raise ParseError(
                 "no_exit",
                 f"Отсюда нет пути в «{location.display_name}».",
@@ -427,6 +446,28 @@ class RuleCommandParser:
         destination = self.registry.locations.get(exit_def.destination)
         name = destination.display_name if destination is not None else exit_def.destination
         return f"{exit_def.label} ({name})"
+
+    def _route_exits(
+        self, exits: list[ExitDef], destination_id: str
+    ) -> list[ExitDef]:
+        routes: list[ExitDef] = []
+        seen: set[str] = set()
+        active = set(self.registry.active_locations)
+        for first in exits:
+            if first.locked or first.destination == destination_id:
+                continue
+            middle = self.registry.locations.get(first.destination)
+            if middle is None or middle.id in seen:
+                continue
+            if any(
+                second.destination == destination_id
+                and second.destination in active
+                and not second.locked
+                for second in middle.exits
+            ):
+                seen.add(middle.id)
+                routes.append(first)
+        return routes
 
     def _stock_options(self, ctx: TurnContext) -> list[str]:
         names: list[str] = []

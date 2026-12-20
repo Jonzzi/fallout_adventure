@@ -101,10 +101,14 @@ class App:
         self.last_response: EngineResponse | None = None
         self.last_dialogue: tuple[str, str] | None = None
         self.dialogue_log: list[tuple[str, str]] = []
+        self.dialogue_target: str | None = None
         self._pending_talk = False
         self._pending_talk_narrative = ""
+        self._dialogue_departure_message: str | None = None
         self.worker_busy = False
         self.worker_phase: str | None = None
+        self._worker_started: float | None = None
+        self._wait_second: int | None = None
         self._worker_results: queue.Queue[tuple[str, object]] = queue.Queue()
         self._worker_thread: threading.Thread | None = None
         self._closed = False
@@ -118,6 +122,11 @@ class App:
         self.narrative_viewport = 1
         self._focus_latest = False
         self._first_narrative_draw = True
+        self.location_scroll = 0
+        self.location_max_scroll = 0
+        self.location_viewport = 1
+        self._location_to_top = True
+        self._last_location_id: str | None = None
         self.dialogue_scroll = 0
         self.dialogue_max_scroll = 0
         self.dialogue_viewport = 1
@@ -125,11 +134,13 @@ class App:
         self.status_scroll = 0
         self.status_max_scroll = 0
         self.status_viewport = 1
+        self._status_to_top = False
         self.modal_scroll = 0
         self.modal_max_scroll = 0
         self.modal_viewport = 1
         self._modal_to_top = False
         self.show_history = False
+        self.show_status = False
         self._history_to_top = False
         self.history_scroll = 0
         self.history_max_scroll = 0
@@ -154,18 +165,54 @@ class App:
             or self.paused
             or self.terminal
             or self.show_history
+            or self.show_status
             or self.worker_busy
             or self._closed
         ):
             return False
+        if self.dialogue_target is not None:
+            return self._submit_dialogue(text)
         self.history.append(text)
         self.history_index = None
         self.draft = ""
         self.last_dialogue = None
         self._pending_talk = False
         self._pending_talk_narrative = ""
+        self._dialogue_departure_message = None
         self.entries.append(("player", f"› {text}"))
         self._start_prepare(text)
+        self._after_entry()
+        return True
+
+    def _submit_dialogue(self, text: str) -> bool:
+        """Реплика в разговоре идёт напрямую NPC, без парсера и префикса «Сказать»."""
+
+        assert self.dialogue_target is not None
+        self.history.append(text)
+        self.history_index = None
+        self.draft = ""
+        self.last_dialogue = None
+        self._pending_talk = False
+        self._pending_talk_narrative = ""
+        self._dialogue_departure_message = None
+        self.entries.append(("player", f"› {text}"))
+        ctx = self.engine.context()
+        plan = TurnPlan(
+            text=text,
+            turn=ctx.turn,
+            moment=ctx.moment,
+            intents=(
+                TalkIntent(
+                    target=self.dialogue_target,
+                    topic=text,
+                    source="player",
+                ),
+            ),
+        )
+        self.worker_busy = True
+        self.worker_phase = "apply"
+        self._worker_started = time.monotonic()
+        self._complete_plan(plan)
         self._after_entry()
         return True
 
@@ -193,6 +240,7 @@ class App:
         self._closed = True
         self.worker_busy = False
         self.worker_phase = None
+        self._worker_started = None
         while True:
             try:
                 self._worker_results.get_nowait()
@@ -203,6 +251,7 @@ class App:
     def _start_prepare(self, text: str) -> None:
         self.worker_busy = True
         self.worker_phase = "prepare"
+        self._worker_started = time.monotonic()
         ctx = self.engine.context()
         service = self.turn_service
 
@@ -232,6 +281,7 @@ class App:
             self._finish_turn()
             return
         self.worker_phase = "embellish"
+        self._worker_started = time.monotonic()
 
         def work() -> None:
             try:
@@ -312,6 +362,9 @@ class App:
             self.terminal = True
             self.paused = False
             self.show_history = False
+            self.show_status = False
+            self.dialogue_target = None
+            self._dialogue_departure_message = None
             self._modal_to_top = True
             self.modal_scroll = 0
             if response.game_over is not None:
@@ -336,9 +389,40 @@ class App:
         if response.ok and talk is not None:
             self._pending_talk = True
             self._pending_talk_narrative = response.narrative or ""
+            self.dialogue_target = talk.target
             self.dialogue_log.append(("Вы", plan.text))
+        self._sync_dialogue_presence()
         self._start_embellish(plan, response, self.engine.state_copy())
         self._after_entry()
+
+    def _character_name(self, character_id: str) -> str:
+        character = self.engine.registry.find_character(character_id)
+        if character is None:
+            character = self.engine.registry.characters.get(character_id)
+        return character.display_name if character is not None else character_id
+
+    def _end_dialogue(self, message: str | None = None) -> None:
+        if self.dialogue_target is None:
+            return
+        name = self._character_name(self.dialogue_target)
+        self.dialogue_target = None
+        if message is None:
+            message = f"Разговор с {name} завершён."
+        self.entries.append(("system", message))
+        self.dialogue_log.append(("", message))
+        self.dirty = True
+
+    def _sync_dialogue_presence(self) -> None:
+        if self.dialogue_target is None:
+            return
+        present = {npc.id for npc in self.engine.context().present_npcs}
+        if self.dialogue_target in present:
+            return
+        name = self._character_name(self.dialogue_target)
+        self.dialogue_target = None
+        self._dialogue_departure_message = (
+            f"{name} больше не рядом — разговор завершён."
+        )
 
     def _complete_embellishment(
         self, embellishment: Embellishment | None
@@ -355,6 +439,7 @@ class App:
                     (embellishment.speaker or "", embellishment.dialogue)
                 )
                 self._pending_talk = False
+                self._pending_talk_narrative = ""
         self._finish_turn()
 
     def _finish_turn(self) -> None:
@@ -363,8 +448,15 @@ class App:
                 self.dialogue_log.append(("", self._pending_talk_narrative))
             self._pending_talk = False
             self._pending_talk_narrative = ""
+        if self._dialogue_departure_message is not None:
+            message = self._dialogue_departure_message
+            self._dialogue_departure_message = None
+            self.entries.append(("system", message))
+            self.dialogue_log.append(("", message))
         self.worker_busy = False
         self.worker_phase = None
+        self._worker_started = None
+        self._wait_second = None
         self._worker_thread = None
         self._after_entry()
 
@@ -391,6 +483,11 @@ class App:
         try:
             while not self.exit_requested:
                 self._poll_async()
+                if self.worker_busy:
+                    elapsed = self._elapsed_wait_seconds()
+                    if elapsed != self._wait_second:
+                        self._wait_second = elapsed
+                        self.dirty = True
                 for event in pygame.event.get():
                     self.handle_event(event)
                 if self.dirty:
@@ -420,6 +517,7 @@ class App:
                 not self.paused
                 and not self.terminal
                 and not self.show_history
+                and not self.show_status
                 and not self.worker_busy
             ):
                 self.input_text = (self.input_text + event.text)[:MAX_INPUT]
@@ -470,7 +568,20 @@ class App:
                 self._scroll_history(-self._page_step(self.history_viewport))
             return
 
+        if self.show_status:
+            if event.key in (pygame.K_ESCAPE, pygame.K_F3):
+                self.show_status = False
+                self.dirty = True
+            elif event.key == pygame.K_PAGEUP:
+                self._scroll_status(self._page_step(self.status_viewport))
+            elif event.key == pygame.K_PAGEDOWN:
+                self._scroll_status(-self._page_step(self.status_viewport))
+            return
+
         if event.key == pygame.K_ESCAPE:
+            if self.dialogue_target is not None:
+                self._end_dialogue()
+                return
             self.paused = True
             self.modal_scroll = 0
             self.modal_max_scroll = 0
@@ -478,9 +589,18 @@ class App:
             return
         if event.key == pygame.K_F1:
             self.show_history = True
+            self.show_status = False
             self._history_to_top = True
             self.history_scroll = 0
             self.history_max_scroll = 0
+            self.dirty = True
+            return
+        if event.key == pygame.K_F3:
+            self.show_status = True
+            self.show_history = False
+            self._status_to_top = True
+            self.status_scroll = 0
+            self.status_max_scroll = 0
             self.dirty = True
             return
         if self.worker_busy:
@@ -528,12 +648,15 @@ class App:
         if self.paused or self.terminal:
             self._scroll_modal(direction * lines)
             return
+        if self.show_status:
+            self._scroll_status(direction * lines)
+            return
         if self.layout.dialogue.collidepoint(pos):
             self._scroll_dialogue(direction * lines)
-        elif self.layout.status.collidepoint(pos):
-            self._scroll_status(direction * lines)
         elif self.layout.narrative.collidepoint(pos):
             self._scroll_narrative(-direction * lines)
+        elif self.layout.location.collidepoint(pos):
+            self._scroll_location(direction * lines)
 
     @staticmethod
     def _page_step(viewport: int) -> int:
@@ -543,6 +666,12 @@ class App:
         self._focus_latest = False
         self.first_visible = max(
             0, min(self.max_first, self.first_visible + delta_lines)
+        )
+        self.dirty = True
+
+    def _scroll_location(self, delta_lines: int) -> None:
+        self.location_scroll = max(
+            0, min(self.location_max_scroll, self.location_scroll + delta_lines)
         )
         self.dirty = True
 
@@ -583,16 +712,19 @@ class App:
         self.dirty = True
 
     def draw(self) -> None:
+        self.buttons = {}
         self.screen.fill(self.theme.background)
         self._draw_scene()
-        self._draw_narrative()
+        self._draw_location()
         self._draw_input()
-        self._draw_status()
+        self._draw_narrative()
         self._draw_dialogue()
         if self.paused or self.terminal:
             self._draw_modal()
         elif self.show_history:
             self._draw_history_modal()
+        elif self.show_status:
+            self._draw_status()
 
     # -------------------------------------------------------------- рисование
     def _draw_scene(self) -> None:
@@ -611,6 +743,42 @@ class App:
         self._scene_error = error
         self.screen.blit(surface, self.layout.scene.topleft)
         pygame.draw.rect(self.screen, self.theme.border, self.layout.scene, width=1)
+
+    def _draw_location(self) -> None:
+        state = self.engine.state
+        location = self.engine.registry.locations[state.player.location]
+        context = self.engine.context()
+        if self._last_location_id != location.id:
+            self._last_location_id = location.id
+            self._location_to_top = True
+        content = draw_panel(
+            self.screen,
+            self.layout.location,
+            self.theme,
+            title=location.display_name,
+            title_font=self.fonts.title,
+        )
+        people = ", ".join(npc.display_name for npc in context.present_npcs) or "никого"
+        exits = "\n".join(f"• {exit_def.label}" for exit_def in context.exits) or "• нет"
+        text = (
+            f"{location.description.strip()}\n\n"
+            f"Сейчас здесь: {people}\n"
+            f"Выходы:\n{exits}"
+        )
+        block, scroll = self._paint_text(
+            content,
+            text,
+            self.fonts.small,
+            self.theme.text,
+            scroll=self.location_scroll,
+            hint="Колесо — прокрутка",
+            muted_color=self.theme.muted,
+            to_top=self._location_to_top,
+        )
+        self._location_to_top = False
+        self.location_max_scroll = block.max_scroll
+        self.location_viewport = block.viewport
+        self.location_scroll = scroll
 
     def _draw_narrative(self) -> None:
         content = draw_panel(
@@ -706,22 +874,38 @@ class App:
             pygame.Rect(caret_x, content.y + 3, 2, font.get_height()),
         )
 
+    def _elapsed_wait_seconds(self) -> int:
+        if not self.worker_busy or self._worker_started is None:
+            return 0
+        return max(0, int(time.monotonic() - self._worker_started))
+
     def _input_banner(self) -> str | None:
         if self.terminal:
             return "Сессия окончена. Enter, Esc или F2 — закрыть."
         if self.paused:
             return "Пауза. Esc — продолжить."
         if self.worker_busy:
-            return "Модель думает…"
+            elapsed = self._elapsed_wait_seconds()
+            label = {
+                "prepare": "разбор команды",
+                "apply": "применение хода",
+                "embellish": "ответ сцены и NPC",
+            }.get(self.worker_phase or "", "ожидание ответа")
+            return f"Модель думает… {elapsed} с · {label}"
         return None
 
     def _draw_status(self) -> None:
+        overlay = pygame.Surface(self.layout.size, pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 170))
+        self.screen.blit(overlay, (0, 0))
+        self.buttons = {}
         content = draw_panel(
             self.screen,
-            self.layout.status,
+            self.layout.modal,
             self.theme,
             title="Статус",
-            title_font=self.fonts.title,
+            title_font=self.fonts.display,
+            fill=self.theme.panel_alt,
         )
         state = self.engine.state
         location = self.engine.registry.locations[state.player.location]
@@ -756,26 +940,52 @@ class App:
             self.fonts.small,
             self.theme.text,
             scroll=self.status_scroll,
-            hint="Колесо — прокрутка",
+            hint="PgUp/PgDn, колесо — прокрутка · F3/Esc — закрыть",
+            to_top=self._status_to_top,
         )
+        self._status_to_top = False
         self.status_max_scroll = block.max_scroll
         self.status_viewport = block.viewport
         self.status_scroll = scroll
 
     def _draw_dialogue(self) -> None:
+        title = "Разговор"
+        if self.dialogue_target is not None:
+            title = f"Разговор · {self._character_name(self.dialogue_target)}"
         content = draw_panel(
             self.screen,
             self.layout.dialogue,
             self.theme,
-            title="Разговор",
+            title=title,
             title_font=self.fonts.title,
         )
-        context = self.engine.context()
-        people = ", ".join(npc.display_name for npc in context.present_npcs) or "никого"
-        exits = "\n".join(f"• {exit_def.label}" for exit_def in context.exits) or "нет"
-        parts = [f"Рядом: {people}", "", "Выходы:", exits]
+        button_height = 30
+        active = self.dialogue_target is not None
+        text_rect = content
+        if active:
+            text_rect = pygame.Rect(
+                content.x,
+                content.y,
+                content.width,
+                max(1, content.height - button_height - 8),
+            )
+            button = pygame.Rect(
+                content.x,
+                content.bottom - button_height,
+                content.width,
+                button_height,
+            )
+            draw_button(
+                self.screen,
+                button,
+                "Завершить разговор (Esc)",
+                self.fonts.small,
+                self.theme,
+                focused=True,
+            )
+            self.buttons["end_dialogue"] = button
+        parts: list[str] = []
         if self.dialogue_log:
-            parts.append("")
             for speaker, line in self.dialogue_log:
                 parts.append(f"{speaker}: {line}" if speaker else line)
         elif (
@@ -784,11 +994,13 @@ class App:
             and self.last_response.action == "talk"
             and self.last_response.narrative
         ):
-            parts.extend(["", self.last_response.narrative])
+            parts.append(self.last_response.narrative)
+        else:
+            parts.append("Пока никто не говорил.")
         text = "\n".join(parts)
         desired = 0 if self._dialogue_follow else self.dialogue_scroll
         block, scroll = self._paint_text(
-            content,
+            text_rect,
             text,
             self.fonts.small,
             self.theme.text,
@@ -992,6 +1204,8 @@ class App:
                 self.dirty = True
             elif name == "quit":
                 self.exit_requested = True
+            elif name == "end_dialogue":
+                self._end_dialogue()
             return
 
     def _history_previous(self) -> None:

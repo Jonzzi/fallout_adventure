@@ -380,7 +380,7 @@ def test_stage3_envelope_error_keeps_state_and_journal(
         parser.parse("на Луну", engine.context())
 
     assert caught.value.code == "unknown_destination"
-    assert caught.value.options == ["Рынок", "Редакция"]
+    assert caught.value.options == ["идти рынок"]
     assert len(client.calls) == 1
     assert snapshot(engine) == before_state
     assert [event.kind for event in engine.log.events] == before_events

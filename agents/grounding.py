@@ -136,6 +136,7 @@ def scene_grounding(
         "time": state.clock.moment.isoformat(timespec="minutes"),
         "season": _season(rules, state.clock.moment.month),
         "day_part": _day_part(rules, state.clock.moment.hour),
+        "player_name": state.player.name,
         "location": {
             "id": location_id,
             "name": location.display_name if location is not None else location_id,
@@ -180,22 +181,21 @@ def dialogue_grounding(
         "id": npc.id,
         "name": npc.display_name,
         "role": npc.role,
+        "sells": [],
     }
-    if npc.sells:
-        stock = []
-        for item_id in npc.sells:
-            item = registry.items.get(item_id)
-            if item is None:
-                continue
-            stock.append(
-                {
-                    "id": item.id,
-                    "name": item.display_name,
-                    "price": item.value,
-                    "type": item.type,
-                }
-            )
-        payload["npc"]["sells"] = stock
+    stock = payload["npc"]["sells"]
+    for item_id in npc.sells:
+        item = registry.items.get(item_id)
+        if item is None:
+            continue
+        stock.append(
+            {
+                "id": item.id,
+                "name": item.display_name,
+                "price": item.value,
+                "type": item.type,
+            }
+        )
     if recent_events:
         payload["recent_events"] = recent_events
     if dialogue_history:

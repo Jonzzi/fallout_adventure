@@ -49,7 +49,7 @@ def test_preflight_reports_ready_without_network() -> None:
         ROOT,
         client_factory=HealthyClient,
         check_display=False,
-        check_cairo=False,
+        check_svg=False,
     )
     checks = _names(report)
     assert report.exit_code == 0
@@ -78,7 +78,7 @@ def test_preflight_svg_check_renders_scenes_with_sprites() -> None:
         ROOT,
         client_factory=HealthyClient,
         check_display=False,
-        check_cairo=True,
+        check_svg=True,
     )
     checks = _names(report)
     assert checks["SVG"].status == "ok"
@@ -90,7 +90,7 @@ def test_preflight_fails_clearly_when_llm_is_down() -> None:
         ROOT,
         client_factory=DeadClient,
         check_display=False,
-        check_cairo=False,
+        check_svg=False,
     )
     checks = _names(report)
     assert report.exit_code == 2
@@ -107,7 +107,7 @@ def test_preflight_reports_model_missing() -> None:
         ROOT,
         client_factory=ModelMissingClient,
         check_display=False,
-        check_cairo=False,
+        check_svg=False,
     )
     llm = _names(report)["LLM"]
     assert llm.status == "fail"
@@ -123,7 +123,7 @@ def test_preflight_cli_skips_checks_and_outputs_json(
             str(ROOT),
             "--skip-llm",
             "--no-display",
-            "--no-cairo",
+            "--no-svg",
             "--json",
         ]
     )

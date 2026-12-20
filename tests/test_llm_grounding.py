@@ -101,6 +101,7 @@ def test_scene_grounding_has_scene_but_not_registry(
     assert scene["location"]["description"]
     assert [npc["id"] for npc in scene["present"]] == [NAT]
     assert scene["caps"] == 200
+    assert scene["player_name"] == "Пайпер Райт"
     assert "locations" not in scene
     assert "npcs" not in scene
     assert "items" not in scene
@@ -116,6 +117,7 @@ def test_dialogue_grounding_narrows_to_npc(
 
     assert ground["npc"]["id"] == VADIM
     assert ground["npc"]["name"] == vadim.display_name
+    assert ground["player_name"] == "Пайпер Райт"
     assert [row["id"] for row in ground["npc"]["sells"]] == [BEER]
     assert ground["npc"]["sells"][0]["price"] == registry.items[BEER].value
     # Чужие товары и цены не попадают в диалоговый контекст.
@@ -130,7 +132,7 @@ def test_dialogue_grounding_without_stock(
     nat = registry.characters[NAT]
     ground = dialogue_grounding(registry, engine.state, bundle.rules, nat)
     assert ground["npc"]["id"] == NAT
-    assert "sells" not in ground["npc"]
+    assert ground["npc"]["sells"] == []
 
 
 def test_narrator_grounding_gets_diff_and_text(

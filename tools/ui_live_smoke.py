@@ -33,15 +33,17 @@ from ui.layout import fit_window_size  # noqa: E402
 
 NAT = "base_dc:npc_nat_wright"
 TAKAHASHI = "base_dc:npc_takahashi"
+# (команда, действие, время, говорящий, как завершить диалог, уже в диалоге)
 ROUTE = [
-    ("осмотреться", "look", "2285-10-15T08:01", None),
-    ("поговорить с Нат", "talk", "2285-10-15T08:06", NAT),
-    ("идти на рынок", "travel", "2285-10-15T08:07", None),
-    ("идти к Такахаси", "travel", "2285-10-15T08:08", None),
-    ("поговорить с роботом", "talk", "2285-10-15T08:13", TAKAHASHI),
-    ("купить лапшу", "buy", "2285-10-15T08:15", None),
-    ("съесть лапшу", "consume", "2285-10-15T08:20", None),
-    ("ждать 580 минут", "wait", "2285-10-15T18:00", None),
+    ("осмотреться", "look", "2285-10-15T08:01", None, None, False),
+    ("поговорить с Нат", "talk", "2285-10-15T08:06", NAT, None, False),
+    ("Что нового, Нат?", "talk", "2285-10-15T08:11", NAT, "button", True),
+    ("идти на рынок", "travel", "2285-10-15T08:12", None, None, False),
+    ("идти к Такахаси", "travel", "2285-10-15T08:13", None, None, False),
+    ("поговорить с роботом", "talk", "2285-10-15T08:18", TAKAHASHI, "esc", False),
+    ("купить лапшу", "buy", "2285-10-15T08:20", None, None, False),
+    ("съесть лапшу", "consume", "2285-10-15T08:25", None, None, False),
+    ("ждать 575 минут", "wait", "2285-10-15T18:00", None, None, False),
 ]
 
 
@@ -139,19 +141,25 @@ def main(argv: list[str] | None = None) -> int:
             _fail(f"SVG-сцена недоступна на старте: {app.renderer.last_error}")
         print("START OK: подсказка и сцена отрисованы, turn=0")
 
-        for command, action, expected_time, speaker_id in ROUTE:
+        for command, action, expected_time, speaker_id, end_mode, in_dialogue in ROUTE:
+            if (app.dialogue_target is not None) != in_dialogue:
+                _fail(
+                    f"неверный диалоговый режим перед командой {command!r}: "
+                    f"target={app.dialogue_target!r}"
+                )
             turn_before = engine.state.turn
             started = time.perf_counter()
             if not app.submit(command):
                 _fail(f"ввод отклонён до вызова: {command!r}")
             if not app.busy:
                 _fail(f"ход не ушёл в worker: {command!r}")
-            if app._input_banner() != "Модель думает…":
-                _fail(f"нет баннера ожидания: {command!r}")
+            banner = app._input_banner()
+            if banner is None or not banner.startswith("Модель думает…"):
+                _fail(f"нет баннера ожидания: {command!r}: {banner!r}")
             if app.submit("статус"):
                 _fail(f"ввод не заблокирован во время вызова: {command!r}")
             app.draw()
-            if engine.state.turn != turn_before:
+            if action != "talk" and engine.state.turn != turn_before:
                 _fail(f"состояние изменилось до готовности worker: {command!r}")
 
             app.wait_for_idle(timeout=args.timeout)
@@ -181,6 +189,11 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 if not line.strip() or "base_dc:" in line:
                     _fail(f"некорректная реплика NPC: {command!r}: {line!r}")
+                if app.dialogue_target != speaker_id:
+                    _fail(f"не открыт диалоговый режим: {command!r}")
+            elif app.dialogue_target is not None:
+                _fail(f"диалог не завершён после хода: {command!r}")
+            if speaker_id is not None:
                 print(
                     f"{elapsed:5.1f}s OK {command!r} -> {action} "
                     f"{actual_time} | {speaker}: {line[:80]}"
@@ -191,6 +204,25 @@ def main(argv: list[str] | None = None) -> int:
                     f"{actual_time} caps={engine.state.player.caps}"
                 )
             app.draw()
+            if end_mode == "button":
+                if "end_dialogue" not in app.buttons:
+                    _fail(f"нет кнопки завершения диалога: {command!r}")
+                end_pos = app.buttons["end_dialogue"].center
+                app.handle_event(
+                    pygame.event.Event(
+                        pygame.MOUSEBUTTONDOWN, button=1, pos=end_pos
+                    )
+                )
+                if app.dialogue_target is not None:
+                    _fail(f"кнопка не завершила диалог: {command!r}")
+                app.draw()
+            elif end_mode == "esc":
+                app.handle_event(
+                    pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)
+                )
+                if app.dialogue_target is not None or app.paused:
+                    _fail(f"Esc не завершил диалог: {command!r}")
+                app.draw()
 
         state = engine.state
         checks = [
@@ -204,6 +236,19 @@ def main(argv: list[str] | None = None) -> int:
             if actual != expected:
                 _fail(f"финал: {label} = {actual!r}, ожидалось {expected!r}")
         print("ROUTE OK: финальное состояние совпало")
+
+        # Экран «Статус» по F3 открывается поверх и закрывается Esc.
+        app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F3))
+        if not app.show_status:
+            _fail("F3 не открыл экран «Статус»")
+        app.draw()
+        if app.buttons:
+            _fail(f"на экране «Статус» лишние кнопки: {set(app.buttons)}")
+        app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
+        if app.show_status or app.paused:
+            _fail("Esc не закрыл «Статус» без паузы")
+        app.draw()
+        print("STATUS OK: F3/Esc")
 
         # Проверка resize на 1366×768 и повторная отрисовка.
         app.resize((1366, 768))

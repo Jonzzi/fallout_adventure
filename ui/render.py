@@ -1,4 +1,4 @@
-"""SVG-сцена → pygame.Surface: резиденты в слое сцены, гости поверх, ночь фильтром."""
+"""SVG-сцена → pygame.Surface через resvg-py: резиденты в слое сцены, гости поверх, ночь фильтром."""
 from __future__ import annotations
 
 import io
@@ -13,6 +13,32 @@ from ui.theme import Color
 
 _SVG_NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", _SVG_NS)
+
+
+def _svg_to_png(
+    *,
+    width: int,
+    height: int,
+    svg_string: str | None = None,
+    svg_path: Path | None = None,
+) -> bytes:
+    """Растеризовать SVG в PNG-байты без системного libcairo."""
+
+    import resvg_py
+
+    kwargs: dict[str, object] = {"width": int(width), "height": int(height)}
+    if svg_string is not None:
+        kwargs["svg_string"] = svg_string
+    elif svg_path is not None:
+        kwargs["svg_path"] = str(svg_path)
+    else:
+        raise ValueError("не передан SVG")
+    png = resvg_py.svg_to_bytes(**kwargs)
+    if not png:
+        raise ValueError("resvg-py вернул пустой PNG")
+    if not isinstance(png, (bytes, bytearray, memoryview)):
+        raise TypeError(f"resvg-py вернул {type(png).__name__} вместо PNG-байтов")
+    return bytes(png)
 
 
 class SceneRenderer:
@@ -50,7 +76,12 @@ class SceneRenderer:
         self._cache: dict[
             tuple[str, tuple[int, int], bool, tuple[str, ...]], pygame.Surface
         ] = {}
-        self._sprite_cache: dict[tuple[str, int, int], pygame.Surface | None] = {}
+        self._cache_errors: dict[
+            tuple[str, tuple[int, int], bool, tuple[str, ...]], str | None
+        ] = {}
+        self._sprite_cache: dict[
+            tuple[str, int, int], tuple[pygame.Surface | None, str | None]
+        ] = {}
 
     def render(
         self,
@@ -69,6 +100,7 @@ class SceneRenderer:
         )
         cached = self._cache.get(key)
         if cached is not None:
+            self.last_error = self._cache_errors.get(key)
             return cached
         surface = self._compose(location, (width, height), present)
         if night and self.night_alpha:
@@ -76,10 +108,25 @@ class SceneRenderer:
             overlay.fill((*self.night_color, self.night_alpha))
             surface.blit(overlay, (0, 0))
         self._cache[key] = surface
+        self._cache_errors[key] = self.last_error
+        return surface
+
+    def render_sprite(
+        self, filename: str, size: tuple[int, int] = (200, 400)
+    ) -> pygame.Surface | None:
+        """Отрисовать отдельный спрайт NPC (для диагностики и проверок)."""
+
+        width, height = max(1, int(size[0])), max(1, int(size[1]))
+        self.last_error = None
+        errors: list[str] = []
+        surface = self._sprite_surface(filename, width, height, errors)
+        if errors:
+            self.last_error = "; ".join(errors)
         return surface
 
     def clear(self) -> None:
         self._cache.clear()
+        self._cache_errors.clear()
         self._sprite_cache.clear()
 
     @property
@@ -151,29 +198,21 @@ class SceneRenderer:
             for child in list(sprite_root):
                 group.append(child)
         xml = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-        import cairosvg
-
-        png = cairosvg.svg2png(
-            bytestring=xml,
-            output_width=size[0],
-            output_height=size[1],
+        png = _svg_to_png(
+            svg_string=xml.decode("utf-8"),
+            width=size[0],
+            height=size[1],
         )
-        if png is None:
-            raise ValueError("cairosvg вернул пустой PNG")
         return self._surface_from_png(png, size)
 
     def _rasterize_path(
         self, path: Path, size: tuple[int, int]
     ) -> pygame.Surface:
-        import cairosvg
-
-        png = cairosvg.svg2png(
-            url=str(path),
-            output_width=size[0],
-            output_height=size[1],
+        png = _svg_to_png(
+            svg_path=path,
+            width=size[0],
+            height=size[1],
         )
-        if png is None:
-            raise ValueError("cairosvg вернул пустой PNG")
         return self._surface_from_png(png, size)
 
     @staticmethod
@@ -223,25 +262,28 @@ class SceneRenderer:
         errors: list[str],
     ) -> pygame.Surface | None:
         key = (filename, width, height)
-        if key in self._sprite_cache:
-            return self._sprite_cache[key]
+        cached = self._sprite_cache.get(key)
+        if cached is not None:
+            surface, error = cached
+            if error:
+                errors.append(error)
+            return surface
         path = self.character_svg_dir / filename
         surface: pygame.Surface | None = None
+        error_text: str | None = None
         try:
-            import cairosvg
-
-            png = cairosvg.svg2png(
-                url=str(path),
-                output_width=width,
-                output_height=height,
+            png = _svg_to_png(
+                svg_path=path,
+                width=width,
+                height=height,
             )
-            if png is None:
-                raise ValueError("cairosvg вернул пустой PNG")
             surface = self._surface_from_png(png, (width, height))
         except Exception as exc:  # отсутствующий спрайт не роняет сцену
-            errors.append(f"{path}: {exc}")
+            error_text = f"{path}: {exc}"
+            errors.append(error_text)
+            self._sprite_cache[key] = (None, error_text)
             return None
-        self._sprite_cache[key] = surface
+        self._sprite_cache[key] = (surface, None)
         return surface
 
     def _placeholder(

@@ -137,7 +137,11 @@ def test_submit_is_nonblocking_and_locks_input(
     assert parser.started.wait(1)
     assert app.busy
     assert app.worker_phase == "prepare"
-    assert app._input_banner() == "Модель думает…"
+    banner = app._input_banner()
+    assert banner is not None
+    assert banner.startswith("Модель думает… ")
+    assert banner.endswith(" с · разбор команды")
+    assert app._elapsed_wait_seconds() >= 0
     assert engine.state.turn == 0
 
     # Повторный ввод не запускает второй ход.
@@ -281,6 +285,44 @@ def test_cosmetic_failure_keeps_engine_text(
     assert "Нат" in app.dialogue_log[1][1]
     assert not any(kind == "narration" for kind, _ in app.entries)
     app.draw()
+
+
+def test_dialogue_mode_direct_line_bypasses_parser_and_uses_worker(
+    registry: Registry, bundle: ConfigBundle, engine: Engine
+) -> None:
+    dialogue = RecordingDialogue()
+    app = new_app(
+        registry,
+        bundle,
+        engine,
+        RuleCommandParser(registry),
+        dialogue=dialogue,
+    )
+
+    assert app.submit_and_wait("поговорить с Нат")
+    assert app.dialogue_target == "base_dc:npc_nat_wright"
+    assert dialogue.calls == ["поговорить с Нат"]
+    assert engine.state.clock.iso() == "2285-10-15T08:05"
+
+    # Свободная фраза не является командой парсера: в диалоговом режиме она
+    # уходит напрямую NPC через TurnService/Engine и остаётся в журнале.
+    assert app.submit_and_wait("Привет, как дела?")
+    assert engine.state.clock.iso() == "2285-10-15T08:10"
+    assert engine.state.turn == 2
+    assert app.last_response is not None
+    assert app.last_response.ok and app.last_response.action == "talk"
+    assert dialogue.calls == ["поговорить с Нат", "Привет, как дела?"]
+    assert app.dialogue_target == "base_dc:npc_nat_wright"
+    history = engine.dialogue_history("base_dc:npc_nat_wright")
+    assert history[-1]["player_text"] == "Привет, как дела?"
+    assert history[-1]["text"] == "Привет."
+    assert ("Вы", "Привет, как дела?") in app.dialogue_log
+    assert ("Нат", "Привет.") in app.dialogue_log
+    assert dialogue.thread is not None and dialogue.thread is not threading.main_thread()
+
+    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
+    assert app.dialogue_target is None
+    assert not app.paused
 
 
 def test_run_loop_polls_worker_without_freezing(

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Диагностика запуска: окружение, пак, LLM, дисплей, SVG и журналы.
+"""Диагностика запуска: окружение, пак, LLM, дисплей, SVG (resvg-py) и журналы.
 
 Запуск: `.venv/bin/python tools/preflight.py` или `python main.py --diagnose`.
 Проверка не создаёт игровую сессию и не меняет состояние; при ошибке возвращает
-код 2, чтобы `run.sh` не открывал окно с заведомо сломанной конфигурацией.
+код 2, чтобы лаунчер не открывал окно с заведомо сломанной конфигурацией.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ _DEPENDENCIES = (
     ("pygame", "pygame-ce"),
     ("pydantic", "pydantic"),
     ("yaml", "PyYAML"),
-    ("cairosvg", "cairosvg"),
+    ("resvg_py", "resvg-py"),
 )
 _FONT_FAMILIES = ("dejavusans", "liberationsans", "notosans", "arial")
 
@@ -107,10 +107,13 @@ def run_preflight(
     client_factory: Callable[[Any], Any] | None = None,
     check_llm: bool = True,
     check_display: bool = True,
-    check_cairo: bool = True,
+    check_svg: bool = True,
+    check_cairo: bool | None = None,
 ) -> Report:
     """Собрать отчёт. Сетевой вызов — только health() LLM, если check_llm."""
 
+    if check_cairo is False:
+        check_svg = False
     report = Report()
     root = Path(root).resolve()
 
@@ -207,10 +210,10 @@ def run_preflight(
     else:
         report.add("Дисплей", "warn", "проверка пропущена (--no-display)")
 
-    if check_cairo:
-        _check_cairo(report, registry)
+    if check_svg:
+        _check_svg(report, registry)
     else:
-        report.add("SVG", "warn", "проверка пропущена (--no-cairo)")
+        report.add("SVG", "warn", "проверка пропущена (--no-svg)")
 
     try:
         logs_dir = bundle.logs_dir
@@ -288,7 +291,7 @@ def _check_display(report: Report, bundle: ConfigBundle) -> None:
             pygame.display.quit()
 
 
-def _check_cairo(report: Report, registry: Registry) -> None:
+def _check_svg(report: Report, registry: Registry) -> None:
     try:
         from ui.render import SceneRenderer
 
@@ -296,20 +299,38 @@ def _check_cairo(report: Report, registry: Registry) -> None:
             registry.svg_dir,
             character_svg_dir=registry.character_svg_dir,
         )
-        present = tuple(registry.characters.values())
-        for location in registry.locations.values():
-            surface = renderer.render(location, (160, 120), False, present)
-            if surface.get_size() != (160, 120):
+        present = tuple(
+            sorted(registry.characters.values(), key=lambda item: item.id)
+        )
+        for location in sorted(
+            registry.locations.values(), key=lambda item: item.id
+        ):
+            for night in (False, True):
+                surface = renderer.render(location, (160, 120), night, present)
+                if surface.get_size() != (160, 120):
+                    raise ValueError(
+                        f"{location.svg}: неожиданный размер {surface.get_size()}"
+                    )
+                if renderer.last_error is not None:
+                    raise ValueError(renderer.last_error)
+        sprites: list[str] = []
+        for character in sorted(
+            registry.characters.values(), key=lambda item: item.id
+        ):
+            if not character.sprite:
+                continue
+            surface = renderer.render_sprite(character.sprite, (100, 200))
+            if surface is None or surface.get_size() != (100, 200):
                 raise ValueError(
-                    f"{location.svg}: неожиданный размер {surface.get_size()}"
+                    renderer.last_error
+                    or f"{character.id}: спрайт {character.sprite} не отрисован"
                 )
-            if renderer.last_error is not None:
-                raise ValueError(renderer.last_error)
+            sprites.append(character.sprite)
         report.add(
             "SVG",
             "ok",
-            "сцены и спрайты NPC растеризуются "
-            f"({len(registry.locations)} локаций)",
+            f"сцены ({len(registry.locations)} локаций) и спрайты "
+            f"({len(sprites)}) растеризуются через resvg-py",
         )
     except Exception as exc:  # noqa: BLE001
         report.add(
@@ -331,14 +352,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=ROOT, help="корень проекта")
     parser.add_argument("--skip-llm", action="store_true", help="не проверять LLM")
     parser.add_argument("--no-display", action="store_true", help="не проверять дисплей")
-    parser.add_argument("--no-cairo", action="store_true", help="не проверять SVG/cairosvg")
+    parser.add_argument("--no-svg", action="store_true", help="не проверять SVG/resvg-py")
+    parser.add_argument(
+        "--no-cairo",
+        dest="no_svg",
+        action="store_true",
+        help=argparse.SUPPRESS,
+    )
     parser.add_argument("--json", action="store_true", help="вывести отчёт в JSON")
     args = parser.parse_args(argv)
     report = run_preflight(
         args.root,
         check_llm=not args.skip_llm,
         check_display=not args.no_display,
-        check_cairo=not args.no_cairo,
+        check_svg=not args.no_svg,
     )
     if args.json:
         print(json.dumps(report.as_dict(), ensure_ascii=False, indent=2))

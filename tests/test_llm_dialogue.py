@@ -105,7 +105,8 @@ def narrator_config(bundle: ConfigBundle, **updates):
 def test_dialogue_happy_path_uses_persona_and_keeps_state(
     bundle: ConfigBundle, registry: Registry, engine: Engine
 ) -> None:
-    client = FakeClient(result({"reply": "Пайпер, это тянет на первую полосу!"}))
+    reply = "Пайпер, с такой историей тебе прямая дорога на первую полосу."
+    client = FakeClient(result({"reply": reply}))
     agent = LLMDialogue(client, registry, bundle.rules, bundle.llm)
     snapshot = engine.state.model_copy(deep=True)
 
@@ -115,7 +116,7 @@ def test_dialogue_happy_path_uses_persona_and_keeps_state(
         TalkIntent(target=NAT, source="llm"),
     )
 
-    assert answer == ("Нат", "Пайпер, это тянет на первую полосу!")
+    assert answer == ("Нат", reply)
     assert engine.state == snapshot
     assert len(client.calls) == 1
     call = client.calls[0]
@@ -186,7 +187,8 @@ def test_dialogue_unknown_or_absent_npc_makes_no_calls(
 def test_dialogue_narrows_context_to_interlocutor(
     bundle: ConfigBundle, registry: Registry, engine: Engine
 ) -> None:
-    client = FakeClient(result({"reply": "Добро пожаловать в «Скамью запасных»!"}))
+    reply = "Заходи, Пайпер! В «Скамье запасных» всегда рады своим."
+    client = FakeClient(result({"reply": reply}))
     agent = LLMDialogue(client, registry, bundle.rules, bundle.llm)
     state = engine.state_copy()
     state.player.location = DUGOUT
@@ -197,7 +199,7 @@ def test_dialogue_narrows_context_to_interlocutor(
         TalkIntent(target=VADIM, source="llm"),
     )
 
-    assert answer is not None and answer[0] == "Вадим"
+    assert answer == ("Вадим", reply)
     user = client.calls[0].messages[1].content
     assert "base_dc:item_drink_beer_dugout" in user
     assert "base_dc:item_food_noodles_takashi" not in user
@@ -207,9 +209,10 @@ def test_dialogue_narrows_context_to_interlocutor(
 def test_dialogue_invalid_json_is_repaired(
     bundle: ConfigBundle, registry: Registry, engine: Engine
 ) -> None:
+    reply = "Я не маленькая, просто ещё не вытянулась."
     client = FakeClient(
         result({"say": "не то поле"}),
-        result({"reply": "Я не маленькая, я просто низкая."}),
+        result({"reply": reply}),
     )
     agent = LLMDialogue(client, registry, bundle.rules, bundle.llm)
 
@@ -219,7 +222,7 @@ def test_dialogue_invalid_json_is_repaired(
         TalkIntent(target=NAT, source="llm"),
     )
 
-    assert answer == ("Нат", "Я не маленькая, я просто низкая.")
+    assert answer == ("Нат", reply)
     assert len(client.calls) == 2
     assert client.calls[1].attempt == 2
     assert client.calls[1].messages[-2].role == "assistant"
@@ -229,9 +232,10 @@ def test_dialogue_invalid_json_is_repaired(
 def test_dialogue_rejects_adult_content_for_minor_and_retries(
     bundle: ConfigBundle, registry: Registry, engine: Engine
 ) -> None:
+    reply = "Пайпер, с такой историей тебе прямая дорога на первую полосу."
     client = FakeClient(
         result({"reply": "Нат, ты выглядишь сексуально."}),
-        result({"reply": "Пайпер, это тянет на первую полосу!"}),
+        result({"reply": reply}),
     )
     agent = LLMDialogue(client, registry, bundle.rules, bundle.llm)
 
@@ -241,11 +245,33 @@ def test_dialogue_rejects_adult_content_for_minor_and_retries(
         TalkIntent(target=NAT, source="llm"),
     )
 
-    assert answer == ("Нат", "Пайпер, это тянет на первую полосу!")
+    assert answer == ("Нат", reply)
     assert len(client.calls) == 2
     repair = client.calls[1].messages[-1].content
     assert "канон-лок" in repair.lower()
     assert "сексуальн" not in repair.lower()
+
+
+def test_dialogue_rejects_verbatim_voice_phrase_and_retries(
+    bundle: ConfigBundle, registry: Registry, engine: Engine
+) -> None:
+    reply = "Я не маленькая, просто ещё не вытянулась."
+    client = FakeClient(
+        result({"reply": "Я не маленькая, я просто низкая."}),
+        result({"reply": reply}),
+    )
+    agent = LLMDialogue(client, registry, bundle.rules, bundle.llm)
+
+    answer = agent.reply(
+        engine.state,
+        "поговорить с Нат",
+        TalkIntent(target=NAT, source="llm"),
+    )
+
+    assert answer == ("Нат", reply)
+    assert len(client.calls) == 2
+    repair = client.calls[1].messages[-1].content
+    assert "дословно повторяет любимую фразу" in repair
 
 
 def test_dialogue_rejects_adult_content_twice_and_falls_back(

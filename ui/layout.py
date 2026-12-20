@@ -1,4 +1,4 @@
-"""Адаптивная вёрстка: сцена, хроника, ввод, статус и разговор."""
+"""Адаптивная вёрстка: сцена и локация слева, хроника и разговор справа."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,9 +12,9 @@ class Layout:
     margin: int
     gap: int
     scene: pygame.Rect
-    narrative: pygame.Rect
+    location: pygame.Rect
     input: pygame.Rect
-    status: pygame.Rect
+    narrative: pygame.Rect
     dialogue: pygame.Rect
     modal: pygame.Rect
 
@@ -71,30 +71,31 @@ def compute_layout(
     right_x = margin + left_width + gap
     right_width = width - margin - right_x
 
-    scene_height = round((height - margin * 2 - input_height - gap * 2) * 0.68)
-    scene_height = max(240, scene_height)
+    available_height = height - margin * 2 - input_height - gap * 2
+    scene_height = round(available_height * 0.62)
+    scene_height = max(220, scene_height)
     scene_width = min(left_width, round(scene_height * 4 / 3))
     scene_x = margin + (left_width - scene_width) // 2
     scene = pygame.Rect(scene_x, margin, scene_width, scene_height)
 
     input_top = height - margin - input_height
-    narrative_top = scene.bottom + gap
-    narrative = pygame.Rect(
-        margin,
-        narrative_top,
-        left_width,
-        max(120, input_top - gap - narrative_top),
-    )
     input_rect = pygame.Rect(margin, input_top, left_width, input_height)
+    location_top = scene.bottom + gap
+    location = pygame.Rect(
+        margin,
+        location_top,
+        left_width,
+        max(120, input_top - gap - location_top),
+    )
 
     right_height = height - margin * 2
-    status_height = round((right_height - gap) * 0.42)
-    status = pygame.Rect(right_x, margin, right_width, status_height)
+    narrative_height = round((right_height - gap) * 0.58)
+    narrative = pygame.Rect(right_x, margin, right_width, narrative_height)
     dialogue = pygame.Rect(
         right_x,
-        status.bottom + gap,
+        narrative.bottom + gap,
         right_width,
-        height - margin - (status.bottom + gap),
+        height - margin - (narrative.bottom + gap),
     )
 
     modal_width = max(520, round(width * 0.7))
@@ -114,9 +115,9 @@ def compute_layout(
         margin=margin,
         gap=gap,
         scene=scene,
-        narrative=narrative,
+        location=location,
         input=input_rect,
-        status=status,
+        narrative=narrative,
         dialogue=dialogue,
         modal=modal,
     )

@@ -54,6 +54,23 @@ class _DialoguePayload(BaseModel):
     reply: str
 
 
+def _phrase_key(value: str) -> str:
+    normalized = value.replace("ё", "е").replace("Ё", "Е").casefold()
+    normalized = re.sub(r"[^\w\s]+", " ", normalized, flags=re.UNICODE)
+    return " ".join(normalized.split())
+
+
+def _repeated_voice_phrase(persona: PersonaDef, reply: str) -> str | None:
+    reply_key = _phrase_key(reply)
+    if not reply_key:
+        return None
+    for phrase in persona.voice.phrases:
+        key = _phrase_key(phrase)
+        if len(key) >= 4 and key in reply_key:
+            return phrase
+    return None
+
+
 def _canon_violation(persona: PersonaDef, reply: str) -> str | None:
     age = persona.identity.age
     if persona.nsfw == "strictly_forbidden" or (
@@ -63,6 +80,11 @@ def _canon_violation(persona: PersonaDef, reply: str) -> str | None:
             return "ответ нарушает канон-лок: недопустим взрослый/сексуализированный контент"
     if _TECH_ID_RE.search(reply):
         return "в реплике не должно быть технических ID"
+    if _repeated_voice_phrase(persona, reply) is not None:
+        return (
+            "ответ дословно повторяет любимую фразу персоны (voice.phrases); "
+            "перефразируй своими словами"
+        )
     return None
 
 

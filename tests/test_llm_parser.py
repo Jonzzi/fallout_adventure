@@ -26,6 +26,7 @@ from engine.intents import (
 )
 from engine.loader import PackLoader
 from engine.registry import Registry
+from parser.command_parser import RuleCommandParser
 from parser.protocol import ParseError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -291,8 +292,91 @@ def test_envelope_error_is_returned_as_parse_error(
         parser.parse("на Луну", engine.context())
 
     assert caught.value.code == "unknown_destination"
-    assert caught.value.options == ["Рынок", "Редакция"]
+    assert caught.value.options == ["идти рынок"]
     assert len(client.calls) == 1
+
+
+def test_location_options_accept_prepositions_and_declensions(
+    engine: Engine, registry: Registry, bundle: ConfigBundle
+) -> None:
+    parser = make_parser(registry, bundle, FakeClient(result(envelope({"action": "look"}))))
+    ctx = engine.context()
+    # Из редакции в лапшичную и «Скамью» ведёт один шаг через рынок.
+    assert parser._normalize_option("Иду к Такахаси", ctx) == "идти рынок"
+    assert parser._normalize_option("идти в Скамью", ctx) == "идти рынок"
+    assert parser._normalize_option("travel to market", ctx) == "идти рынок"
+    assert parser._normalize_option("идти в редакцию", ctx) is None
+
+
+def test_envelope_error_options_are_normalized_to_ready_russian_commands(
+    engine: Engine, registry: Registry, bundle: ConfigBundle
+) -> None:
+    client = FakeClient(
+        result(
+            {
+                "intents": [],
+                "error": {
+                    "code": "llm_unclear",
+                    "message": "Непонятно.",
+                    "options": [
+                        "travel",
+                        "look",
+                        "talk",
+                        "inventory",
+                        "Осмотретьсь",
+                        "Поговорить с Вадимом",
+                        "Посмотреть на предметы",
+                        "Иду к Такахаси",
+                        "идти в Скамью",
+                    ],
+                },
+            }
+        )
+    )
+    parser = make_parser(registry, bundle, client)
+    with pytest.raises(ParseError) as caught:
+        parser.parse("что-то", engine.context())
+
+    options = caught.value.options
+    assert options
+    assert not any(
+        word in option.lower()
+        for option in options
+        for word in ("travel", "look", "talk")
+    )
+    assert "Осмотретьсь" not in options
+    assert "осмотреть предметы" not in options
+    assert "поговорить с Вадим" not in options
+    assert "осмотреться" in options
+    assert "идти рынок" in options
+    assert "поговорить с Нат" in options
+    assert "инвентарь" in options
+    assert all(
+        RuleCommandParser(registry).parse(option, engine.context()) is not None
+        for option in options
+    )
+
+
+def test_envelope_error_without_usable_options_falls_back_to_context(
+    engine: Engine, registry: Registry, bundle: ConfigBundle
+) -> None:
+    client = FakeClient(
+        result(
+            {
+                "intents": [],
+                "error": {
+                    "code": "unknown_destination",
+                    "message": "Такого места нет.",
+                    "options": ["teleport", "непонятная команда"],
+                },
+            }
+        )
+    )
+    parser = make_parser(registry, bundle, client)
+    with pytest.raises(ParseError) as caught:
+        parser.parse("на Луну", engine.context())
+
+    assert caught.value.options == ["поговорить с Нат", "идти рынок"]
 
 
 def test_unsafe_error_code_is_sanitized(
